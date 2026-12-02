@@ -1,0 +1,1005 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d0a17"><link rel="icon" href="favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Rambodex"><meta name="description" content="Guess the daily Pokémon. Unofficial fan project."></head><body>
+<title>Rambodex</title>
+
+<style>
+@font-face{font-family:"Chakra Petch";font-style:normal;font-weight:500;font-display:swap;src:url(chakra-petch-500.woff2) format("woff2")}
+@font-face{font-family:"Chakra Petch";font-style:normal;font-weight:700;font-display:swap;src:url(chakra-petch-700.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url(inter-400.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:500;font-display:swap;src:url(inter-500.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url(inter-600.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:700;font-display:swap;src:url(inter-700.woff2) format("woff2")}
+/* Layout: app-style single column. Slim top bar (logo, help, language), an optional help card, one play card, quiet footer. Single dark arcade theme by choice, violet/red/blue accents. */
+:root{
+  --bg:#0d0a17; --panel:#171127; --panel2:#100c1d; --line:#2c2245; --cell:#2a2340; --pop:#1e1633; --pop-h:#2c2245;
+  --violet:#9b5cff; --red:#f0435f; --blue:#3d8bff;
+  --fg:#efeaff; --muted:#a99fc4; --ink:#0d0a17;
+  --hit-bg:#3ddc84; --hit-fg:#0d0a17; --near-bg:#ffd23d; --near-fg:#0d0a17; --miss-bg:#e5485f; --miss-fg:#ffffff;
+  --glow1:rgba(155,92,255,.16); --glow2:rgba(255,61,90,.08); --glow3:rgba(61,139,255,.09);
+  --grad:linear-gradient(135deg,#ff3d5a,#9b5cff 55%,#3d8bff);
+  --display:"Chakra Petch","Arial Narrow",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --bg:#f5f2fc; --panel:#ffffff; --panel2:#f4f0fc; --line:#e0d8f3; --cell:#ece7f7; --pop:#ffffff; --pop-h:#f0ebfb;
+  --violet:#7c3aed; --red:#e11d48; --blue:#2563eb; --fg:#1d1530; --muted:#655b80; --ink:#1d1530;
+  --hit-bg:#18a957; --hit-fg:#ffffff; --near-bg:#f7c71b; --near-fg:#3b2a00; --miss-bg:#e23b57; --miss-fg:#ffffff;
+  --glow1:rgba(124,58,237,.10); --glow2:rgba(225,29,72,.05); --glow3:rgba(37,99,235,.06); color-scheme:light}}
+:root[data-theme="light"]{
+  --bg:#f5f2fc; --panel:#ffffff; --panel2:#f4f0fc; --line:#e0d8f3; --cell:#ece7f7; --pop:#ffffff; --pop-h:#f0ebfb;
+  --violet:#7c3aed; --red:#e11d48; --blue:#2563eb; --fg:#1d1530; --muted:#655b80; --ink:#1d1530;
+  --hit-bg:#18a957; --hit-fg:#ffffff; --near-bg:#f7c71b; --near-fg:#3b2a00; --miss-bg:#e23b57; --miss-fg:#ffffff;
+  --glow1:rgba(124,58,237,.10); --glow2:rgba(225,29,72,.05); --glow3:rgba(37,99,235,.06); color-scheme:light}
+:root[data-cb]{--hit-bg:#2b8cff; --hit-fg:#ffffff; --near-bg:#ffb020; --near-fg:#2a1800; --miss-bg:#c2307a; --miss-fg:#ffffff}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;min-height:100%;
+  background-image:radial-gradient(60% 40% at 15% 0%,var(--glow1),transparent 70%),
+  radial-gradient(50% 35% at 100% 10%,var(--glow2),transparent 70%),
+  radial-gradient(60% 40% at 50% 100%,var(--glow3),transparent 70%);background-attachment:fixed}
+.app{max-width:720px;margin:0 auto;padding-block:14px 40px;
+  padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:12px}
+/* top bar */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+.brand{display:flex;align-items:center;gap:10px;margin:0;font:700 22px var(--display);letter-spacing:.1em}
+.logo{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--grad);color:#fff;font:700 21px var(--display);letter-spacing:0;box-shadow:0 4px 16px var(--glow1)}
+.bar-r{display:flex;align-items:center;gap:8px}
+.icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:700 18px var(--display);cursor:pointer;display:grid;place-items:center}
+.icon-btn[aria-expanded="true"]{background:var(--violet);border-color:var(--violet)}
+.lang{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.lang button{background:transparent;border:0;color:var(--muted);font:700 13px var(--display);letter-spacing:.06em;height:36px;padding:0 11px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--violet);color:#fff}
+.icon-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.icon-btn .sun{display:none} :root[data-light] .icon-btn .sun{display:block} :root[data-light] .icon-btn .moon{display:none}
+.cbrow{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:15px;cursor:pointer}
+.cbrow input{width:20px;height:20px;accent-color:var(--violet);flex:none}
+/* cards */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 14px}
+.play{display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 4px}
+.play>*:not(.tbl){width:calc(100% - 16px)}
+.bar{min-width:0}.brand{min-width:0}
+@media (max-width:370px){.brand{font-size:18px;letter-spacing:.06em;gap:8px}.logo{width:32px;height:32px;font-size:18px}.icon-btn{width:34px;height:34px;font-size:16px}.lang button{height:32px;padding:0 8px;font-size:12px}.tbl td.name{padding-left:4px;padding-right:3px}.bar-r{gap:6px}}
+.intro{margin:0;color:var(--muted);font-size:15px;text-align:center;text-wrap:balance}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats div{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:1px}
+.stats b{font:700 22px var(--display);line-height:1.1;font-variant-numeric:tabular-nums}
+.stats span{font:700 10px var(--display);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;max-width:100%}
+#stStreak{color:var(--red)} #stBest{color:var(--violet)} #stWins{color:var(--blue)}
+/* guess input */
+.guess{position:relative;display:flex;gap:8px}
+.guess input{flex:1;min-width:0;height:52px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:var(--fg);font:600 17px var(--body);padding:0 14px 0 42px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a99fc4' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:14px center;background-size:18px}
+.guess input:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 4px var(--glow1)}
+.guess input:disabled{opacity:.5}
+.btn{height:52px;padding:0 18px;border:0;border-radius:12px;background:var(--grad);color:#fff;font:700 15px var(--display);letter-spacing:.06em;cursor:pointer}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--fg);height:44px;font-size:14px;padding:0 16px}
+.btn.ghost.new{border-color:var(--blue)}
+.btn:focus-visible,.icon-btn:focus-visible,.lang button:focus-visible,.reset:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.sugg{position:absolute;left:0;right:0;top:58px;z-index:5;margin:0;padding:4px;list-style:none;background:var(--pop);border:1px solid var(--line);border-radius:12px;max-height:280px;overflow-y:auto;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.sugg li{color:var(--fg);padding:11px 12px;border-radius:8px;cursor:pointer;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.sugg li small{color:var(--muted);font-weight:500}
+.sugg li.on,.sugg li:hover{background:var(--pop-h)}
+/* feedback */
+.msg{min-height:22px;font-weight:600;font-size:14px;color:var(--blue);text-align:center}
+.msg.win{padding:14px;border-radius:12px;background:var(--hit-bg);color:var(--hit-fg);font:700 17px var(--display);letter-spacing:.02em}
+.msg.lose{padding:14px;border-radius:12px;background:var(--miss-bg);color:var(--miss-fg);font:700 16px var(--display)}
+.msg:empty{display:none}
+.empty{margin:0;padding:22px 14px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);text-align:center;font-size:14px}
+/* guess table */
+.tbl{width:100%}
+table{border-collapse:separate;border-spacing:2px;width:100%;table-layout:fixed;font-size:12px}
+th{font:700 clamp(8px,2.4vw,9px) var(--display);text-transform:uppercase;letter-spacing:0;color:var(--muted);padding:2px 0;line-height:1.15;white-space:nowrap;overflow:hidden;vertical-align:bottom}
+th:nth-child(1){width:22%}th:nth-child(2),th:nth-child(3){width:14%}th:nth-child(4){width:8%}th:nth-child(5){width:9%}th:nth-child(6){width:14%}th:nth-child(7){width:19%}
+td{text-align:center;padding:8px 2px;border-radius:7px;font-weight:600;font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;vertical-align:middle;background:var(--cell);color:var(--fg)}
+td .arr{display:inline-block;font-family:var(--body);font-weight:800;font-size:1.4em;line-height:1;margin-left:1px;vertical-align:-.08em}
+td.name{text-align:left;font-family:var(--display);font-size:12px;padding-left:6px;padding-right:9px;white-space:normal;overflow-wrap:normal}
+td.name.wrong{background:var(--miss-bg);color:var(--miss-fg)}
+td.name.right{background:var(--hit-bg);color:var(--hit-fg)}
+tr.win td{box-shadow:0 0 0 2px var(--hit-bg)}
+td.hit{background:var(--hit-bg);color:var(--hit-fg)}
+td.near{background:var(--near-bg);color:var(--near-fg)}
+td.miss{background:var(--miss-bg);color:var(--miss-fg)}
+td{position:relative}
+
+td.flip{animation:flip .35s ease both}
+@keyframes flip{from{transform:rotateX(90deg)}to{transform:none}}
+.count{font:700 13px var(--display);color:var(--muted);letter-spacing:.08em;text-align:center;min-height:0}
+.count:empty{display:none}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.btn.share{height:44px;font-size:14px;padding:0 18px}
+.share-note{margin:0;min-height:0;font-size:13px;color:var(--muted);text-align:center}
+.share-note:empty{display:none}
+.share-text{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);font:500 14px/1.4 var(--body);padding:10px}
+.timer{display:none;font:700 22px var(--display);color:var(--fg);letter-spacing:.06em;text-align:center;font-variant-numeric:tabular-nums}
+:root[data-timer] .timer{display:block}
+.timer::before{content:"⏱ ";font-size:.8em;opacity:.7}
+.btn.genbtn{border-style:dashed}
+.gens{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.gens button{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);font:700 16px var(--display);cursor:pointer}
+.gens button[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:#fff}
+.gens button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.gen-txt{margin:0 0 12px;color:var(--muted);font-size:14px}
+.gen-warn{margin:0 0 12px;color:var(--red);font-size:14px;font-weight:600}
+.gen-warn:empty{display:none}
+/* help */
+.help h2{margin:0 0 10px;font:700 18px var(--display);letter-spacing:.06em}
+.help ol{margin:0 0 14px;padding-left:20px;display:flex;flex-direction:column;gap:8px;color:var(--fg);font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;font:700 12px var(--body)}
+.chip.g{background:var(--hit-bg);color:var(--hit-fg)} .chip.y{background:var(--near-bg);color:var(--near-fg)} .chip.r{background:var(--miss-bg);color:var(--miss-fg)} .chip.a{background:var(--cell);color:var(--fg)}
+.help-acts{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.reset{background:none;border:0;color:var(--muted);font:600 13px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 4px}
+.reset.armed{color:var(--red)}
+/* menu + modes */
+.home{display:flex;align-items:center;gap:inherit;color:inherit;text-decoration:none}
+.menu{display:flex;flex-direction:column;gap:10px}
+.mtitle{margin:0;font:700 18px var(--display);letter-spacing:.06em;text-align:center}
+.menu .mtitle{text-align:left;margin:4px 2px 2px}
+.mcard{display:flex;align-items:center;gap:14px;padding:14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);color:var(--fg);text-decoration:none;transition:transform .15s,border-color .15s}
+.mcard:hover,.mcard:focus-visible{transform:translateY(-2px);border-color:var(--violet);outline:none}
+.mic{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;flex:none;color:#fff;font:700 24px var(--display)}
+.m1{background:var(--grad)} .m2{background:linear-gradient(135deg,#9b5cff,#3d8bff)} .m3{background:linear-gradient(135deg,#ff3d5a,#9b5cff)} .m4{background:linear-gradient(135deg,#3d8bff,#22c3a6)} .m5{background:linear-gradient(135deg,#ff8a3d,#ff3d5a)}
+.mtxt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.mtxt b{font:700 17px var(--display);letter-spacing:.03em}
+.mtxt small{color:var(--muted);font-size:13px;line-height:1.35}
+.mstat{font:700 11px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--violet)}
+.mstat.done{color:var(--hit-bg)}
+.mcard .go{font:700 22px var(--display);color:var(--muted)}
+.back{align-self:flex-start;color:var(--muted);font:600 14px var(--body);text-decoration:none;padding:2px 4px}
+.back:hover,.back:focus-visible{color:var(--fg)}
+.play>.back{width:auto}
+.mode th{width:auto!important} .mode th:nth-child(1){width:32%!important}
+#v-dex th:nth-child(1){width:45%!important} #v-combo th:nth-child(1){width:42%!important}
+.clue{display:flex;flex-direction:column;align-items:center;gap:8px}
+.clue:empty{display:none}
+.bars{width:100%;display:flex;flex-direction:column;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.sbar{display:grid;grid-template-columns:72px 1fr 40px;align-items:center;gap:10px;font-size:13px}
+.bl{color:var(--muted);font-weight:600}
+.bt{height:12px;border-radius:6px;background:var(--cell);overflow:hidden}
+.bt i{display:block;height:100%;border-radius:6px;background:var(--grad)}
+.sbar b{font:700 15px var(--display);text-align:right;font-variant-numeric:tabular-nums}
+.sbar.tot{border-top:1px solid var(--line);padding-top:6px}
+.sbar.tot .bt{background:none}
+.cl-h{margin:0;font:700 12px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.abil{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center}
+.ab{padding:8px 14px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font:700 15px var(--body)}
+.ab.hid{border-style:dashed}
+.ab-hint{font-size:12px;color:var(--muted)}
+.abil.big .ab{font-size:18px;padding:10px 18px;background:var(--violet);border-color:var(--violet);color:#fff}
+.dexname{margin:0;font:700 28px var(--display);letter-spacing:.03em;text-align:center}
+.lives{margin:0;font:700 15px var(--display);letter-spacing:.05em;color:var(--red)}
+/* countdown, hints, stats panel, legal */
+.countdown{margin:0;text-align:center;font:700 14px var(--display);letter-spacing:.05em;color:var(--muted);font-variant-numeric:tabular-nums}
+.countdown b{color:var(--fg)}
+.menu .countdown{text-align:left;margin:0 2px}
+.tiers{display:flex;flex-direction:column;gap:8px;margin:2px 0 4px}
+.tiers .cl-h{margin:0 2px}
+.tseg{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:15px;border:1px solid var(--line);background:var(--panel);--i:1}
+.tseg::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 16px) / 3);border-radius:11px;background:var(--pop-h);box-shadow:inset 0 0 0 2px var(--violet);transform:translateX(calc(var(--i) * (100% + 4px)));transition:transform .28s cubic-bezier(.3,.7,.2,1)}
+.tseg button{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:6px 6px;border-radius:11px;border:0;background:transparent;color:var(--muted);font:700 14px var(--display);letter-spacing:.03em;cursor:pointer;min-width:0;transition:color .2s}
+.tseg button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tseg button[aria-checked="true"]{color:var(--fg)}
+.tseg button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.tdesc,.mtxt small,.mstat,.tierpill{transition:opacity .16s ease}
+.tswap .tdesc,.tswap .mtxt small,.tswap .mstat{opacity:0}
+.tseg:not([data-ready])::before{transition:none}
+@media (prefers-reduced-motion:reduce){.tseg::before,.tdesc,.mtxt small,.mstat{transition:none}}
+.tdot{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}
+.tdot.poke{background:#f0435f}.tdot.great{background:#3d8bff}.tdot.ultra{background:#f5b700}
+.tdesc{margin:0 2px;color:var(--muted);font-size:13px;line-height:1.4}
+.play>.tierpill{width:auto}
+.tierpill{align-self:center;display:inline-flex;align-items:center;gap:6px;margin-top:-6px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font:700 12px var(--display);letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+.tierpill:hover,.tierpill:focus-visible{color:var(--fg);border-color:var(--violet)}
+@media (max-width:370px){.tseg button{font-size:12px;gap:5px;padding:6px 4px}}
+.btn.hint{border-color:var(--near-bg)}
+.hints{margin:0;padding:12px 14px 12px 34px;border-radius:12px;background:var(--panel2);border:1px dashed var(--near-bg);display:flex;flex-direction:column;gap:6px;font-size:15px}
+.hints li::marker{content:"💡 "}
+.play .stats{cursor:pointer;border-radius:12px}
+.play .stats:hover div{border-color:var(--violet)}
+.play .stats:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.st-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.st-grid div{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.st-grid b{font:700 22px var(--display);font-variant-numeric:tabular-nums}
+.st-grid span{font-size:11px;color:var(--muted);line-height:1.25}
+.dist-h{margin:0 0 8px;font:700 12px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.dist{display:flex;flex-direction:column;gap:5px;margin:0 0 14px}
+.drow{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:center;font:700 13px var(--display)}
+.drow i{display:block;min-width:26px;padding:3px 7px;border-radius:6px;background:var(--cell);color:var(--fg);font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.drow i.top{background:var(--grad);color:#fff}
+.st-empty{margin:0 0 14px;color:var(--muted);font-size:14px}
+.legal{display:flex;flex-direction:column;gap:6px}
+.legal h2{margin:4px 0 4px;font:700 20px var(--display);letter-spacing:.04em}
+.legal h3{margin:12px 0 2px;font:700 15px var(--display);letter-spacing:.03em}
+.legal p,.legal li{margin:0;font-size:14px;line-height:1.55;color:var(--fg)}
+.legal ul{margin:0;padding-left:20px}
+.legal mark{background:var(--near-bg);color:var(--near-fg);border-radius:4px;padding:0 4px}
+.legal a{color:var(--blue)}
+.legal-links{margin:0;font-size:12px}
+.legal-links a{color:var(--muted)}
+/* footer */
+.inst{display:flex;flex-direction:column;align-items:center;gap:8px}
+.inst .btn{height:44px;font-size:14px;padding:0 20px}
+.inst-tip{margin:0;font-size:13px;color:var(--fg);text-align:center;max-width:34ch}
+
+footer{display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:4px}
+.disc{margin:0;color:var(--muted);font-size:11px;line-height:1.4;opacity:.75;text-align:center;max-width:40ch}
+@media (min-width:470px){th{font-size:10px;letter-spacing:.06em}td{font-size:12px;padding:9px 3px}td.name{font-size:13px}.play{padding:20px 12px}}
+@media (min-width:620px){.app{padding-block:24px 48px}.play{padding:24px 18px}table{border-spacing:4px}th{font-size:11px}td{font-size:14px;padding:11px 4px}td.name{font-size:15px}.brand{font-size:24px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="app">
+  <header class="bar">
+    <h1 class="brand" id="gt"><a class="home" href="#"><span class="logo" aria-hidden="true">R</span><span data-i="title">RAMBODEX</span></a></h1>
+    <div class="bar-r">
+      <button class="icon-btn" type="button" id="themeBtn" aria-label="Switch light or dark mode"><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></button>
+      <button class="icon-btn" type="button" id="helpBtn" aria-expanded="false" aria-controls="help" aria-label="How to play">?</button>
+      <div class="lang" role="group" aria-label="Language / Sprache"><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="de" aria-pressed="false">DE</button></div>
+    </div>
+  </header>
+
+  <section class="menu" id="v-menu" aria-labelledby="menuT">
+    <h2 class="mtitle" id="menuT" data-i="menuT">Choose a quiz</h2>
+    <p class="countdown" id="cd-menu"></p>
+    <div class="tiers"><p class="cl-h" id="tierT" data-i="tierT">Difficulty</p>
+      <div class="tseg" id="tseg" role="radiogroup" aria-labelledby="tierT"><button type="button" role="radio" data-tier="poke"><i class="tdot poke"></i><span>Poké Ball</span></button><button type="button" role="radio" data-tier="great"><i class="tdot great"></i><span>Great Ball</span></button><button type="button" role="radio" data-tier="ultra"><i class="tdot ultra"></i><span>Ultra Ball</span></button></div>
+      <p class="tdesc" id="tdesc"></p></div>
+    <a class="mcard" href="#classic"><span class="mic m1" aria-hidden="true">?</span><span class="mtxt"><b data-i="mClassic">Classic</b><small data-i="dClassic">Guess from types, generation, stage, height and weight.</small><span class="mstat" id="ms-classic"></span></span><span class="go" aria-hidden="true">›</span></a>
+    <a class="mcard" href="#stats"><span class="mic m2" aria-hidden="true">≡</span><span class="mtxt"><b data-i="mStats">Stat Guess</b><small data-i="dStats">Guess the Pokémon from its six base stats.</small><span class="mstat" id="ms-stats"></span></span><span class="go" aria-hidden="true">›</span></a>
+    <a class="mcard" href="#ability"><span class="mic m3" aria-hidden="true">✦</span><span class="mtxt"><b data-i="mAbil">Ability Guess</b><small data-i="dAbil">Guess the Pokémon from its abilities.</small><span class="mstat" id="ms-ability"></span></span><span class="go" aria-hidden="true">›</span></a>
+    <a class="mcard" href="#dex"><span class="mic m4" aria-hidden="true">#</span><span class="mtxt"><b data-i="mDex">Dex Number</b><small data-i="dDex">See a Pokémon and guess its National Pokédex number.</small><span class="mstat" id="ms-dex"></span></span><span class="go" aria-hidden="true">›</span></a>
+    <a class="mcard" href="#combo"><span class="mic m5" aria-hidden="true">◆</span><span class="mtxt"><b data-i="mCombo">Type Combo</b><small data-i="dCombo">Name Pokémon that fit a type combo. Three lives.</small><span class="mstat" id="ms-combo"></span></span><span class="go" aria-hidden="true">›</span></a>
+  </section>
+
+  <section class="card help" id="statsPanel" aria-labelledby="statsT" hidden>
+    <h2 id="statsT">Stats</h2>
+    <div id="statsBody"></div>
+    <div class="help-acts"><span></span><button class="btn ghost" type="button" id="statsClose" data-i="close">Got it</button></div>
+  </section>
+
+  <section class="card help" id="genPanel" aria-labelledby="genT" hidden>
+    <h2 id="genT" data-i="genT">Generations</h2>
+    <p class="gen-txt" data-i="genTxt">New Pokémon rounds and Type Combo runs only use these generations. The daily puzzles stay the same for everyone.</p>
+    <div class="gens" id="gens"></div>
+    <p class="gen-warn" id="genWarn" role="status"></p>
+    <div class="help-acts"><button class="reset" type="button" id="genAllBtn">Select all</button><button class="btn ghost" type="button" id="genDone" data-i="close">Got it</button></div>
+  </section>
+
+  <section class="card help" id="help" aria-labelledby="helpT" hidden>
+    <h2 id="helpT" data-i="helpT">How to play</h2>
+    <ol>
+      <li data-i="h1">Type a Pokémon and pick it from the list. Megas, regional forms and Gigantamax count too.</li>
+      <li><span data-i="h2">Each guess is compared with the secret Pokémon:</span>
+        <div class="legend"><span class="chip g"><span data-i="lgHit">Match</span></span><span class="chip y"><span data-i="lgNear">Right type, other slot</span></span><span class="chip r"><span data-i="lgMiss">Wrong</span></span><span class="chip a" data-i="lgArr">↑ ↓ answer is higher / lower</span></div></li>
+      <li data-i="h3">Everyone gets the same Pokémon of the day. Tap New Pokémon for unlimited extra rounds.</li>
+      <li data-i="h4">Solve the daily Pokémon every day to grow your streak.</li>
+    </ol>
+    <label class="cbrow"><input type="checkbox" id="hintToggle"><span id="hintLblTxt">Show the hint button</span></label>
+    <label class="cbrow"><input type="checkbox" id="cbToggle"><span data-i="cbLbl">Colour-blind friendly colours</span></label>
+    <label class="cbrow"><input type="checkbox" id="timerToggle"><span data-i="timerLbl">Show a timer</span></label>
+    <div class="help-acts">
+      <button class="reset" type="button" id="resetStats">Reset streaks &amp; solved</button>
+      <button class="btn ghost" type="button" id="helpClose" data-i="close">Got it</button>
+    </div>
+  </section>
+
+  <main class="card play" id="v-classic" aria-labelledby="gt" hidden>
+    <a class="back" href="#" data-i="back">← All modes</a>
+    <h2 class="mtitle" data-i="mClassic">Classic</h2>
+    <a class="tierpill" href="#"></a>
+    <p class="intro" data-i="intro">Guess the Pokémon of the day. Each guess shows how close you are.</p>
+    <div class="stats" role="button" tabindex="0" aria-label="Your stats"><div><b id="stStreak">0</b><span data-i="sStreak">Day streak</span></div><div><b id="stBest">0</b><span data-i="sBest">Best streak</span></div><div><b id="stWins">0</b><span data-i="sWins">Solved</span></div></div>
+    <form class="guess" id="form" autocomplete="off">
+      <input id="inp" type="text" placeholder="Type a Pokémon…" aria-label="Pokémon name" aria-autocomplete="list" aria-controls="sugg" enterkeyhint="go" autocapitalize="off" spellcheck="false">
+      <button class="btn" type="submit" data-i="guessBtn">GUESS</button>
+      <ul class="sugg" id="sugg" role="listbox" hidden></ul>
+    </form>
+    <div class="msg" id="msg" role="status"></div>
+    <ul class="hints" id="hintList" hidden></ul>
+    <p class="empty" id="empty" data-i="empty">Your guesses will appear here.</p>
+    <div class="tbl" id="tblWrap" hidden><table><thead><tr><th data-i="hName">Pokémon</th><th data-i="hT1">Type 1</th><th data-i="hT2">Type 2</th><th data-i="hGen">Gen</th><th data-i="hStage">Stage</th><th data-i="hH">Height</th><th data-i="hW">Weight</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="count" id="count"></div>
+    <div class="timer" id="timer" aria-live="off">0:00</div>
+    <div class="acts"><button class="btn share" type="button" id="shareBtn" hidden>Share result</button><button class="btn ghost hint" type="button" id="hintBtn" hidden>💡 Hint</button><button class="btn ghost" type="button" id="give">Give up</button><button class="btn ghost new" type="button" id="newp">New Pokémon</button><button class="btn ghost genbtn" type="button">All gens</button></div>
+    <p class="countdown" id="cd-classic" hidden></p>
+    <p class="share-note" id="shareNote" role="status"></p>
+    <textarea class="share-text" id="shareText" readonly hidden aria-label="Result text"></textarea>
+  </main>
+
+  <section class="card play mode" id="v-stats" hidden></section>
+  <section class="card play mode" id="v-ability" hidden></section>
+  <section class="card play mode" id="v-dex" hidden></section>
+  <section class="card play mode" id="v-combo" hidden></section>
+
+  <section class="card legal" id="v-legal" hidden></section>
+
+  <footer>
+    <p class="legal-links"><a href="#legal" data-i="legalLink">Legal notice · Privacy</a></p>
+    <div class="inst" id="inst" hidden><button class="btn" type="button" id="instBtn">Install app</button><p class="inst-tip" id="instTip" hidden></p></div>
+    <p class="disc" data-i="disc">Unofficial fan project. Not affiliated with Nintendo, Game Freak or The Pokémon Company.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  const RAW="Bulbasaur GP1, Ivysaur GP2, Venusaur GP3, Charmander F1, Charmeleon F2, Charizard FY3, Squirtle W1, Wartortle W2, Blastoise W3, Caterpie B1, Metapod B2, Butterfree BY3, Weedle BP1, Kakuna BP2, Beedrill BP3, Pidgey NY1, Pidgeotto NY2, Pidgeot NY3, Rattata N1, Raticate N2, Spearow NY1, Fearow NY2, Ekans P1, Arbok P2, Pikachu E2, Raichu E3, Sandshrew D1, Sandslash D2, Nidoran♀ P1, Nidorina P2, Nidoqueen PD3, Nidoran♂ P1, Nidorino P2, Nidoking PD3, Clefairy Z2, Clefable Z3, Vulpix F1, Ninetales F2, Jigglypuff NZ2, Wigglytuff NZ3, Zubat PY1, Golbat PY2, Oddish GP1, Gloom GP2, Vileplume GP3, Paras BG1, Parasect BG2, Venonat BP1, Venomoth BP2, Diglett D1, Dugtrio D2, Meowth N1, Persian N2, Psyduck W1, Golduck W2, Mankey C1, Primeape C2, Growlithe F1, Arcanine F2, Poliwag W1, Poliwhirl W2, Poliwrath WC3, Abra S1, Kadabra S2, Alakazam S3, Machop C1, Machoke C2, Machamp C3, Bellsprout GP1, Weepinbell GP2, Victreebel GP3, Tentacool WP1, Tentacruel WP2, Geodude RD1, Graveler RD2, Golem RD3, Ponyta F1, Rapidash F2, Slowpoke WS1, Slowbro WS2, Magnemite EM1, Magneton EM2, Farfetch'd NY1, Doduo NY1, Dodrio NY2, Seel W1, Dewgong WI2, Grimer P1, Muk P2, Shellder W1, Cloyster WI2, Gastly HP1, Haunter HP2, Gengar HP3, Onix RD1, Drowzee S1, Hypno S2, Krabby W1, Kingler W2, Voltorb E1, Electrode E2, Exeggcute GS1, Exeggutor GS2, Cubone D1, Marowak D2, Hitmonlee C2, Hitmonchan C2, Lickitung N1, Koffing P1, Weezing P2, Rhyhorn DR1, Rhydon DR2, Chansey N2, Tangela G1, Kangaskhan N1, Horsea W1, Seadra W2, Goldeen W1, Seaking W2, Staryu W1, Starmie WS2, Mr. Mime SZ2, Scyther BY1, Jynx IS2, Electabuzz E2, Magmar F2, Pinsir B1, Tauros N1, Magikarp W1, Gyarados WY2, Lapras WI1, Ditto N1, Eevee N1, Vaporeon W2, Jolteon E2, Flareon F2, Porygon N1, Omanyte RW1, Omastar RW2, Kabuto RW1, Kabutops RW2, Aerodactyl RY1, Snorlax N2, Articuno IY1L, Zapdos EY1L, Moltres FY1L, Dratini X1, Dragonair X2, Dragonite XY3, Mewtwo S1L, Mew S1M | Chikorita G1, Bayleef G2, Meganium G3, Cyndaquil F1, Quilava F2, Typhlosion F3, Totodile W1, Croconaw W2, Feraligatr W3, Sentret N1, Furret N2, Hoothoot NY1, Noctowl NY2, Ledyba BY1, Ledian BY2, Spinarak BP1, Ariados BP2, Crobat PY3, Chinchou WE1, Lanturn WE2, Pichu E1, Cleffa Z1, Igglybuff NZ1, Togepi Z1, Togetic ZY2, Natu SY1, Xatu SY2, Mareep E1, Flaaffy E2, Ampharos E3, Bellossom G3, Marill WZ2, Azumarill WZ3, Sudowoodo R2, Politoed W3, Hoppip GY1, Skiploom GY2, Jumpluff GY3, Aipom N1, Sunkern G1, Sunflora G2, Yanma BY1, Wooper WD1, Quagsire WD2, Espeon S2, Umbreon K2, Murkrow KY1, Slowking WS2, Misdreavus H1, Unown S1, Wobbuffet S2, Girafarig NS1, Pineco B1, Forretress BM2, Dunsparce N1, Gligar DY1, Steelix MD2, Snubbull Z1, Granbull Z2, Qwilfish WP1, Scizor BM2, Shuckle BR1, Heracross BC1, Sneasel KI1, Teddiursa N1, Ursaring N2, Slugma F1, Magcargo FR2, Swinub ID1, Piloswine ID2, Corsola WR1, Remoraid W1, Octillery W2, Delibird IY1, Mantine WY2, Skarmory MY1, Houndour KF1, Houndoom KF2, Kingdra WX3, Phanpy D1, Donphan D2, Porygon2 N2, Stantler N1, Smeargle N1, Tyrogue C1, Hitmontop C2, Smoochum IS1, Elekid E1, Magby F1, Miltank N1, Blissey N3, Raikou E1L, Entei F1L, Suicune W1L, Larvitar RD1, Pupitar RD2, Tyranitar RK3, Lugia SY1L, Ho-Oh FY1L, Celebi SG1M | Treecko G1, Grovyle G2, Sceptile G3, Torchic F1, Combusken FC2, Blaziken FC3, Mudkip W1, Marshtomp WD2, Swampert WD3, Poochyena K1, Mightyena K2, Zigzagoon N1, Linoone N2, Wurmple B1, Silcoon B2, Beautifly BY3, Cascoon B2, Dustox BP3, Lotad WG1, Lombre WG2, Ludicolo WG3, Seedot G1, Nuzleaf GK2, Shiftry GK3, Taillow NY1, Swellow NY2, Wingull WY1, Pelipper WY2, Ralts SZ1, Kirlia SZ2, Gardevoir SZ3, Surskit BW1, Masquerain BY2, Shroomish G1, Breloom GC2, Slakoth N1, Vigoroth N2, Slaking N3, Nincada BD1, Ninjask BY2, Shedinja BH2, Whismur N1, Loudred N2, Exploud N3, Makuhita C1, Hariyama C2, Azurill NZ1, Nosepass R1, Skitty N1, Delcatty N2, Sableye KH1, Mawile MZ1, Aron MR1, Lairon MR2, Aggron MR3, Meditite CS1, Medicham CS2, Electrike E1, Manectric E2, Plusle E1, Minun E1, Volbeat B1, Illumise B1, Roselia GP2, Gulpin P1, Swalot P2, Carvanha WK1, Sharpedo WK2, Wailmer W1, Wailord W2, Numel FD1, Camerupt FD2, Torkoal F1, Spoink S1, Grumpig S2, Spinda N1, Trapinch D1, Vibrava DX2, Flygon DX3, Cacnea G1, Cacturne GK2, Swablu NY1, Altaria XY2, Zangoose N1, Seviper P1, Lunatone RS1, Solrock RS1, Barboach WD1, Whiscash WD2, Corphish W1, Crawdaunt WK2, Baltoy DS1, Claydol DS2, Lileep RG1, Cradily RG2, Anorith RB1, Armaldo RB2, Feebas W1, Milotic W2, Castform N1, Kecleon N1, Shuppet H1, Banette H2, Duskull H1, Dusclops H2, Tropius GY1, Chimecho S2, Absol K1, Wynaut S1, Snorunt I1, Glalie I2, Spheal IW1, Sealeo IW2, Walrein IW3, Clamperl W1, Huntail W2, Gorebyss W2, Relicanth WR1, Luvdisc W1, Bagon X1, Shelgon X2, Salamence XY3, Beldum MS1, Metang MS2, Metagross MS3, Regirock R1L, Regice I1L, Registeel M1L, Latias XS1L, Latios XS1L, Kyogre W1L, Groudon D1L, Rayquaza XY1L, Jirachi MS1M, Deoxys S1M | Turtwig G1, Grotle G2, Torterra GD3, Chimchar F1, Monferno FC2, Infernape FC3, Piplup W1, Prinplup W2, Empoleon WM3, Starly NY1, Staravia NY2, Staraptor NY3, Bidoof N1, Bibarel NW2, Kricketot B1, Kricketune B2, Shinx E1, Luxio E2, Luxray E3, Budew GP1, Roserade GP3, Cranidos R1, Rampardos R2, Shieldon RM1, Bastiodon RM2, Burmy B1, Wormadam BG2, Mothim BY2, Combee BY1, Vespiquen BY2, Pachirisu E1, Buizel W1, Floatzel W2, Cherubi G1, Cherrim G2, Shellos W1, Gastrodon WD2, Ambipom N2, Drifloon HY1, Drifblim HY2, Buneary N1, Lopunny N2, Mismagius H2, Honchkrow KY2, Glameow N1, Purugly N2, Chingling S1, Stunky PK1, Skuntank PK2, Bronzor MS1, Bronzong MS2, Bonsly R1, Mime Jr. SZ1, Happiny N1, Chatot NY1, Spiritomb HK1, Gible XD1, Gabite XD2, Garchomp XD3, Munchlax N1, Riolu C1, Lucario CM2, Hippopotas D1, Hippowdon D2, Skorupi PB1, Drapion PK2, Croagunk PC1, Toxicroak PC2, Carnivine G1, Finneon W1, Lumineon W2, Mantyke WY1, Snover GI1, Abomasnow GI2, Weavile KI2, Magnezone EM3, Lickilicky N2, Rhyperior DR3, Tangrowth G2, Electivire E3, Magmortar F3, Togekiss ZY3, Yanmega BY2, Leafeon G2, Glaceon I2, Gliscor DY2, Mamoswine ID3, Porygon-Z N3, Gallade SC3, Probopass RM2, Dusknoir H3, Froslass IH2, Rotom EH1, Uxie S1L, Mesprit S1L, Azelf S1L, Dialga MX1L, Palkia WX1L, Heatran FM1L, Regigigas N1L, Giratina HX1L, Cresselia S1L, Phione W1M, Manaphy W1M, Darkrai K1M, Shaymin G1M, Arceus N1M | Victini SF1M, Snivy G1, Servine G2, Serperior G3, Tepig F1, Pignite FC2, Emboar FC3, Oshawott W1, Dewott W2, Samurott W3, Patrat N1, Watchog N2, Lillipup N1, Herdier N2, Stoutland N3, Purrloin K1, Liepard K2, Pansage G1, Simisage G2, Pansear F1, Simisear F2, Panpour W1, Simipour W2, Munna S1, Musharna S2, Pidove NY1, Tranquill NY2, Unfezant NY3, Blitzle E1, Zebstrika E2, Roggenrola R1, Boldore R2, Gigalith R3, Woobat SY1, Swoobat SY2, Drilbur D1, Excadrill DM2, Audino N1, Timburr C1, Gurdurr C2, Conkeldurr C3, Tympole W1, Palpitoad WD2, Seismitoad WD3, Throh C1, Sawk C1, Sewaddle BG1, Swadloon BG2, Leavanny BG3, Venipede BP1, Whirlipede BP2, Scolipede BP3, Cottonee GZ1, Whimsicott GZ2, Petilil G1, Lilligant G2, Basculin W1, Sandile DK1, Krokorok DK2, Krookodile DK3, Darumaka F1, Darmanitan F2, Maractus G1, Dwebble BR1, Crustle BR2, Scraggy KC1, Scrafty KC2, Sigilyph SY1, Yamask H1, Cofagrigus H2, Tirtouga WR1, Carracosta WR2, Archen RY1, Archeops RY2, Trubbish P1, Garbodor P2, Zorua K1, Zoroark K2, Minccino N1, Cinccino N2, Gothita S1, Gothorita S2, Gothitelle S3, Solosis S1, Duosion S2, Reuniclus S3, Ducklett WY1, Swanna WY2, Vanillite I1, Vanillish I2, Vanilluxe I3, Deerling NG1, Sawsbuck NG2, Emolga EY1, Karrablast B1, Escavalier BM2, Foongus GP1, Amoonguss GP2, Frillish WH1, Jellicent WH2, Alomomola W1, Joltik BE1, Galvantula BE2, Ferroseed GM1, Ferrothorn GM2, Klink M1, Klang M2, Klinklang M3, Tynamo E1, Eelektrik E2, Eelektross E3, Elgyem S1, Beheeyem S2, Litwick HF1, Lampent HF2, Chandelure HF3, Axew X1, Fraxure X2, Haxorus X3, Cubchoo I1, Beartic I2, Cryogonal I1, Shelmet B1, Accelgor B2, Stunfisk DE1, Mienfoo C1, Mienshao C2, Druddigon X1, Golett DH1, Golurk DH2, Pawniard KM1, Bisharp KM2, Bouffalant N1, Rufflet NY1, Braviary NY2, Vullaby KY1, Mandibuzz KY2, Heatmor F1, Durant BM1, Deino KX1, Zweilous KX2, Hydreigon KX3, Larvesta BF1, Volcarona BF2, Cobalion MC1L, Terrakion RC1L, Virizion GC1L, Tornadus Y1L, Thundurus EY1L, Reshiram XF1L, Zekrom XE1L, Landorus DY1L, Kyurem XI1L, Keldeo WC1M, Meloetta NS1M, Genesect BM1M | Chespin G1, Quilladin G2, Chesnaught GC3, Fennekin F1, Braixen F2, Delphox FS3, Froakie W1, Frogadier W2, Greninja WK3, Bunnelby N1, Diggersby ND2, Fletchling NY1, Fletchinder FY2, Talonflame FY3, Scatterbug B1, Spewpa B2, Vivillon BY3, Litleo FN1, Pyroar FN2, Flabébé Z1, Floette Z2, Florges Z3, Skiddo G1, Gogoat G2, Pancham C1, Pangoro CK2, Furfrou N1, Espurr S1, Meowstic S2, Honedge MH1, Doublade MH2, Aegislash MH3, Spritzee Z1, Aromatisse Z2, Swirlix Z1, Slurpuff Z2, Inkay KS1, Malamar KS2, Binacle RW1, Barbaracle RW2, Skrelp PW1, Dragalge PX2, Clauncher W1, Clawitzer W2, Helioptile EN1, Heliolisk EN2, Tyrunt RX1, Tyrantrum RX2, Amaura RI1, Aurorus RI2, Sylveon Z2, Hawlucha CY1, Dedenne EZ1, Carbink RZ1, Goomy X1, Sliggoo X2, Goodra X3, Klefki MZ1, Phantump HG1, Trevenant HG2, Pumpkaboo HG1, Gourgeist HG2, Bergmite I1, Avalugg I2, Noibat YX1, Noivern YX2, Xerneas Z1L, Yveltal KY1L, Zygarde XD1L, Diancie RZ1M, Hoopa SH1M, Volcanion FW1M | Rowlet GY1, Dartrix GY2, Decidueye GH3, Litten F1, Torracat F2, Incineroar FK3, Popplio W1, Brionne W2, Primarina WZ3, Pikipek NY1, Trumbeak NY2, Toucannon NY3, Yungoos N1, Gumshoos N2, Grubbin B1, Charjabug BE2, Vikavolt BE3, Crabrawler C1, Crabominable CI2, Oricorio FY1, Cutiefly BZ1, Ribombee BZ2, Rockruff R1, Lycanroc R2, Wishiwashi W1, Mareanie PW1, Toxapex PW2, Mudbray D1, Mudsdale D2, Dewpider WB1, Araquanid WB2, Fomantis G1, Lurantis G2, Morelull GZ1, Shiinotic GZ2, Salandit PF1, Salazzle PF2, Stufful NC1, Bewear NC2, Bounsweet G1, Steenee G2, Tsareena G3, Comfey Z1, Oranguru NS1, Passimian C1, Wimpod BW1, Golisopod BW2, Sandygast HD1, Palossand HD2, Pyukumuku W1, Type: Null N1L, Silvally N2L, Minior RY1, Komala N1, Turtonator FX1, Togedemaru EM1, Mimikyu HZ1, Bruxish WS1, Drampa NX1, Dhelmise HG1, Jangmo-o X1, Hakamo-o XC2, Kommo-o XC3, Tapu Koko EZ1L, Tapu Lele SZ1L, Tapu Bulu GZ1L, Tapu Fini WZ1L, Cosmog S1L, Cosmoem S2L, Solgaleo SM3L, Lunala SH3L, Nihilego RP1U, Buzzwole BC1U, Pheromosa BC1U, Xurkitree E1U, Celesteela MY1U, Kartana GM1U, Guzzlord KX1U, Necrozma S1L, Magearna MZ1M, Marshadow CH1M, Poipole P1U, Naganadel PX2U, Stakataka RM1U, Blacephalon FH1U, Zeraora E1M, Meltan M1M, Melmetal M2M | Grookey G1, Thwackey G2, Rillaboom G3, Scorbunny F1, Raboot F2, Cinderace F3, Sobble W1, Drizzile W2, Inteleon W3, Skwovet N1, Greedent N2, Rookidee Y1, Corvisquire Y2, Corviknight YM3, Blipbug B1, Dottler BS2, Orbeetle BS3, Nickit K1, Thievul K2, Gossifleur G1, Eldegoss G2, Wooloo N1, Dubwool N2, Chewtle W1, Drednaw WR2, Yamper E1, Boltund E2, Rolycoly R1, Carkol RF2, Coalossal RF3, Applin GX1, Flapple GX2, Appletun GX2, Silicobra D1, Sandaconda D2, Cramorant YW1, Arrokuda W1, Barraskewda W2, Toxel EP1, Toxtricity EP2, Sizzlipede FB1, Centiskorch FB2, Clobbopus C1, Grapploct C2, Sinistea H1, Polteageist H2, Hatenna S1, Hattrem S2, Hatterene SZ3, Impidimp KZ1, Morgrem KZ2, Grimmsnarl KZ3, Obstagoon KN3, Perrserker M2, Cursola H2, Sirfetch'd C2, Mr. Rime IS3, Runerigus DH2, Milcery Z1, Alcremie Z2, Falinks C1, Pincurchin E1, Snom IB1, Frosmoth IB2, Stonjourner R1, Eiscue I1, Indeedee SN1, Morpeko EK1, Cufant M1, Copperajah M2, Dracozolt EX1, Arctozolt EI1, Dracovish WX1, Arctovish WI1, Duraludon MX1, Dreepy XH1, Drakloak XH2, Dragapult XH3, Zacian Z1L, Zamazenta C1L, Eternatus PX1L, Kubfu C1L, Urshifu CK2L, Zarude KG1M, Regieleki E1L, Regidrago X1L, Glastrier I1L, Spectrier H1L, Calyrex SG1L, Wyrdeer NS2, Kleavor BR2, Ursaluna DN3, Basculegion WH2, Sneasler CP2, Overqwil KP2, Enamorus ZY1L | Sprigatito G1, Floragato G2, Meowscarada GK3, Fuecoco F1, Crocalor F2, Skeledirge FH3, Quaxly W1, Quaxwell W2, Quaquaval WC3, Lechonk N1, Oinkologne N2, Tarountula B1, Spidops B2, Nymble B1, Lokix BK2, Pawmi E1, Pawmo EC2, Pawmot EC3, Tandemaus N1, Maushold N2, Fidough Z1, Dachsbun Z2, Smoliv GN1, Dolliv GN2, Arboliva GN3, Squawkabilly NY1, Nacli R1, Naclstack R2, Garganacl R3, Charcadet F1, Armarouge FS2, Ceruledge FH2, Tadbulb E1, Bellibolt E2, Wattrel EY1, Kilowattrel EY2, Maschiff K1, Mabosstiff K2, Shroodle PN1, Grafaiai PN2, Bramblin GH1, Brambleghast GH2, Toedscool DG1, Toedscruel DG2, Klawf R1, Capsakid G1, Scovillain GF2, Rellor B1, Rabsca BS2, Flittle S1, Espathra S2, Tinkatink ZM1, Tinkatuff ZM2, Tinkaton ZM3, Wiglett W1, Wugtrio W2, Bombirdier YK1, Finizen W1, Palafin W2, Varoom MP1, Revavroom MP2, Cyclizar XN1, Orthworm M1, Glimmet RP1, Glimmora RP2, Greavard H1, Houndstone H2, Flamigo YC1, Cetoddle I1, Cetitan I2, Veluza WS1, Dondozo W1, Tatsugiri XW1, Annihilape CH3, Clodsire PD2, Farigiraf NS2, Dudunsparce N2, Kingambit KM3, Great Tusk DC1P, Scream Tail ZS1P, Brute Bonnet GK1P, Flutter Mane HZ1P, Slither Wing BC1P, Sandy Shocks ED1P, Iron Treads DM1P, Iron Bundle IW1P, Iron Hands CE1P, Iron Jugulis KY1P, Iron Moth FP1P, Iron Thorns RE1P, Frigibax XI1, Arctibax XI2, Baxcalibur XI3, Gimmighoul H1, Gholdengo MH2, Wo-Chien KG1L, Chien-Pao KI1L, Ting-Lu KD1L, Chi-Yu KF1L, Roaring Moon XK1P, Iron Valiant ZC1P, Koraidon CX1L, Miraidon EX1L, Walking Wake WX1P, Iron Leaves GS1P, Dipplin GX2, Poltchageist GH1, Sinistcha GH2, Okidogi PC1L, Munkidori PS1L, Fezandipiti PZ1L, Ogerpon G1L, Archaludon MX2, Hydrapple GX3, Gouging Fire FX1P, Raging Bolt EX1P, Iron Boulder RS1P, Iron Crown MS1P, Terapagos N1L, Pecharunt PH1M";
+  const T={N:"Normal",F:"Fire",W:"Water",G:"Grass",E:"Electric",I:"Ice",C:"Fighting",P:"Poison",D:"Ground",Y:"Flying",S:"Psychic",B:"Bug",R:"Rock",H:"Ghost",X:"Dragon",K:"Dark",M:"Steel",Z:"Fairy"};
+  const CL={"":"Regular",L:"Legendary",M:"Mythical",U:"Ultra Beast",P:"Paradox"};
+  const HW="7/69,10/130,20/1000,6/85,11/190,17/905,5/90,10/225,16/855,3/29,7/99,11/320,3/32,6/100,10/295,3/18,11/300,15/395,3/35,7/185,3/20,12/380,20/69,35/650,4/60,8/300,6/120,10/295,4/70,8/200,13/600,5/90,9/195,14/620,6/75,13/400,6/99,11/199,5/55,10/120,8/75,16/550,5/54,8/86,12/186,3/54,10/295,10/300,15/125,2/8,7/333,4/42,10/320,8/196,17/766,5/280,10/320,7/190,19/1550,6/124,10/200,13/540,9/195,13/565,15/480,8/195,15/705,16/1300,7/40,10/64,17/155,9/455,16/550,4/200,10/1050,14/3000,10/300,17/950,12/360,16/785,3/60,10/600,8/150,14/392,18/852,11/900,17/1200,9/300,12/300,3/40,15/1325,13/1,16/1,15/405,88/2100,10/324,16/756,4/65,13/600,5/104,12/666,4/25,20/1200,4/65,10/450,15/498,14/502,12/655,6/10,12/95,10/1150,19/1200,11/346,10/350,22/800,4/80,12/250,6/150,13/390,8/345,11/800,13/545,15/560,14/406,11/300,13/445,15/550,14/884,9/100,65/2350,25/2200,3/40,3/65,10/290,8/245,9/250,8/365,4/75,10/350,5/115,13/405,18/590,21/4600,17/554,16/526,20/600,18/33,40/165,22/2100,20/1220,4/40,9/64,12/158,18/1005,5/79,9/190,17/795,6/95,11/250,23/888,8/60,18/325,7/212,16/408,10/108,14/356,5/85,11/335,18/750,5/120,12/225,3/20,3/30,3/10,3/15,6/32,2/20,15/150,6/78,8/133,14/615,4/58,4/85,8/285,12/380,11/339,4/5,6/10,8/30,8/115,3/18,8/85,12/380,4/85,14/750,9/265,10/270,5/21,20/795,7/10,5/50,13/285,15/415,6/72,12/1258,15/140,11/648,92/4000,6/78,14/487,5/39,18/1180,6/205,15/540,9/280,6/88,18/1258,7/350,8/550,4/65,11/558,6/50,6/120,9/285,9/160,21/2200,17/505,6/108,14/350,18/1520,5/335,11/1200,6/325,14/712,12/580,7/210,14/480,4/60,6/235,7/214,12/755,15/468,19/1780,21/1980,20/1870,6/720,12/1520,20/2020,52/2160,38/1990,6/50,5/50,9/216,17/522,4/25,9/195,19/520,4/76,7/280,15/819,5/136,10/370,4/175,5/325,3/36,6/100,10/284,7/115,12/316,5/26,12/325,15/550,5/40,10/280,13/596,3/23,7/198,6/95,12/280,4/66,8/202,16/484,5/17,8/36,4/45,12/392,8/240,14/465,20/1305,5/55,8/120,8/12,6/163,10/405,15/840,10/864,23/2538,2/20,10/970,6/110,11/326,5/110,6/115,4/600,9/1200,21/3600,6/112,13/315,6/152,15/402,4/42,4/42,7/177,6/177,3/20,4/103,17/800,8/208,18/888,20/1300,145/3980,7/240,19/2200,5/804,7/306,9/715,11/50,7/150,11/153,20/820,4/513,13/774,4/12,11/206,13/403,27/525,10/1680,12/1540,4/19,9/236,6/115,11/328,5/215,15/1080,10/238,15/604,7/125,15/682,6/74,62/1620,3/8,10/220,6/23,11/125,8/150,16/306,20/1000,6/10,12/470,6/140,7/168,15/2565,8/395,11/876,14/1506,4/525,17/270,18/226,10/234,6/87,6/421,11/1105,15/1026,6/952,12/2025,16/5500,17/2300,18/1750,19/2050,14/400,20/600,45/3520,35/9500,70/2065,3/11,17/608,4/102,11/970,22/3100,5/62,9/220,12/550,4/52,8/230,17/845,3/20,6/155,12/249,5/200,10/315,3/22,10/255,5/95,9/305,14/420,2/12,9/145,9/315,16/1025,5/570,13/1495,2/34,5/65,9/233,3/55,12/385,4/39,7/295,11/335,4/33,5/93,3/63,9/299,12/203,4/12,12/150,4/55,12/333,9/44,9/273,5/39,10/438,2/6,4/192,10/380,5/605,13/1870,5/150,6/130,6/244,5/19,10/1080,7/205,14/560,19/950,6/1050,7/202,12/540,8/495,20/3000,8/120,13/615,7/230,13/444,14/270,4/70,12/240,10/650,10/505,22/1355,11/340,12/1800,17/1400,24/2828,20/1286,18/1386,16/680,15/380,19/515,10/255,8/259,20/425,25/2910,9/340,16/520,14/3400,22/1066,13/266,3/3,3/3,3/3,3/3,54/6830,42/3360,17/4300,37/4200,45/7500,15/856,4/31,3/14,15/505,2/21,32/3200,4/40,6/81,8/160,33/630,5/99,10/555,16/1500,5/59,8/245,15/946,5/116,11/270,4/41,9/147,12/610,4/101,11/375,6/105,11/305,6/110,10/280,6/135,10/290,6/233,11/605,3/21,6/150,12/290,8/298,16/795,4/180,9/1020,17/2600,4/21,9/105,3/85,7/404,11/310,6/125,12/400,14/870,5/45,8/170,15/620,13/555,14/510,3/25,5/73,12/205,4/53,12/585,25/2005,3/6,7/66,5/66,11/163,10/180,7/152,10/334,15/963,6/375,13/929,10/280,3/145,14/2000,6/118,11/300,14/140,5/15,17/765,7/165,12/810,5/95,14/320,6/310,19/1073,7/125,16/811,4/58,5/75,4/58,7/180,15/440,3/10,6/80,10/201,5/55,13/242,4/57,11/410,13/575,6/195,19/925,4/50,5/59,10/330,2/10,6/105,12/330,22/1350,12/316,1/6,8/143,6/188,10/1100,3/210,6/510,6/810,2/3,12/220,21/805,5/90,10/345,3/31,6/130,10/343,6/180,10/360,18/1055,5/85,26/2600,11/1480,4/77,8/253,7/110,9/200,14/355,16/1390,10/920,28/3300,5/102,16/700,16/946,5/105,15/410,5/90,12/395,14/580,3/330,8/173,14/500,18/1600,11/288,16/460,21/2500,19/2600,20/2000,15/630,15/610,32/3300,29/3450,15/680,30/3250,14/485,6/65,15/825,4/90,7/290,16/900,4/94,10/145,15/390,3/70,6/109,15/400,4/50,10/424,3/17,7/160,12/245,3/25,3/84,12/170,6/135,15/815,1/1,2/9,11/100,9/310,17/910,6/80,21/1360,12/280,3/35,6/85,8/20,8/45,17/530,2/5,8/155,4/35,8/50,4/35,15/470,5/310,13/960,5/73,18/815,5/83,13/353,5/60,10/210,8/260,25/2700,13/252,27/2250,10/235,8/215,2/22,3/57,3/28,8/175,20/1505,2/30,4/70,15/710,4/50,9/125,10/995,20/5050,5/80,15/850,30/2150,58/2030,50/3050,7/88,5/90,17/1950,3/15,7/160,16/366,4/43,7/250,18/830,4/75,6/175,18/440,3/12,6/148,11/260,4/60,7/142,4/44,5/105,15/450,6/70,17/1800,6/34,1/2,2/5,5/92,8/250,2/3,4/80,7/145,10/1100,25/9200,3/40,18/820,3/15,9/185,2/15,10/115,6/48,12/222,5/68,21/1350,3/32,7/82,12/214,1/3,15/760,20/828,5/120,20/1080,5/700,13/2500,3/12,19/1205,23/1005,3/400,4/199,20/2120,3/33,2/7,9/190,30/1850,39/2100,6/297,12/470,16/782,18/205,12/186,19/455,13/212,2/1,1/9999,34/2300,40/1200,12/555,24/3336,18/250,38/1000,92/9999,3/1,55/8880,24/2300,10/805,7/222,6/18,36/1500,55/8200,18/130,15/445,2/80,25/8000,3/50,7/140,21/900,3/45,6/90,14/330,3/40,7/115,19/452,3/25,6/60,2/18,8/160,22/750,4/80,4/195,4/408,6/89,12/199,4/22,5/25,6/60,13/430,3/85,10/1155,3/135,10/340,3/120,11/780,28/3105,2/5,3/10,4/130,22/76,38/655,8/180,5/10,13/300,4/110,16/400,7/10,30/1200,6/40,16/390,1/2,2/4,4/34,6/48,21/51,4/55,8/125,15/610,16/460,8/280,10/4,8/1170,15/582,16/666,2/3,3/5,30/620,3/10,3/38,13/420,25/5200,14/890,9/280,3/30,12/1000,30/6500,18/1900,23/1500,23/2150,20/1750,18/400,5/20,14/110,30/500,28/1100,29/2100,200/9500,6/120,19/1050,18/700,12/1450,21/2000,22/8000,20/445,11/77,18/951,18/890,24/2900,30/1100,13/430,25/605,16/480,4/41,9/122,15/312,4/98,10/307,16/3265,5/61,12/215,18/619,5/102,10/1200,3/40,10/165,2/10,10/175,3/25,4/65,9/410,3/18,3/28,3/109,5/149,3/65,6/119,14/482,6/24,4/160,6/1050,23/2400,6/105,15/850,16/620,3/4,12/1130,4/36,14/386,5/160,11/610,2/7,7/272,6/6,12/60,9/330,19/580,13/790,3/30,9/150,2/10,3/35,2/15,19/900,4/89,7/591,7/1128,12/18,12/54,15/429,13/602,13/602,10/350,18/1200,16/630,25/3100,7/80,15/450,6/350,20/150,16/370,12/450,45/7000,25/900,120/2200,3/80,12/560,18/2230,32/1600,36/392,20/1200,22/3200,12/80,12/210,14/40,32/920,23/600,9/2400,6/110,18/3807,13/1110,12/360,16/3030,5/170,8/300,21/2100,3/50,12/300,15/742,19/1522,27/6997,4/49,20/3800,14/350,25/3030,35/2400,35/2800,15/1250,4/44,1/11,2/22,18/922,10/122,14/301,12/398,20/600,18/930,35/5900,52/4800,15/1625,16/1560,2/65,3/3".split(",");
+  const FORMS="Attack Deoxys|386|S|3|17|608 ; Defense Deoxys|386|S|3|17|608 ; Speed Deoxys|386|S|3|17|608 ; Sandy Wormadam|413|BD|4|5|65 ; Trash Wormadam|413|BM|4|5|65 ; Sky Shaymin|492|GY|4|4|52 ; Origin Giratina|487|HX|4|69|6500 ; Heat Rotom|479|EF|4|3|3 ; Wash Rotom|479|EW|4|3|3 ; Frost Rotom|479|EI|4|3|3 ; Fan Rotom|479|EY|4|3|3 ; Mow Rotom|479|EG|4|3|3 ; Sunny Castform|351|F|3|3|8 ; Rainy Castform|351|W|3|3|8 ; Snowy Castform|351|I|3|3|8 ; Blue-Striped Basculin|550|W|5|10|180 ; Zen Darmanitan|555|FS|5|13|929 ; Pirouette Meloetta|648|NC|5|6|65 ; Therian Tornadus|641|Y|5|14|630 ; Therian Thundurus|642|EY|5|30|610 ; Therian Landorus|645|DY|5|13|680 ; Black Kyurem|646|XI|5|33|3250 ; White Kyurem|646|XI|5|36|3250 ; Resolute Keldeo|647|WC|5|14|485 ; Female Meowstic|678|S|6|6|85 ; Blade Aegislash|681|MH|6|17|530 ; Small Pumpkaboo|710|HG|6|3|35 ; Large Pumpkaboo|710|HG|6|5|75 ; Super Pumpkaboo|710|HG|6|8|150 ; Small Gourgeist|711|HG|6|7|95 ; Large Gourgeist|711|HG|6|11|140 ; Super Gourgeist|711|HG|6|17|390 ; Mega Venusaur|3|GP|6|24|1555 ; Mega Charizard X|6|FX|6|17|1105 ; Mega Charizard Y|6|FY|6|17|1005 ; Mega Blastoise|9|W|6|16|1011 ; Mega Alakazam|65|S|6|12|480 ; Mega Gengar|94|HP|6|14|405 ; Mega Kangaskhan|115|N|6|22|1000 ; Mega Pinsir|127|BY|6|17|590 ; Mega Gyarados|130|WK|6|65|3050 ; Mega Aerodactyl|142|RY|6|21|790 ; Mega Mewtwo X|150|SC|6|23|1270 ; Mega Mewtwo Y|150|S|6|15|330 ; Mega Ampharos|181|EX|6|14|615 ; Mega Scizor|212|BM|6|20|1250 ; Mega Heracross|214|BC|6|17|625 ; Mega Houndoom|229|KF|6|19|495 ; Mega Tyranitar|248|RK|6|25|2550 ; Mega Blaziken|257|FC|6|19|520 ; Mega Gardevoir|282|SZ|6|16|484 ; Mega Mawile|303|MZ|6|10|235 ; Mega Aggron|306|M|6|22|3950 ; Mega Medicham|308|CS|6|13|315 ; Mega Manectric|310|E|6|18|440 ; Mega Banette|354|H|6|12|130 ; Mega Absol|359|K|6|12|490 ; Mega Garchomp|445|XD|6|19|950 ; Mega Lucario|448|CM|6|13|575 ; Mega Abomasnow|460|GI|6|27|1850 ; Eternal Floette|670|Z|6|2|9 ; Mega Latias|380|XS|6|18|520 ; Mega Latios|381|XS|6|23|700 ; Mega Swampert|260|WD|6|19|1020 ; Mega Sceptile|254|GX|6|19|552 ; Mega Sableye|302|KH|6|5|1610 ; Mega Altaria|334|XZ|6|15|206 ; Mega Gallade|475|SC|6|16|564 ; Mega Audino|531|NZ|6|15|320 ; Mega Sharpedo|319|WK|6|25|1303 ; Mega Slowbro|80|WS|6|20|1200 ; Mega Steelix|208|MD|6|105|7400 ; Mega Pidgeot|18|NY|6|22|505 ; Mega Glalie|362|I|6|21|3502 ; Mega Diancie|719|RZ|6|11|278 ; Mega Metagross|376|MS|6|25|9429 ; Primal Kyogre|382|W|6|98|4300 ; Primal Groudon|383|DF|6|50|9997 ; Mega Rayquaza|384|XY|6|108|3920 ; Hoopa Unbound|720|SK|6|65|4900 ; Mega Camerupt|323|FD|6|25|3205 ; Mega Lopunny|428|NC|6|13|283 ; Mega Salamence|373|XY|6|18|1126 ; Mega Beedrill|15|BP|6|14|405 ; Alolan Rattata|19|KN|7|3|38 ; Alolan Raticate|20|KN|7|7|255 ; Totem Alolan Raticate|20|KN|7|14|1050 ; Alolan Raichu|26|ES|7|7|210 ; Alolan Sandshrew|27|IM|7|7|400 ; Alolan Sandslash|28|IM|7|12|550 ; Alolan Vulpix|37|I|7|6|99 ; Alolan Ninetales|38|IZ|7|11|199 ; Alolan Diglett|50|DM|7|2|10 ; Alolan Dugtrio|51|DM|7|7|666 ; Alolan Meowth|52|K|7|4|42 ; Alolan Persian|53|K|7|11|330 ; Alolan Geodude|74|RE|7|4|203 ; Alolan Graveler|75|RE|7|10|1100 ; Alolan Golem|76|RE|7|17|3160 ; Alolan Grimer|88|PK|7|7|420 ; Alolan Muk|89|PK|7|10|520 ; Alolan Exeggutor|103|GX|7|109|4156 ; Alolan Marowak|105|FH|7|10|340 ; Ash-Greninja|658|WK|7|15|400 ; Complete Zygarde|718|XD|7|45|6100 ; Totem Gumshoos|735|N|7|14|600 ; Totem Vikavolt|738|BE|7|26|1475 ; Pom-pom Oricorio|741|EY|7|6|34 ; Pa'u Oricorio|741|SY|7|6|34 ; Sensu Oricorio|741|HY|7|6|34 ; Midnight Lycanroc|745|R|7|11|250 ; School Wishiwashi|746|W|7|82|786 ; Totem Lurantis|754|G|7|15|580 ; Totem Salazzle|758|PF|7|21|810 ; Core Minior|774|RY|7|3|3 ; Busted Mimikyu|778|HZ|7|2|7 ; Totem Disguised Mimikyu|778|HZ|7|4|28 ; Totem Busted Mimikyu|778|HZ|7|4|28 ; Totem Kommo-o|784|XC|7|24|2075 ; Original Magearna|801|MZ|7|10|805 ; Totem Alolan Marowak|105|FH|7|17|980 ; Totem Ribombee|743|BZ|7|4|20 ; Dusk Lycanroc|745|R|7|8|250 ; Totem Araquanid|752|WB|7|31|2175 ; Totem Togedemaru|777|EM|7|6|130 ; Dusk Necrozma|800|SM|7|38|4600 ; Dawn Necrozma|800|SH|7|42|3500 ; Ultra Necrozma|800|SX|7|75|2300 ; Galarian Meowth|52|M|8|4|75 ; Galarian Ponyta|77|S|8|8|240 ; Galarian Rapidash|78|SZ|8|17|800 ; Galarian Slowpoke|79|S|8|12|360 ; Galarian Slowbro|80|PS|8|16|705 ; Galarian Farfetch'd|83|C|8|8|420 ; Galarian Weezing|110|PZ|8|30|160 ; Galarian Mr. Mime|122|IS|8|14|568 ; Galarian Articuno|144|SY|8|17|509 ; Galarian Zapdos|145|CY|8|16|582 ; Galarian Moltres|146|KY|8|20|660 ; Galarian Slowking|199|PS|8|18|795 ; Galarian Corsola|222|H|8|6|5 ; Galarian Zigzagoon|263|KN|8|4|175 ; Galarian Linoone|264|KN|8|5|325 ; Galarian Darumaka|554|I|8|7|400 ; Galarian Darmanitan|555|I|8|17|1200 ; Galarian Zen Darmanitan|555|IF|8|17|1200 ; Galarian Yamask|562|DH|8|5|15 ; Galarian Stunfisk|618|DM|8|7|205 ; 10% Zygarde|718|XD|7|12|335 ; Gulping Cramorant|845|YW|8|8|180 ; Gorging Cramorant|845|YW|8|8|180 ; Low Key Toxtricity|849|EP|8|16|400 ; Noice Eiscue|875|I|8|14|890 ; Female Indeedee|876|SN|8|9|280 ; Hangry Morpeko|877|EK|8|3|30 ; Crowned Zacian|888|ZM|8|28|3550 ; Crowned Zamazenta|889|CM|8|29|7850 ; Eternamax Eternatus|890|PX|8|1000| ; Rapid Strike Urshifu|892|CW|8|19|1050 ; Dada Zarude|893|KG|8|18|700 ; Ice Calyrex|898|SI|8|24|8091 ; Shadow Calyrex|898|SH|8|24|536 ; Gigantamax Venusaur|3|GP|8|240| ; Gigantamax Charizard|6|FY|8|280| ; Gigantamax Blastoise|9|W|8|250| ; Gigantamax Butterfree|12|BY|8|170| ; Gigantamax Pikachu|25|E|8|210| ; Gigantamax Meowth|52|N|8|330| ; Gigantamax Machamp|68|C|8|250| ; Gigantamax Gengar|94|HP|8|200| ; Gigantamax Kingler|99|W|8|190| ; Gigantamax Lapras|131|WI|8|240| ; Gigantamax Eevee|133|N|8|180| ; Gigantamax Snorlax|143|N|8|350| ; Gigantamax Garbodor|569|P|8|210| ; Gigantamax Melmetal|809|M|8|250| ; Gigantamax Rillaboom|812|G|8|280| ; Gigantamax Cinderace|815|F|8|270| ; Gigantamax Inteleon|818|W|8|400| ; Gigantamax Corviknight|823|YM|8|140| ; Gigantamax Orbeetle|826|BS|8|140| ; Gigantamax Drednaw|834|WR|8|240| ; Gigantamax Coalossal|839|RF|8|420| ; Gigantamax Flapple|841|GX|8|240| ; Gigantamax Appletun|842|GX|8|240| ; Gigantamax Sandaconda|844|D|8|220| ; Gigantamax Amped Toxtricity|849|EP|8|240| ; Gigantamax Centiskorch|851|FB|8|750| ; Gigantamax Hatterene|858|SZ|8|260| ; Gigantamax Grimmsnarl|861|KZ|8|320| ; Gigantamax Alcremie|869|Z|8|300| ; Gigantamax Copperajah|879|M|8|230| ; Gigantamax Duraludon|884|MX|8|430| ; Gigantamax Single Strike Urshifu|892|CK|8|290| ; Gigantamax Rapid Strike Urshifu|892|CW|8|260| ; Gigantamax Low Key Toxtricity|849|EP|8|240| ; Hisuian Growlithe|58|FR|8|8|227 ; Hisuian Arcanine|59|FR|8|20|1680 ; Hisuian Voltorb|100|EG|8|5|130 ; Hisuian Electrode|101|EG|8|12|710 ; Hisuian Typhlosion|157|FH|8|16|698 ; Hisuian Qwilfish|211|KP|8|5|39 ; Hisuian Sneasel|215|CP|8|9|270 ; Hisuian Samurott|503|WK|8|15|582 ; Hisuian Lilligant|549|GC|8|12|192 ; Hisuian Zorua|570|NH|8|7|125 ; Hisuian Zoroark|571|NH|8|16|730 ; Hisuian Braviary|628|SY|8|17|434 ; Hisuian Sliggoo|705|MX|8|7|685 ; Hisuian Goodra|706|MX|8|17|3341 ; Hisuian Avalugg|713|IR|8|14|2624 ; Hisuian Decidueye|724|GC|8|16|370 ; Origin Dialga|483|MX|8|70|8500 ; Origin Palkia|484|WX|8|63|6600 ; White-Striped Basculin|550|W|8|10|180 ; Female Basculegion|902|WH|8|30|1100 ; Therian Enamorus|905|ZY|8|16|480 ; Paldean Tauros (Combat Breed)|128|C|9|14|1150 ; Paldean Tauros (Blaze Breed)|128|CF|9|14|850 ; Paldean Tauros (Aqua Breed)|128|CW|9|14|1100 ; Paldean Wooper|194|PD|9|4|110 ; Female Oinkologne|916|N|9|10|1200 ; Three-Segment Form Dudunsparce|982|N|9|45|474 ; Hero Form Palafin|964|W|9|18|974 ; Maushold (Family of Three)|925|N|9|3|23 ; Roaming Form Gimmighoul|999|H|9|1|10 ; Bloodmoon Ursaluna|901|DN|9|27|3330 ; Wellspring Mask Ogerpon|1017|GW|9|12|398 ; Hearthflame Mask Ogerpon|1017|GF|9|12|398 ; Cornerstone Mask Ogerpon|1017|GR|9|12|398 ; Terastal Form Terapagos|1024|N|9|3|160 ; Stellar Form Terapagos|1024|N|9|17|770 ; Mega Clefable|36|ZY|9|17|423 ; Mega Victreebel|71|GP|9|45|1255 ; Mega Starmie|121|WS|9|23|800 ; Mega Dragonite|149|XY|9|22|2900 ; Mega Meganium|154|GZ|9|24|2010 ; Mega Feraligatr|160|WX|9|23|1088 ; Mega Skarmory|227|MY|9|17|404 ; Mega Froslass|478|IH|9|26|296 ; Mega Emboar|500|FC|9|18|1803 ; Mega Excadrill|530|DM|9|9|600 ; Mega Scolipede|545|BP|9|32|2305 ; Mega Scrafty|560|KC|9|11|310 ; Mega Eelektross|604|E|9|30|1800 ; Mega Chandelure|609|HF|9|25|696 ; Mega Chesnaught|652|GC|9|16|900 ; Mega Delphox|655|FS|9|15|390 ; Mega Greninja|658|WK|9|15|400 ; Mega Pyroar|668|FN|9|15|933 ; Mega Floette|670|Z|9|2|1008 ; Mega Malamar|687|KS|9|29|698 ; Mega Barbaracle|689|RC|9|22|1000 ; Mega Dragalge|691|PX|9|21|1003 ; Mega Hawlucha|701|CY|9|10|250 ; Mega Zygarde|718|XD|9|77|6100 ; Mega Drampa|780|NX|9|30|2405 ; Mega Falinks|870|C|9|16|990 ; Mega Raichu X|26|E|9|12|380 ; Mega Raichu Y|26|E|9|10|260 ; Mega Chimecho|358|SM|9|12|80 ; Mega Absol Z|359|KH|9|12|490 ; Mega Staraptor|398|CY|9|19|500 ; Mega Garchomp Z|445|X|9|19|990 ; Mega Lucario Z|448|CM|9|13|494 ; Mega Heatran|485|FM|9|28|5700 ; Mega Darkrai|491|K|9|30|2400 ; Mega Golurk|623|DH|9|40|3300 ; Mega Meowstic|678|S|9|8|101 ; Mega Crabominable|740|CI|9|26|2528 ; Mega Golisopod|768|BM|9|23|1480 ; Mega Magearna|801|MZ|9|13|2481 ; Mega Original Magearna|801|MZ|9|13|2481 ; Mega Zeraora|807|E|9|15|445 ; Mega Scovillain|952|GF|9|12|220 ; Mega Glimmora|970|RP|9|28|770 ; Mega Curly Tatsugiri|978|XW|9|6|240 ; Mega Droopy Tatsugiri|978|XW|9|6|240 ; Mega Stretchy Tatsugiri|978|XW|9|6|240 ; Mega Baxcalibur|998|XI|9|21|3150";
+  const DEX=[];
+  RAW.split(" | ").forEach((line,gi)=>line.split(", ").forEach(e=>{const i=e.lastIndexOf(" "),n=e.slice(0,i),m=e.slice(i+1).match(/^([A-Z]{1,2})([123])([LMUP]?)$/);
+    DEX.push({num:DEX.length+1,name:n,t1:T[m[1][0]],t2:m[1][1]?T[m[1][1]]:"None",gen:gi+1,stage:+m[2],cls:CL[m[3]],h:+HW[DEX.length].split("/")[0],w:+HW[DEX.length].split("/")[1],key:n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")});}));
+  const NBASE=DEX.length;
+  FORMS.split(" ; ").forEach(e=>{const [n,sid,ty,g,h,w]=e.split("|"),b=DEX[sid-1];
+    DEX.push({num:+sid,name:n,t1:T[ty[0]],t2:ty[1]?T[ty[1]]:"None",gen:+g,stage:b.stage,cls:b.cls,h:+h,w:w===""?null:+w,
+      key:n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")});});
+  const DEN="Bisasam|Bisaknosp|Bisaflor|Glumanda|Glutexo|Glurak|Schiggy|Schillok|Turtok|Raupy|Safcon|Smettbo|Hornliu|Kokuna|Bibor|Taubsi|Tauboga|Tauboss|Rattfratz|Rattikarl|Habitak|Ibitak|Rettan|Arbok|Pikachu|Raichu|Sandan|Sandamer|Nidoran♀|Nidorina|Nidoqueen|Nidoran♂|Nidorino|Nidoking|Piepi|Pixi|Vulpix|Vulnona|Pummeluff|Knuddeluff|Zubat|Golbat|Myrapla|Duflor|Giflor|Paras|Parasek|Bluzuk|Omot|Digda|Digdri|Mauzi|Snobilikat|Enton|Entoron|Menki|Rasaff|Fukano|Arkani|Quapsel|Quaputzi|Quappo|Abra|Kadabra|Simsala|Machollo|Maschock|Machomei|Knofensa|Ultrigaria|Sarzenia|Tentacha|Tentoxa|Kleinstein|Georok|Geowaz|Ponita|Gallopa|Flegmon|Lahmus|Magnetilo|Magneton|Porenta|Dodu|Dodri|Jurob|Jugong|Sleima|Sleimok|Muschas|Austos|Nebulak|Alpollo|Gengar|Onix|Traumato|Hypno|Krabby|Kingler|Voltobal|Lektrobal|Owei|Kokowei|Tragosso|Knogga|Kicklee|Nockchan|Schlurp|Smogon|Smogmog|Rihorn|Rizeros|Chaneira|Tangela|Kangama|Seeper|Seemon|Goldini|Golking|Sterndu|Starmie|Pantimos|Sichlor|Rossana|Elektek|Magmar|Pinsir|Tauros|Karpador|Garados|Lapras|Ditto|Evoli|Aquana|Blitza|Flamara|Porygon|Amonitas|Amoroso|Kabuto|Kabutops|Aerodactyl|Relaxo|Arktos|Zapdos|Lavados|Dratini|Dragonir|Dragoran|Mewtu|Mew|Endivie|Lorblatt|Meganie|Feurigel|Igelavar|Tornupto|Karnimani|Tyracroc|Impergator|Wiesor|Wiesenior|Hoothoot|Noctuh|Ledyba|Ledian|Webarak|Ariados|Iksbat|Lampi|Lanturn|Pichu|Pii|Fluffeluff|Togepi|Togetic|Natu|Xatu|Voltilamm|Waaty|Ampharos|Blubella|Marill|Azumarill|Mogelbaum|Quaxo|Hoppspross|Hubelupf|Papungha|Griffel|Sonnkern|Sonnflora|Yanma|Felino|Morlord|Psiana|Nachtara|Kramurx|Laschoking|Traunfugil|Icognito|Woingenau|Girafarig|Tannza|Forstellka|Dummisel|Skorgla|Stahlos|Snubbull|Granbull|Baldorfish|Scherox|Pottrott|Skaraborn|Sniebel|Teddiursa|Ursaring|Schneckmag|Magcargo|Quiekel|Keifel|Corasonn|Remoraid|Octillery|Botogel|Mantax|Panzaeron|Hunduster|Hundemon|Seedraking|Phanpy|Donphan|Porygon2|Damhirplex|Farbeagle|Rabauz|Kapoera|Kussilla|Elekid|Magby|Miltank|Heiteira|Raikou|Entei|Suicune|Larvitar|Pupitar|Despotar|Lugia|Ho-Oh|Celebi|Geckarbor|Reptain|Gewaldro|Flemmli|Jungglut|Lohgock|Hydropi|Moorabbel|Sumpex|Fiffyen|Magnayen|Zigzachs|Geradaks|Waumpel|Schaloko|Papinella|Panekon|Pudox|Loturzel|Lombrero|Kappalores|Samurzel|Blanas|Tengulist|Schwalbini|Schwalboss|Wingull|Pelipper|Trasla|Kirlia|Guardevoir|Gehweiher|Maskeregen|Knilz|Kapilz|Bummelz|Muntier|Letarking|Nincada|Ninjask|Ninjatom|Flurmel|Krakeelo|Krawumms|Makuhita|Hariyama|Azurill|Nasgnet|Eneco|Enekoro|Zobiris|Flunkifer|Stollunior|Stollrak|Stolloss|Meditie|Meditalis|Frizelbliz|Voltenso|Plusle|Minun|Volbeat|Illumise|Roselia|Schluppuck|Schlukwech|Kanivanha|Tohaido|Wailmer|Wailord|Camaub|Camerupt|Qurtel|Spoink|Groink|Pandir|Knacklion|Vibrava|Libelldra|Tuska|Noktuska|Wablu|Altaria|Sengo|Vipitis|Lunastein|Sonnfel|Schmerbe|Welsar|Krebscorps|Krebutack|Puppance|Lepumentas|Liliep|Wielie|Anorith|Armaldo|Barschwa|Milotic|Formeo|Kecleon|Shuppet|Banette|Zwirrlicht|Zwirrklop|Tropius|Palimpalim|Absol|Isso|Schneppke|Firnontor|Seemops|Seejong|Walraisa|Perlu|Aalabyss|Saganabyss|Relicanth|Liebiskus|Kindwurm|Draschel|Brutalanda|Tanhel|Metang|Metagross|Regirock|Regice|Registeel|Latias|Latios|Kyogre|Groudon|Rayquaza|Jirachi|Deoxys|Chelast|Chelcarain|Chelterrar|Panflam|Panpyro|Panferno|Plinfa|Pliprin|Impoleon|Staralili|Staravia|Staraptor|Bidiza|Bidifas|Zirpurze|Zirpeise|Sheinux|Luxio|Luxtra|Knospi|Roserade|Koknodon|Rameidon|Schilterus|Bollterus|Burmy|Burmadame|Moterpel|Wadribie|Honweisel|Pachirisu|Bamelin|Bojelin|Kikugi|Kinoso|Schalellos|Gastrodon|Ambidiffel|Driftlon|Drifzepeli|Haspiror|Schlapor|Traunmagil|Kramshef|Charmian|Shnurgarst|Klingplim|Skunkapuh|Skuntank|Bronzel|Bronzong|Mobai|Pantimimi|Wonneira|Plaudagei|Kryppuk|Kaumalat|Knarksel|Knakrack|Mampfaxo|Riolu|Lucario|Hippopotas|Hippoterus|Pionskora|Piondragi|Glibunkel|Toxiquak|Venuflibis|Finneon|Lumineon|Mantirps|Shnebedeck|Rexblisar|Snibunna|Magnezone|Schlurplek|Rihornior|Tangoloss|Elevoltek|Magbrant|Togekiss|Yanmega|Folipurba|Glaziola|Skorgro|Mamutel|Porygon-Z|Galagladi|Voluminas|Zwirrfinst|Frosdedje|Rotom|Selfe|Vesprit|Tobutz|Dialga|Palkia|Heatran|Regigigas|Giratina|Cresselia|Phione|Manaphy|Darkrai|Shaymin|Arceus|Victini|Serpifeu|Efoserp|Serpiroyal|Floink|Ferkokel|Flambirex|Ottaro|Zwottronin|Admurai|Nagelotz|Kukmarda|Yorkleff|Terribark|Bissbark|Felilou|Kleoparda|Vegimak|Vegichita|Grillmak|Grillchita|Sodamak|Sodachita|Somniam|Somnivora|Dusselgurr|Navitaub|Fasasnob|Elezeba|Zebritz|Kiesling|Sedimantur|Brockoloss|Fleknoil|Fletiamo|Rotomurf|Stalobor|Ohrdoch|Praktibalk|Strepoli|Meistagrif|Schallquap|Mebrana|Branawarz|Jiutesto|Karadonis|Strawickl|Folikon|Matrifol|Toxiped|Rollum|Cerapendra|Waumboll|Elfun|Lilminip|Dressella|Barschuft|Ganovil|Rokkaiman|Rabigator|Flampion|Flampivian|Maracamba|Lithomith|Castellith|Zurrokex|Irokex|Symvolara|Makabaja|Echnatoll|Galapaflos|Karippas|Flapteryx|Aeropteryx|Unratütox|Deponitox|Zorua|Zoroark|Picochilla|Chillabell|Mollimorba|Hypnomorba|Morbitesse|Monozyto|Mitodos|Zytomega|Piccolente|Swaroness|Gelatini|Gelatroppo|Gelatwino|Sesokitz|Kronjuwild|Emolga|Laukaps|Cavalanzas|Tarnpignon|Hutsassa|Quabbel|Apoquallyp|Mamolida|Wattzapf|Voltula|Kastadur|Tentantel|Klikk|Kliklak|Klikdiklak|Zapplardin|Zapplalek|Zapplarang|Pygraulon|Megalon|Lichtel|Laternecto|Skelabra|Milza|Sharfax|Maxax|Petznief|Siberio|Frigometri|Schnuthelm|Hydragil|Flunschlik|Lin-Fu|Wie-Shu|Shardrago|Golbit|Golgantes|Gladiantri|Caesurio|Bisofank|Geronimatz|Washakwil|Skallyk|Grypheldis|Furnifraß|Fermicula|Kapuno|Duodino|Trikephalo|Ignivor|Ramoth|Kobalium|Terrakium|Viridium|Boreos|Voltolos|Reshiram|Zekrom|Demeteros|Kyurem|Keldeo|Meloetta|Genesect|Igamaro|Igastarnish|Brigaron|Fynx|Rutena|Fennexis|Froxy|Amphizel|Quajutsu|Scoppel|Grebbit|Dartiri|Dartignis|Fiaro|Purmel|Puponcho|Vivillon|Leufeo|Pyroleo|Flabébé|Floette|Florges|Mähikel|Chevrumm|Pam-Pam|Pandagro|Coiffwaff|Psiau|Psiaugon|Gramokles|Duokles|Durengard|Parfi|Parfinesse|Flauschling|Sabbaione|Iscalar|Calamanero|Bithora|Thanathora|Algitt|Tandrak|Scampisto|Wummer|Eguana|Elezard|Balgoras|Monargoras|Amarino|Amagarga|Feelinara|Resladero|Dedenne|Rocara|Viscora|Viscargot|Viscogon|Clavion|Paragoni|Trombork|Irrbis|Pumpdjinn|Arktip|Arktilas|eF-eM|UHaFnir|Xerneas|Yveltal|Zygarde|Diancie|Hoopa|Volcanion|Bauz|Arboretoss|Silvarro|Flamiau|Miezunder|Fuegro|Robball|Marikeck|Primarene|Peppeck|Trompeck|Tukanon|Mangunior|Manguspektor|Mabula|Akkup|Donarion|Krabbox|Krawell|Choreogel|Wommel|Bandelby|Wuffels|Wolwerock|Lusardin|Garstella|Aggrostella|Pampuli|Pampross|Araqua|Aranestro|Imantis|Mantidea|Bubungus|Lamellux|Molunk|Amfira|Velursi|Kosturso|Frubberl|Frubaila|Fruyal|Curelei|Kommandutan|Quartermak|Reißlaus|Tectass|Sankabuh|Colossand|Gufa|Typ:Null|Amigento|Meteno|Koalelu|Tortunator|Togedemaru|Mimigma|Knirfish|Sen-Long|Moruda|Miniras|Mediras|Grandiras|Kapu-Riki|Kapu-Fala|Kapu-Toro|Kapu-Kime|Cosmog|Cosmovum|Solgaleo|Lunala|Anego|Masskito|Schabelle|Voltriant|Kaguron|Katagami|Schlingking|Necrozma|Magearna|Marshadow|Venicro|Agoyon|Muramura|Kopplosio|Zeraora|Meltan|Melmetal|Chimpep|Chimstix|Gortrom|Hopplo|Kickerlo|Liberlo|Memmeon|Phlegleon|Intelleon|Raffel|Schlaraffel|Meikro|Kranoviz|Krarmor|Sensect|Keradar|Maritellit|Kleptifux|Gaunux|Cottini|Cottomi|Wolly|Zwollock|Kamehaps|Kamalm|Voldi|Bellektro|Klonkett|Wagong|Montecarbo|Knapfel|Drapfel|Schlapfel|Salanga|Sanaconda|Urgl|Pikuda|Barrakiefa|Toxel|Riffex|Thermopod|Infernopod|Klopptopus|Kaocto|Fatalitee|Mortipot|Brimova|Brimano|Silembrim|Bähmon|Pelzebub|Olangaar|Barrikadax|Mauzinger|Gorgasonn|Lauchzelot|Pantifrost|Oghnatoll|Hokumil|Pokusan|Legios|Britzigel|Snomnom|Mottineva|Humanolith|Kubuin|Servol|Morpeko|Kupfanti|Patinaraja|Lectragon|Lecryodon|Pescragon|Pescryodon|Duraludon|Grolldra|Phandra|Katapuldra|Zacian|Zamazenta|Endynalos|Dakuma|Wulaosu|Zarude|Regieleki|Regidrago|Polaross|Phantoross|Coronospa|Damythir|Axantor|Ursaluna|Salmagnis|Snieboss|Myriador|Cupidos|Felori|Feliospa|Maskagato|Krokel|Lokroko|Skelokrok|Kwaks|Fuentente|Bailonda|Ferkuli|Fragrunz|Tarundel|Spinsidias|Micrick|Lextremo|Pamo|Pamamo|Pamomamo|Zwieps|Famieps|Hefel|Backel|Olini|Olivinio|Olithena|Krawalloro|Geosali|Sedisal|Saltigant|Knarbon|Crimanzo|Azugladis|Blipp|Wampitz|Voltrel|Voltrean|Mobtiff|Mastifioso|Sproxi|Affiti|Weherba|Horrerba|Tentagra|Tenterra|Klibbe|Chilingel|Halupenjo|Relluk|Skarabaks|Flattutu|Psiopatra|Forgita|Tafforgita|Granforgita|Schligda|Schligdri|Adebom|Normifin|Delfinator|Knattox|Knattatox|Mopex|Schlurm|Lumispross|Lumiflora|Gruff|Friedwuff|Flaminkno|Flaniwal|Kolowal|Agiluza|Heerashai|Nigiragi|Epitaff|Suelord|Farigiraf|Dummimisel|Gladimperio|Riesenzahn|Brüllschweif|Wutpilz|Flatterhaar|Kriechflügel|Sandfell|Eisenrad|Eisenbündel|Eisenhand|Eisenhals|Eisenfalter|Eisendorn|Frospino|Cryospino|Espinodon|Gierspenst|Monetigo|Chongjian|Baojian|Dinglu|Yuyu|Donnersichel|Eisenkrieger|Koraidon|Miraidon|Windewoge|Eisenblatt|Sirapfel|Mortcha|Fatalitcha|Boninu|Benesaru|Beatori|Ogerpon|Briduradon|Hydrapfel|Keilflamme|Furienblitz|Eisenfels|Eisenhaupt|Terapagos|Infamomo|Deoxys (Angriff)|Deoxys (Verteidigung)|Deoxys (Initiative)|Burmadame (Sand)|Burmadame (Lumpen)|Shaymin (Zenit)|Ur-Giratina|Hitze-Rotom|Wasch-Rotom|Frost-Rotom|Wirbel-Rotom|Schneid-Rotom|Formeo (Sonne)|Formeo (Regen)|Formeo (Schnee)|Blauliniges Barschuft|Flampivian (Trance)|Meloetta (Tanz)|Boreos (Tiergeist)|Voltolos (Tiergeist)|Demeteros (Tiergeist)|Schwarzes Kyurem|Weißes Kyurem|Keldeo (Resolut)|Psiaugon ♀|Durengard (Klinge)|Irrbis (S)|Irrbis (L)|Irrbis (XL)|Pumpdjinn (S)|Pumpdjinn (L)|Pumpdjinn (XL)|Mega-Bisaflor|Mega-Glurak X|Mega-Glurak Y|Mega-Turtok|Mega-Simsala|Mega-Gengar|Mega-Kangama|Mega-Pinsir|Mega-Garados|Mega-Aerodactyl|Mega-Mewtu X|Mega-Mewtu Y|Mega-Ampharos|Mega-Scherox|Mega-Skaraborn|Mega-Hundemon|Mega-Despotar|Mega-Lohgock|Mega-Guardevoir|Mega-Flunkifer|Mega-Stolloss|Mega-Meditalis|Mega-Voltenso|Mega-Banette|Mega-Absol|Mega-Knakrack|Mega-Lucario|Mega-Rexblisar|Floette (Ewigblütler)|Mega-Latias|Mega-Latios|Mega-Sumpex|Mega-Gewaldro|Mega-Zobiris|Mega-Altaria|Mega-Galagladi|Mega-Ohrdoch|Mega-Tohaido|Mega-Lahmus|Mega-Stahlos|Mega-Tauboss|Mega-Firnontor|Mega-Diancie|Mega-Metagross|Proto-Kyogre|Proto-Groudon|Mega-Rayquaza|Entfesseltes Hoopa|Mega-Camerupt|Mega-Schlapor|Mega-Brutalanda|Mega-Bibor|Alola-Rattfratz|Alola-Rattikarl|Totem-Alola-Rattikarl|Alola-Raichu|Alola-Sandan|Alola-Sandamer|Alola-Vulpix|Alola-Vulnona|Alola-Digda|Alola-Digdri|Alola-Mauzi|Alola-Snobilikat|Alola-Kleinstein|Alola-Georok|Alola-Geowaz|Alola-Sleima|Alola-Sleimok|Alola-Kokowei|Alola-Knogga|Ash-Quajutsu|Zygarde (Optimum)|Totem-Manguspektor|Totem-Donarion|Choreogel (Cheerleading)|Choreogel (Hula)|Choreogel (Buyo)|Wolwerock (Nacht)|Lusardin (Schwarm)|Totem-Mantidea|Totem-Amfira|Meteno (Kern)|Mimigma (Entlarvt)|Totem-Mimigma (Getarnt)|Totem-Mimigma (Entlarvt)|Totem-Grandiras|Magearna (Originalfarbe)|Totem-Alola-Knogga|Totem-Bandelby|Wolwerock (Zwielicht)|Totem-Aranestro|Totem-Togedemaru|Necrozma (Abendmähne)|Necrozma (Morgenschwingen)|Ultra-Necrozma|Galar-Mauzi|Galar-Ponita|Galar-Gallopa|Galar-Flegmon|Galar-Lahmus|Galar-Porenta|Galar-Smogmog|Galar-Pantimos|Galar-Arktos|Galar-Zapdos|Galar-Lavados|Galar-Laschoking|Galar-Corasonn|Galar-Zigzachs|Galar-Geradaks|Galar-Flampion|Galar-Flampivian|Galar-Flampivian (Trance)|Galar-Makabaja|Galar-Flunschlik|Zygarde (10%)|Urgl (Schlingend)|Urgl (Stopfend)|Riffex (Tiefform)|Kubuin (Wohlfühlkopf)|Servol ♀|Morpeko (Kohldampf)|König Zacian|König Zamazenta|Unendynamax-Endynalos|Wulaosu (Fließend)|Papa Zarude|Coronospa (Schimmelreiter)|Coronospa (Rappenreiter)|Gigadynamax-Bisaflor|Gigadynamax-Glurak|Gigadynamax-Turtok|Gigadynamax-Smettbo|Gigadynamax-Pikachu|Gigadynamax-Mauzi|Gigadynamax-Machomei|Gigadynamax-Gengar|Gigadynamax-Kingler|Gigadynamax-Lapras|Gigadynamax-Evoli|Gigadynamax-Relaxo|Gigadynamax-Deponitox|Gigadynamax-Melmetal|Gigadynamax-Gortrom|Gigadynamax-Liberlo|Gigadynamax-Intelleon|Gigadynamax-Krarmor|Gigadynamax-Maritellit|Gigadynamax-Kamalm|Gigadynamax-Montecarbo|Gigadynamax-Drapfel|Gigadynamax-Schlapfel|Gigadynamax-Sanaconda|Gigadynamax-Riffex (Hochform)|Gigadynamax-Infernopod|Gigadynamax-Silembrim|Gigadynamax-Olangaar|Gigadynamax-Pokusan|Gigadynamax-Patinaraja|Gigadynamax-Duraludon|Gigadynamax-Wulaosu (Fokussiert)|Gigadynamax-Wulaosu (Fließend)|Gigadynamax-Riffex (Tiefform)|Hisui-Fukano|Hisui-Arkani|Hisui-Voltobal|Hisui-Lektrobal|Hisui-Tornupto|Hisui-Baldorfish|Hisui-Sniebel|Hisui-Admurai|Hisui-Dressella|Hisui-Zorua|Hisui-Zoroark|Hisui-Washakwil|Hisui-Viscargot|Hisui-Viscogon|Hisui-Arktilas|Hisui-Silvarro|Ur-Dialga|Ur-Palkia|Weißliniges Barschuft|Salmagnis ♀|Enamorus (Tiergeist)|Paldea-Tauros (Gefechtsrasse)|Paldea-Tauros (Flammenrasse)|Paldea-Tauros (Flutenrasse)|Paldea-Felino|Fragrunz ♀|Dummimisel (Dreisegmentform)|Delfinator (Heldenform)|Famieps (Dreierfamilie)|Gierspenst (Wanderform)|Blutmond-Ursaluna|Ogerpon (Brunnenmaske)|Ogerpon (Ofenmaske)|Ogerpon (Fundamentmaske)|Terapagos (Terakristall-Form)|Terapagos (Stellarform)|Mega-Pixi|Mega-Sarzenia|Mega-Starmie|Mega-Dragoran|Mega-Meganie|Mega-Impergator|Mega-Panzaeron|Mega-Frosdedje|Mega-Flambirex|Mega-Stalobor|Mega-Cerapendra|Mega-Irokex|Mega-Zapplarang|Mega-Skelabra|Mega-Brigaron|Mega-Fennexis|Mega-Quajutsu|Mega-Pyroleo|Mega-Floette|Mega-Calamanero|Mega-Thanathora|Mega-Tandrak|Mega-Resladero|Mega-Zygarde|Mega-Sen-Long|Mega-Legios|Mega-Raichu X|Mega-Raichu Y|Mega-Palimpalim|Mega-Absol Z|Mega-Staraptor|Mega-Knakrack Z|Mega-Lucario Z|Mega-Heatran|Mega-Darkrai|Mega-Golgantes|Mega-Psiaugon|Mega-Krawell|Mega-Tectass|Mega-Magearna|Mega-Magearna (Originalfarbe)|Mega-Zeraora|Mega-Halupenjo|Mega-Lumiflora|Mega-Nigiragi (Gebogen)|Mega-Nigiragi (Hängend)|Mega-Nigiragi (Gestreckt)|Mega-Espinodon".split("|");
+  const norm=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  DEX.forEach((p,i)=>{p.de=DEN[i];p.keyde=norm(p.de);});
+  const TDE={Normal:"Normal",Fire:"Feuer",Water:"Wasser",Grass:"Pflanze",Electric:"Elektro",Ice:"Eis",Fighting:"Kampf",Poison:"Gift",Ground:"Boden",Flying:"Flug",Psychic:"Psycho",Bug:"Käfer",Rock:"Gestein",Ghost:"Geist",Dragon:"Drache",Dark:"Unlicht",Steel:"Stahl",Fairy:"Fee",None:"Kein"};
+  const STR={
+    en:{title:"RAMBODEX",hintBtn:"💡 Hint",hint1:c=>"Its name starts with “"+c+"”.",hint2:n=>"Its name has "+n+" letters.",hint3:(a,b)=>"Its Pokédex number is between "+a+" and "+b+".",nextIn:t=>"Next daily puzzle in <b>"+t+"</b>",nextAll:t=>"New daily puzzles in <b>"+t+"</b>",legalLink:"Legal notice · Privacy",share:"Share result",shareCopied:"Copied! Paste it into your story or chat.",shareManual:"Copy the text below to share it.",timerLbl:"Show a timer",genT:"Generations",genTxt:"New Pokémon rounds and Type Combo runs only use these generations. The daily puzzles stay the same for everyone.",genAllBtn:"Select all",genNone:"Deselect all",genPick:"Pick at least one generation",genAll:"All gens",genPre:"Gen ",shareHead:(d,won,n)=>"Rambodex "+(d?d:"bonus round")+" · "+(won?"solved in "+n+(n===1?" guess":" guesses"):"not solved after "+n),cbLbl:"Colour-blind friendly colours",themeLbl:"Switch light or dark mode",helpT:"How to play",h1:"Type a Pokémon and pick it from the list. Megas, regional forms and Gigantamax count too.",h2:"Each guess is compared with the secret Pokémon:",lgHit:"Match",lgNear:"Right type, other slot",lgMiss:"Wrong",lgArr:"↑ ↓ answer is higher / lower",h3:"Everyone gets the same Pokémon of the day. Tap New Pokémon for unlimited extra rounds.",h4:"Solve the daily Pokémon every day to grow your streak.",close:"Got it",empty:"Your guesses will appear here.",helpLbl:"How to play",disc:"Unofficial fan project. Not affiliated with Nintendo, Game Freak or The Pokémon Company.",intro:"Guess the Pokémon of the day. Each guess shows how close you are.",
+      sStreak:"Day streak",sBest:"Best streak",sWins:"Solved",guessBtn:"GUESS",ph:"Type a Pokémon…",hName:"Pokémon",hT1:"Type 1",hT2:"Type 2",hGen:"Gen",hStage:"Stage",hH:"Height",hW:"Weight",
+      give:"Give up",giveArm:"Tap again to reveal",newp:"New Pokémon",reset:"Reset streaks & solved",resetArm:"Tap again to reset your stats",resetDone:"Stats reset",
+      count:n=>"GUESSES: "+n,win:(a,n)=>"✔ CORRECT! It's "+a+" — solved in "+n+(n===1?" guess":" guesses")+"!",
+      loseDaily:a=>"Today's Pokémon was "+a+". Tap New Pokémon to play again!",lose:a=>"It was "+a+". Tap New Pokémon to play again!",
+      wrong:a=>"✘ Not "+a+". Keep going!",pick:"Pick a Pokémon from the list",already:"You already guessed that one",picked:"New Pokémon picked. Start guessing!",
+      played:"You've played today's Pokémon. Here's a new one to guess!",gen:"Gen"},
+    de:{title:"RAMBODEX",hintBtn:"💡 Tipp",hint1:c=>"Sein Name beginnt mit „"+c+"“.",hint2:n=>"Sein Name hat "+n+" Buchstaben.",hint3:(a,b)=>"Seine Pokédex-Nummer liegt zwischen "+a+" und "+b+".",nextIn:t=>"Nächstes Tagesrätsel in <b>"+t+"</b>",nextAll:t=>"Neue Tagesrätsel in <b>"+t+"</b>",legalLink:"Impressum · Datenschutz",share:"Ergebnis teilen",shareCopied:"Kopiert! Füge es in deine Story oder den Chat ein.",shareManual:"Kopiere den Text unten zum Teilen.",timerLbl:"Timer anzeigen",genT:"Generationen",genTxt:"Neue-Pokémon-Runden und Typ-Kombi-Runden nutzen nur diese Generationen. Die Tagesrätsel bleiben für alle gleich.",genAllBtn:"Alle auswählen",genNone:"Alle abwählen",genPick:"Wähle mindestens eine Generation",genAll:"Alle Gens",genPre:"Gen ",shareHead:(d,won,n)=>"Rambodex "+(d?d:"Bonusrunde")+" · "+(won?"gelöst mit "+n+(n===1?" Tipp":" Tipps"):"nicht gelöst nach "+n),cbLbl:"Farbenblind-freundliche Farben",themeLbl:"Hell- oder Dunkelmodus wechseln",helpT:"So wird gespielt",h1:"Gib ein Pokémon ein und wähle es aus der Liste. Mega-, Regional- und Gigadynamax-Formen zählen auch.",h2:"Jeder Tipp wird mit dem gesuchten Pokémon verglichen:",lgHit:"Treffer",lgNear:"Richtiger Typ, anderer Platz",lgMiss:"Falsch",lgArr:"↑ ↓ Lösung ist höher / niedriger",h3:"Alle bekommen dasselbe Pokémon des Tages. Mit Neues Pokémon spielst du beliebig viele Extrarunden.",h4:"Löse jeden Tag das Tages-Pokémon, um deine Serie zu verlängern.",close:"Verstanden",empty:"Deine Tipps erscheinen hier.",helpLbl:"So wird gespielt",disc:"Inoffizielles Fanprojekt. Nicht verbunden mit Nintendo, Game Freak oder The Pokémon Company.",intro:"Errate das Pokémon des Tages. Jeder Tipp zeigt dir, wie nah du dran bist.",
+      sStreak:"Tage-Serie",sBest:"Beste Serie",sWins:"Gelöst",guessBtn:"RATEN",ph:"Pokémon eingeben…",hName:"Pokémon",hT1:"Typ 1",hT2:"Typ 2",hGen:"Gen",hStage:"Stufe",hH:"Größe",hW:"Gewicht",
+      give:"Aufgeben",giveArm:"Zum Aufdecken nochmal tippen",newp:"Neues Pokémon",reset:"Serien & Gelöst zurücksetzen",resetArm:"Zum Zurücksetzen nochmal tippen",resetDone:"Statistik zurückgesetzt",
+      count:n=>"TIPPS: "+n,win:(a,n)=>"✔ RICHTIG! Es ist "+a+". Gelöst mit "+n+(n===1?" Tipp":" Tipps")+"!",
+      loseDaily:a=>"Das Pokémon des Tages war "+a+". Tippe auf Neues Pokémon, um weiterzuspielen!",lose:a=>"Es war "+a+". Tippe auf Neues Pokémon, um weiterzuspielen!",
+      wrong:a=>"✘ Nicht "+a+". Weiter so!",pick:"Wähle ein Pokémon aus der Liste",already:"Das hast du schon geraten",picked:"Neues Pokémon gewählt. Leg los!",
+      played:"Du hast das Pokémon des Tages schon gespielt. Hier ist ein neues!",gen:"Gen"}};
+  let LANG="en";try{LANG=localStorage.getItem("pkdl-lang")||((navigator.language||"").toLowerCase().startsWith("de")?"de":"en");}catch(e){}
+  if(!STR[LANG])LANG="en";
+  const L=k=>STR[LANG][k];
+  const dn=p=>LANG==="de"?p.de:p.name;
+  const shy=t=>t.replace(/[A-Za-zÄÖÜäöüß]{11,}/g,w=>w.replace(/^(.{4,}?)(segment|maske|form|rasse|familie|farbe|reiter|schwingen|mähne|kopf|blütler|digung|kristall|dynamax)/i,"$1\u00AD$2").replace(/(.{4,})(form|maske|rasse|familie|farbe|reiter)$/,"$1\u00AD$2"));
+  const ty=t=>LANG==="de"?TDE[t]:t;
+  let GENS=[1,2,3,4,5,6,7,8,9];
+  try{const g=JSON.parse(localStorage.getItem("rdx-gens")||"null");if(Array.isArray(g)){const f=g.filter(n=>n>=1&&n<=9);if(f.length)GENS=f;}}catch(e){}
+  const inGen=p=>GENS.includes(p.gen),genAll=()=>GENS.length===9;
+  const gsort=a=>a.filter(inGen).concat(a.filter(p=>!inGen(p)));
+  const TIERS={poke:{h:[3,5,7],max:0,sugg:1,dexT:15,dexN:25,lives:5,skip:1,nums:1,hid:1},great:{h:[5,7,9],max:0,sugg:1,dexT:10,dexN:10,lives:3,skip:1,nums:1,hid:1},ultra:{h:[],max:8,sugg:0,dexT:7,dexN:5,lives:1,skip:0,nums:0,hid:0}};
+  let TIER="great";try{const t=localStorage.getItem("rdx-tier");if(TIERS[t])TIER=t;}catch(e){}
+  const TR=Object.assign({},TIERS[TIER]);let SFX=TIER==="great"?"":"-"+TIER,HINTS_ON=false;
+  function loadHintPref(){HINTS_ON=TIER==="poke";try{const v=localStorage.getItem("rdx-hints-"+TIER);if(v!==null)HINTS_ON=v==="1";}catch(e){}if(!TR.h.length)HINTS_ON=false;}
+  loadHintPref();
+  const tierName=()=>L("t_"+TIER),tierTag=h=>h.replace(" · "," · "+tierName()+" · ");
+  const loose=t=>norm(t).replace(/[^\p{L}\p{N}]/gu,"");
+  const findName=v=>{const q=norm(v.trim());if(!q)return null;const lq=loose(q);return DEX.find(x=>x.key===q||x.keyde===q)||(lq?DEX.find(x=>loose(x.name)===lq||loose(x.de)===lq):null)||null;};
+  function paintTier(){document.querySelectorAll(".tierpill").forEach(e=>{e.innerHTML="";const i=document.createElement("i");i.className="tdot "+TIER;e.append(i,tierName());e.setAttribute("aria-label",L("tierT")+": "+tierName());});}
+  const KEEP=" Each ball keeps its own streaks and stats.",KEEPDE=" Jeder Ball hat eigene Serien und Statistiken.";
+  Object.assign(STR.en,{tierT:"Difficulty",t_poke:"Poké Ball",t_great:"Great Ball",t_ultra:"Ultra Ball",
+    td_poke:"Beginner. Hints after 3 wrong guesses, 15 tries in Dex Number, 5 lives in Type Combo."+KEEP,
+    td_great:"Standard. Optional hints after 5 wrong guesses, 10 tries in Dex Number, 3 lives in Type Combo."+KEEP,
+    td_ultra:"Expert. No hints and no name list, so type the full name. 8 guesses, stat numbers hidden, 1 life in Type Combo."+KEEP,
+    phFull:"Full name…",noMatch:"No Pokémon with that name. Check the spelling.",hintLbl:"Show the hint button",hintLblU:"No hints in Ultra Ball"});
+  Object.assign(STR.de,{tierT:"Schwierigkeit",t_poke:"Pokéball",t_great:"Superball",t_ultra:"Hyperball",
+    td_poke:"Einsteiger. Hinweise ab 3 falschen Tipps, 15 Versuche bei Pokédex-Nummer, 5 Leben bei Typ-Kombi."+KEEPDE,
+    td_great:"Standard. Hinweise optional ab 5 falschen Tipps, 10 Versuche bei Pokédex-Nummer, 3 Leben bei Typ-Kombi."+KEEPDE,
+    td_ultra:"Profi. Keine Hinweise und keine Namensliste, gib also den vollen Namen ein. 8 Tipps, Statuswerte ohne Zahlen, 1 Leben bei Typ-Kombi."+KEEPDE,
+    phFull:"Ganzer Name…",noMatch:"Kein Pokémon mit diesem Namen. Prüfe die Schreibweise.",hintLbl:"Hinweis-Knopf anzeigen",hintLblU:"Keine Hinweise im Hyperball"});
+  const CB={en:{intro:STR.en.intro,h1:STR.en.h1},de:{intro:STR.de.intro,h1:STR.de.h1}};
+  function classicTierStr(){["en","de"].forEach(l=>{STR[l].intro=CB[l].intro;STR[l].h1=CB[l].h1;});
+  if(TR.max){STR.en.intro+=" You have "+TR.max+" guesses.";STR.de.intro+=" Du hast "+TR.max+" Tipps.";}
+  if(!TR.sugg){STR.en.h1="Type the full name of a Pokémon and tap Guess. Capitals and accents don't matter, and English or German names both work.";
+    STR.de.h1="Gib den vollen Namen eines Pokémon ein und tippe auf Raten. Groß- und Kleinschreibung und Akzente sind egal, englische und deutsche Namen gehen beide.";}}
+  classicTierStr();
+  function genLabel(){if(genAll())return L("genAll");const g=[...GENS].sort((a,b)=>a-b),out=[];let i=0;
+    while(i<g.length){let j=i;while(j+1<g.length&&g[j+1]===g[j]+1)j++;out.push(j>i?g[i]+"–"+g[j]:String(g[i]));i=j+1;}return L("genPre")+out.join(", ");}
+  function randBase(prev){const pool=[];for(let i=0;i<NBASE;i++)if(inGen(DEX[i]))pool.push(DEX[i]);if(!pool.length)for(let i=0;i<NBASE;i++)pool.push(DEX[i]);let p;do{p=pool[Math.floor(Math.random()*pool.length)];}while(p===prev&&pool.length>1);return p;}
+  const today=new Date(),dayKey=today.getFullYear()+"-"+(today.getMonth()+1)+"-"+today.getDate();
+  let seed=0;for(const c of "rambo"+dayKey)seed=(seed*31+c.charCodeAt(0))>>>0;
+  seed^=seed>>>13;seed=Math.imul(seed,2654435761)>>>0;
+  const DAILY=DEX[seed%NBASE];let ANS=DAILY,daily=true;
+  const inp=document.getElementById("inp"),sugg=document.getElementById("sugg"),rows=document.getElementById("rows"),msg=document.getElementById("msg"),count=document.getElementById("count"),give=document.getElementById("give");
+  let guessed=[],done=false,list=[],sel=0,hints=0;
+  function hintText(a,i){const n=dn(a);if(i===0)return L("hint1")(n.charAt(0).toUpperCase());
+    if(i===1)return L("hint2")(n.replace(/[^\p{L}\p{N}]/gu,"").length);
+    const lo=Math.floor((a.num-1)/50)*50+1;return L("hint3")(lo,Math.min(lo+49,NBASE));}
+  const hintUnlocked=m=>{const h=TR.h;if(!h.length)return 0;return m>=h[2]?3:m>=h[1]?2:m>=h[0]?1:0;};
+  function renderHints(listEl,btn,a,used,misses,isDone){listEl.innerHTML="";for(let i=0;i<used;i++){const li=document.createElement("li");li.textContent=hintText(a,i);listEl.appendChild(li);}
+    listEl.hidden=!used;btn.hidden=!HINTS_ON||isDone||used>=hintUnlocked(misses);btn.textContent=L("hintBtn")+(used?" ("+used+"/3)":"");}
+  function msToMidnight(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);return m-n;}
+  const fmtHMS=ms=>{const t=Math.max(0,Math.floor(ms/1000));return String(Math.floor(t/3600)).padStart(2,"0")+":"+String(Math.floor(t%3600/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0");};
+  const startDay=new Date().getDate();
+  function tickCountdowns(){if(new Date().getDate()!==startDay){location.reload();return;}const t=fmtHMS(msToMidnight());
+    document.querySelectorAll(".countdown").forEach(e=>{if(e.hidden)return;e.innerHTML=(e.id==="cd-menu"?L("nextAll"):L("nextIn"))(t);});}
+  setInterval(tickCountdowns,1000);
+  const yd=new Date(today);yd.setDate(yd.getDate()-1);const yKey=yd.getFullYear()+"-"+(yd.getMonth()+1)+"-"+yd.getDate();
+  let stats;
+  function loadStats(){stats={streak:0,best:0,wins:0,last:""};
+    try{Object.assign(stats,JSON.parse(localStorage.getItem("pkdl-stats"+SFX)||"{}"));}catch(e){}
+    if(stats.last!==dayKey&&stats.last!==yKey)stats.streak=0;}
+  loadStats();
+  function saveStats(){try{localStorage.setItem("pkdl-stats"+SFX,JSON.stringify(stats));}catch(e){}}
+  function showStats(){document.getElementById("stStreak").textContent=stats.streak;document.getElementById("stBest").textContent=stats.best;document.getElementById("stWins").textContent=stats.wins;}
+  function finish(won){if(won)stats.wins++;
+    if(daily&&stats.last!==dayKey){stats.played=(stats.played||0)+1;if(won){stats.dist=stats.dist||{};stats.dist[guessed.length]=(stats.dist[guessed.length]||0)+1;}
+      stats.streak=won?(stats.last===yKey?stats.streak+1:1):0;stats.last=dayKey;}
+    stats.best=Math.max(stats.best,stats.streak);saveStats();showStats();if(window.RDX)RDX.menuStatus();}
+  const rs=document.getElementById("resetStats");let rsArmed=false,rsT;
+  rs.addEventListener("click",()=>{if(!rsArmed){rsArmed=true;rs.classList.add("armed");rs.textContent=L("resetArm");
+      rsT=setTimeout(()=>{rsArmed=false;rs.classList.remove("armed");rs.textContent=L("reset");},3000);return;}
+    clearTimeout(rsT);rsArmed=false;rs.classList.remove("armed");stats.streak=0;stats.best=0;stats.wins=0;saveStats();showStats();
+    rs.textContent=L("resetDone");setTimeout(()=>{rs.textContent=L("reset");},2000);});
+  function save(){try{if(daily)localStorage.setItem("pkdl"+SFX,JSON.stringify({d:dayKey,g:guessed,done,h:hints}));else localStorage.setItem("pkdl-bonus"+SFX,JSON.stringify({a:ANS.name,g:guessed,done,h:hints}));}catch(e){}}
+  function cell(text,cls){const td=document.createElement("td");const m=/ ([↑↓])$/.exec(text);
+    if(m){td.append(text.slice(0,-2));const a=document.createElement("span");a.className="arr";a.textContent=m[1];td.append(a);}
+    else td.textContent=text;if(cls)td.className=cls;return td;}
+  function num(a,b){return a===b?["hit",String(a)]:["",a+(b>a?" ↑":" ↓")];}
+  const fmt=(v,u)=>{if(v==null)return"???";const t=(v/10).toFixed(1).replace(/\.0$/,"")+u;return LANG==="de"?t.replace(".",","):t;};
+  function meas(a,b,u){if(a===b)return["hit",fmt(a,u)];if(a==null||b==null)return["",fmt(a,u)];return["",fmt(a,u)+(b>a?" ↑":" ↓")];}
+  function addRow(p,anim){const tr=document.createElement("tr");
+    const ok=p.name===ANS.name;const nm=cell(LANG==="de"?shy(p.de):p.name,"name "+(ok?"right":"wrong"));tr.appendChild(nm);if(ok)tr.className="win";const dx=num(p.num,ANS.num);
+    const t1=p.t1===ANS.t1?"hit":(p.t1===ANS.t2?"near":"");
+    const t2=p.t2===ANS.t2?"hit":(p.t2!=="None"&&p.t2===ANS.t1?"near":"");
+    const g=num(p.gen,ANS.gen),s=num(p.stage,ANS.stage),h=meas(p.h,ANS.h,"m"),w=meas(p.w,ANS.w,"kg");
+    [[ty(p.t1),t1],[ty(p.t2),t2],[g[1],g[0]],[s[1],s[0]],[h[1],h[0]],[w[1],w[0]]].forEach(([v,c],i)=>{const td=cell(v,c||"miss");if(anim){td.classList.add("flip");td.style.animationDelay=(i*0.08)+"s";}tr.appendChild(td);});
+    rows.prepend(tr);tr.querySelectorAll("td").forEach(fit);}
+  function fit(td){td.style.fontSize="";let s=parseFloat(getComputedStyle(td).fontSize);
+    while(td.scrollWidth>td.clientWidth+0.5&&s>7){s-=0.5;td.style.fontSize=s+"px";}}
+  const fitAll=()=>document.querySelectorAll(".tbl th,.tbl td,.stats span").forEach(fit);
+  let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(fitAll,150);});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitAll);
+  requestAnimationFrame(fitAll);
+  const emptyEl=document.getElementById("empty"),tblWrap=document.getElementById("tblWrap");
+  const shareBtn=document.getElementById("shareBtn"),shareNote=document.getElementById("shareNote"),shareTA=document.getElementById("shareText");
+  function shareGrid(){const E={hit:"🟩",near:"🟨",miss:"🟥"};
+    return guessed.map(n=>{const p=DEX.find(x=>x.name===n);if(!p)return"";
+      const t1=p.t1===ANS.t1?"hit":(p.t1===ANS.t2?"near":"miss"),t2=p.t2===ANS.t2?"hit":(p.t2!=="None"&&p.t2===ANS.t1?"near":"miss");
+      const eq=(a,b)=>a===b?"hit":"miss";
+      return [t1,t2,eq(p.gen,ANS.gen),eq(p.stage,ANS.stage),eq(p.h,ANS.h),eq(p.w,ANS.w)].map(c=>E[c]).join("");}).join("\n");}
+  shareBtn.addEventListener("click",async()=>{
+    const won=guessed[guessed.length-1]===ANS.name;
+    const d=daily?today.toLocaleDateString(LANG==="de"?"de-DE":"en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
+    const text=tierTag(L("shareHead")(d,won,guessed.length))+(hints?" · 💡"+hints:"")+(daily||genAll()?"":" · "+genLabel())+"\n"+shareGrid()+"\nrambodex.com";
+    try{if(navigator.share){await navigator.share({text});return;}}catch(e){if(e&&e.name==="AbortError")return;}
+    try{await navigator.clipboard.writeText(text);shareNote.textContent=L("shareCopied");shareTA.hidden=true;return;}catch(e){}
+    shareTA.hidden=false;shareTA.value=text;shareTA.focus();shareTA.select();shareNote.textContent=L("shareManual");});
+  const timerEl=document.getElementById("timer");let tStart=Date.now(),tEnd=null,tInt=null;
+  function fmtT(ms){const s=Math.floor(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+  function timerTick(){if(done&&!tEnd)tEnd=Date.now();timerEl.textContent=fmtT((tEnd||Date.now())-tStart);}
+  function status(){const has=guessed.length>0;emptyEl.hidden=has;const was=tblWrap.hidden;tblWrap.hidden=!has;if(has&&was)requestAnimationFrame(()=>fitAll());count.textContent=guessed.length||TR.max?L("count")(guessed.length+(TR.max?"/"+TR.max:"")):"";
+    if(done){inp.disabled=true;give.hidden=true;
+      const won=guessed[guessed.length-1]===ANS.name;
+      msg.className="msg "+(won?"win":"lose");
+      msg.textContent=won?L("win")(dn(ANS),guessed.length):(daily?L("loseDaily"):L("lose"))(dn(ANS));}
+    else{inp.disabled=false;give.hidden=false;}
+    shareBtn.hidden=!done;if(!done){shareNote.textContent="";shareTA.hidden=true;}timerTick();
+    renderHints(document.getElementById("hintList"),document.getElementById("hintBtn"),ANS,hints,guessed.filter(n=>n!==ANS.name).length,done);
+    const cd=document.getElementById("cd-classic");cd.hidden=stats.last!==dayKey;tickCountdowns();}
+  document.getElementById("hintBtn").addEventListener("click",()=>{if(done||hints>=3)return;hints++;status();save();});
+  function guess(p){if(done||!p||guessed.includes(p.name))return;
+    guessed.push(p.name);addRow(p,true);inp.value="";hide();
+    if(p.name===ANS.name){done=true;finish(true);}else if(TR.max&&guessed.length>=TR.max){done=true;finish(false);}else msg.textContent=L("wrong")(dn(p));
+    status();save();}
+  function hide(){sugg.hidden=true;inp.setAttribute("aria-expanded","false");}
+  function show(){const q=inp.value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+    if(!q||!TR.sugg){hide();return;}
+    const k1=p=>LANG==="de"?p.keyde:p.key,k2=p=>LANG==="de"?p.key:p.keyde;
+    const pre=DEX.filter(p=>k1(p).startsWith(q)),pre2=DEX.filter(p=>!k1(p).startsWith(q)&&k2(p).startsWith(q)),con=DEX.filter(p=>!k1(p).startsWith(q)&&!k2(p).startsWith(q)&&(k1(p).includes(q)||k2(p).includes(q)));
+    list=gsort(pre.concat(pre2,con)).filter(p=>!guessed.includes(p.name)).slice(0,8);sel=0;
+    sugg.innerHTML="";if(!list.length){hide();return;}
+    list.forEach((p,i)=>{const li=document.createElement("li");li.setAttribute("role","option");li.textContent=dn(p);
+      const sm=document.createElement("small");sm.textContent=L("gen")+" "+p.gen;li.appendChild(sm);if(i===sel)li.className="on";
+      li.addEventListener("mousedown",ev=>{ev.preventDefault();guess(p);});sugg.appendChild(li);});
+    sugg.hidden=false;inp.setAttribute("aria-expanded","true");}
+  function mark(){[...sugg.children].forEach((li,i)=>li.classList.toggle("on",i===sel));}
+  inp.addEventListener("input",show);
+  inp.addEventListener("blur",()=>setTimeout(hide,100));
+  inp.addEventListener("keydown",e=>{if(sugg.hidden)return;
+    if(e.key==="ArrowDown"){e.preventDefault();sel=(sel+1)%list.length;mark();}
+    else if(e.key==="ArrowUp"){e.preventDefault();sel=(sel-1+list.length)%list.length;mark();}
+    else if(e.key==="Escape")hide();});
+  document.getElementById("form").addEventListener("submit",e=>{e.preventDefault();
+    if(!sugg.hidden&&list[sel]){guess(list[sel]);return;}
+    const p=findName(inp.value);
+    if(!p){msg.textContent=L(TR.sugg?"pick":"noMatch");return;}
+    if(guessed.includes(p.name)){msg.textContent=L("already");return;}
+    guess(p);});
+  let armed=false;
+  document.getElementById("newp").addEventListener("click",()=>{const p=randBase(ANS);
+    ANS=p;daily=false;guessed=[];done=false;hints=0;rows.innerHTML="";armed=false;give.textContent=L("give");tStart=Date.now();tEnd=null;
+    msg.className="msg";msg.textContent=L("picked")+(genAll()?"":" ("+genLabel()+")");status();save();inp.value="";inp.focus();});
+  give.addEventListener("click",()=>{if(!armed){armed=true;give.textContent=L("giveArm");setTimeout(()=>{armed=false;give.textContent=L("give");},3000);return;}
+    done=true;finish(false);status();save();});
+  function applyLang(){document.documentElement.lang=LANG;
+    document.querySelectorAll("[data-i]").forEach(el=>{const v=L(el.dataset.i);if(typeof v==="string")el.textContent=v;});
+    inp.placeholder=L(TR.sugg?"ph":"phFull");paintTier();syncHintT();inp.setAttribute("aria-label",LANG==="de"?"Pokémon-Name":"Pokémon name");
+    if(!armed)give.textContent=L("give");shareBtn.textContent=L("share");genSync();document.getElementById("newp").textContent=L("newp");if(!rsArmed)rs.textContent=L("reset");
+    document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.l===LANG)));
+    rows.innerHTML="";guessed.forEach(n=>{const p=DEX.find(x=>x.name===n);if(p)addRow(p,false);});
+    if(!done&&msg.textContent)msg.textContent="";status();hide();fitAll();if(window.RDX)RDX.hooks.forEach(f=>f());}
+  document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>{if(LANG===b.dataset.l)return;LANG=b.dataset.l;
+    try{localStorage.setItem("pkdl-lang",LANG);}catch(e){}applyLang();}));
+  const root=document.documentElement,themeBtn=document.getElementById("themeBtn"),cbT=document.getElementById("cbToggle");
+  const mqL=window.matchMedia("(prefers-color-scheme: light)");
+  function effTheme(){return root.dataset.theme||(mqL.matches?"light":"dark");}
+  function syncTheme(){const l=effTheme()==="light";if(l)root.dataset.light="";else delete root.dataset.light;
+    const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=l?"#f5f2fc":"#0d0a17";themeBtn.setAttribute("aria-label",L("themeLbl"));}
+  try{const t=localStorage.getItem("pkdl-theme");if(t==="light"||t==="dark")root.dataset.theme=t;if(localStorage.getItem("pkdl-cb")==="1"){root.dataset.cb="";cbT.checked=true;}}catch(e){}
+  themeBtn.addEventListener("click",()=>{const n=effTheme()==="dark"?"light":"dark";root.dataset.theme=n;try{localStorage.setItem("pkdl-theme",n);}catch(e){}syncTheme();});
+  if(mqL.addEventListener)mqL.addEventListener("change",syncTheme);
+  const tmT=document.getElementById("timerToggle");
+  function setTimer(on){if(on)root.dataset.timer="";else delete root.dataset.timer;tmT.checked=on;tickAll();}
+  function tickAll(){if(root.dataset.timer===undefined)return;timerTick();if(window.RDX)RDX.timers.forEach(f=>f());}
+  setInterval(tickAll,1000);
+  try{if(localStorage.getItem("rdx-timer")==="1")setTimer(true);}catch(e){}
+  tmT.addEventListener("change",()=>{setTimer(tmT.checked);try{localStorage.setItem("rdx-timer",tmT.checked?"1":"0");}catch(e){}});
+  const hT=document.getElementById("hintToggle");
+  function syncHintT(){hT.checked=HINTS_ON;hT.disabled=!TR.h.length;document.getElementById("hintLblTxt").textContent=L(TR.h.length?"hintLbl":"hintLblU");}
+  hT.addEventListener("change",()=>{HINTS_ON=hT.checked;try{localStorage.setItem("rdx-hints-"+TIER,HINTS_ON?"1":"0");}catch(e){}status();if(window.RDX)RDX.hooks.forEach(f=>f());});
+  const genPanel=document.getElementById("genPanel"),gensBox=document.getElementById("gens");
+  for(let g=1;g<=9;g++){const b=document.createElement("button");b.type="button";b.textContent=g;b.dataset.g=g;gensBox.appendChild(b);
+    b.addEventListener("click",()=>{GENS=GENS.includes(g)?GENS.filter(x=>x!==g):GENS.concat(g);genChanged();});}
+  document.getElementById("genAllBtn").addEventListener("click",()=>{GENS=genAll()?[]:[1,2,3,4,5,6,7,8,9];genChanged();});
+  function genSync(){gensBox.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(GENS.includes(+b.dataset.g))));
+    document.getElementById("genAllBtn").textContent=L(genAll()?"genNone":"genAllBtn");
+    if(GENS.length)document.getElementById("genWarn").textContent="";
+    document.querySelectorAll(".genbtn").forEach(b=>b.textContent=GENS.length?genLabel():L("genPick"));}
+  function genChanged(){if(GENS.length){try{localStorage.setItem("rdx-gens",JSON.stringify(GENS));}catch(e){}}genSync();}
+  function setGenPanel(open){if(!open&&!GENS.length){document.getElementById("genWarn").textContent=L("genPick");return;}
+    genPanel.hidden=!open;if(open){genSync();genPanel.scrollIntoView({block:"nearest"});}
+    else{if(!daily&&!guessed.length&&!done)document.getElementById("newp").click();if(window.RDX)RDX.genHooks.forEach(f=>f());}}
+  document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".genbtn"))setGenPanel(genPanel.hidden);});
+  document.getElementById("genDone").addEventListener("click",()=>setGenPanel(false));
+  cbT.addEventListener("change",()=>{if(cbT.checked)root.dataset.cb="";else delete root.dataset.cb;try{localStorage.setItem("pkdl-cb",cbT.checked?"1":"0");}catch(e){}});
+  const helpEl=document.getElementById("help"),helpBtn=document.getElementById("helpBtn");
+  function setHelp(open){helpEl.hidden=!open;helpBtn.setAttribute("aria-expanded",String(open));if(open)helpEl.scrollIntoView({block:"nearest"});
+    try{localStorage.setItem("pkdl-help","1");}catch(e){}}
+  helpBtn.addEventListener("click",()=>setHelp(helpEl.hidden));
+  document.getElementById("helpClose").addEventListener("click",()=>{setHelp(false);inp.focus();});
+  window.RDX={TR,get TIER(){return TIER},get SFX(){return SFX},TIERS,tierName,tierTag,findName,DEX,NBASE,STR,L,dn,ty,norm,shy,cell,num,fit,fitAll,today,dayKey,yKey,renderHints,tickCountdowns,lang:()=>LANG,applyLang,hooks:[],menuStatus:()=>{},timers:[],genHooks:[],inGen,genAll,genLabel,randBase,gsort,gens:()=>GENS,
+    firstHelp:()=>{try{if(!localStorage.getItem("pkdl-help"))setHelp(true);}catch(e){}}};
+  applyLang();helpBtn.setAttribute("aria-label",L("helpLbl"));syncTheme();
+  document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>{helpBtn.setAttribute("aria-label",L("helpLbl"));syncTheme();}));
+  function boot(){ANS=DAILY;daily=true;guessed=[];done=false;hints=0;rows.innerHTML="";armed=false;give.textContent=L("give");tStart=Date.now();tEnd=null;
+    msg.className="msg";msg.textContent="";shareNote.textContent="";shareTA.hidden=true;inp.value="";hide();
+    let playedToday=stats.last===dayKey;
+    try{const s=JSON.parse(localStorage.getItem("pkdl"+SFX)||"null");
+      if(s&&s.d===dayKey){if(s.done)playedToday=true;
+        else{hints=s.h||0;s.g.forEach(n=>{const p=DEX.find(x=>x.name===n);if(p){guessed.push(n);addRow(p,false);}});}}}catch(e){}
+    showStats();status();
+  if(playedToday){let b=null;try{b=JSON.parse(localStorage.getItem("pkdl-bonus"+SFX)||"null");}catch(e){}
+    const ba=b&&!b.done&&DEX.find(x=>x.name===b.a);
+    if(ba){ANS=ba;daily=false;guessed=[];done=false;hints=b.h||0;rows.innerHTML="";b.g.forEach(n=>{const p=DEX.find(x=>x.name===n);if(p){guessed.push(n);addRow(p,false);}});status();}
+    else{document.getElementById("newp").click();inp.blur();msg.textContent=L("played");}}}
+  boot();
+  RDX.setTier=t=>{if(!TIERS[t]||t===TIER)return;TIER=t;Object.assign(TR,TIERS[t]);SFX=t==="great"?"":"-"+t;
+    try{localStorage.setItem("rdx-tier",t);}catch(e){}loadHintPref();classicTierStr();loadStats();boot();};
+})();
+</script>
+<script>
+(function(){
+  const R=window.RDX;if(!R)return;
+  const DEX=R.DEX,NBASE=R.NBASE,norm=R.norm;
+  const L=k=>R.L(k),lang=()=>R.lang(),dn=p=>R.dn(p),ty=t=>R.ty(t);
+  const STATS="45.49.49.65.65.45,60.62.63.80.80.60,80.82.83.100.100.80,39.52.43.60.50.65,58.64.58.80.65.80,78.84.78.109.85.100,44.48.65.50.64.43,59.63.80.65.80.58,79.83.100.85.105.78,45.30.35.20.20.45,50.20.55.25.25.30,60.45.50.90.80.70,40.35.30.20.20.50,45.25.50.25.25.35,65.90.40.45.80.75,40.45.40.35.35.56,63.60.55.50.50.71,83.80.75.70.70.101,30.56.35.25.35.72,55.81.60.50.70.97,40.60.30.31.31.70,65.90.65.61.61.100,35.60.44.40.54.55,60.95.69.65.79.80,35.55.40.50.50.90,60.90.55.90.80.110,50.75.85.20.30.40,75.100.110.45.55.65,55.47.52.40.40.41,70.62.67.55.55.56,90.92.87.75.85.76,46.57.40.40.40.50,61.72.57.55.55.65,81.102.77.85.75.85,70.45.48.60.65.35,95.70.73.95.90.60,38.41.40.50.65.65,73.76.75.81.100.100,115.45.20.45.25.20,140.70.45.85.50.45,40.45.35.30.40.55,75.80.70.65.75.90,45.50.55.75.65.30,60.65.70.85.75.40,75.80.85.110.90.50,35.70.55.45.55.25,60.95.80.60.80.30,60.55.50.40.55.45,70.65.60.90.75.90,10.55.25.35.45.95,35.100.50.50.70.120,40.45.35.40.40.90,65.70.60.65.65.115,50.52.48.65.50.55,80.82.78.95.80.85,40.80.35.35.45.70,65.105.60.60.70.95,55.70.45.70.50.60,90.110.80.100.80.95,40.50.40.40.40.90,65.65.65.50.50.90,90.95.95.70.90.70,25.20.15.105.55.90,40.35.30.120.70.105,55.50.45.135.95.120,70.80.50.35.35.35,80.100.70.50.60.45,90.130.80.65.85.55,50.75.35.70.30.40,65.90.50.85.45.55,80.105.65.100.70.70,40.40.35.50.100.70,80.70.65.80.120.100,40.80.100.30.30.20,55.95.115.45.45.35,80.120.130.55.65.45,50.85.55.65.65.90,65.100.70.80.80.105,90.65.65.40.40.15,95.75.110.100.80.30,25.35.70.95.55.45,50.60.95.120.70.70,52.90.55.58.62.60,35.85.45.35.35.75,60.110.70.60.60.110,65.45.55.45.70.45,90.70.80.70.95.70,80.80.50.40.50.25,105.105.75.65.100.50,30.65.100.45.25.40,50.95.180.85.45.70,30.35.30.100.35.80,45.50.45.115.55.95,60.65.60.130.75.110,35.45.160.30.45.70,60.48.45.43.90.42,85.73.70.73.115.67,30.105.90.25.25.50,55.130.115.50.50.75,40.30.50.55.55.100,60.50.70.80.80.150,60.40.80.60.45.40,95.95.85.125.75.55,50.50.95.40.50.35,60.80.110.50.80.45,50.120.53.35.110.87,50.105.79.35.110.76,90.55.75.60.75.30,40.65.95.60.45.35,65.90.120.85.70.60,80.85.95.30.30.25,105.130.120.45.45.40,250.5.5.35.105.50,65.55.115.100.40.60,105.95.80.40.80.90,30.40.70.70.25.60,55.65.95.95.45.85,45.67.60.35.50.63,80.92.65.65.80.68,30.45.55.70.55.85,60.75.85.100.85.115,40.45.65.100.120.90,70.110.80.55.80.105,65.50.35.115.95.95,65.83.57.95.85.105,65.95.57.100.85.93,65.125.100.55.70.85,75.100.95.40.70.110,20.10.55.15.20.80,95.125.79.60.100.81,130.85.80.85.95.60,48.48.48.48.48.48,55.55.50.45.65.55,130.65.60.110.95.65,65.65.60.110.95.130,65.130.60.95.110.65,65.60.70.85.75.40,35.40.100.90.55.35,70.60.125.115.70.55,30.80.90.55.45.55,60.115.105.65.70.80,80.105.65.60.75.130,160.110.65.65.110.30,90.85.100.95.125.85,90.90.85.125.90.100,90.100.90.125.85.90,41.64.45.50.50.50,61.84.65.70.70.70,91.134.95.100.100.80,106.110.90.154.90.130,100.100.100.100.100.100,45.49.65.49.65.45,60.62.80.63.80.60,80.82.100.83.100.80,39.52.43.60.50.65,58.64.58.80.65.80,78.84.78.109.85.100,50.65.64.44.48.43,65.80.80.59.63.58,85.105.100.79.83.78,35.46.34.35.45.20,85.76.64.45.55.90,60.30.30.36.56.50,100.50.50.86.96.70,40.20.30.40.80.55,55.35.50.55.110.85,40.60.40.40.40.30,70.90.70.60.70.40,85.90.80.70.80.130,75.38.38.56.56.67,125.58.58.76.76.67,20.40.15.35.35.60,50.25.28.45.55.15,90.30.15.40.20.15,35.20.65.40.65.20,55.40.85.80.105.40,40.50.45.70.45.70,65.75.70.95.70.95,55.40.40.65.45.35,70.55.55.80.60.45,90.75.85.115.90.55,75.80.95.90.100.50,70.20.50.20.50.40,100.50.80.60.80.50,70.100.115.30.65.30,90.75.75.90.100.70,35.35.40.35.55.50,55.45.50.45.65.80,75.55.70.55.95.110,55.70.55.40.55.85,30.30.30.30.30.30,75.75.55.105.85.30,65.65.45.75.45.95,55.45.45.25.25.15,95.85.85.65.65.35,65.65.60.130.95.110,95.65.110.60.130.65,60.85.42.85.42.91,95.75.80.100.110.30,60.60.60.85.85.85,48.72.48.72.48.48,190.33.58.33.58.33,70.80.65.90.65.85,50.65.90.35.35.15,75.90.140.60.60.40,100.70.70.65.65.45,65.75.105.35.65.85,75.85.200.55.65.30,60.80.50.40.40.30,90.120.75.60.60.45,65.95.85.55.55.85,70.130.100.55.80.65,20.10.230.10.230.5,80.125.75.40.95.85,55.95.55.35.75.115,60.80.50.50.50.40,90.130.75.75.75.55,40.40.40.70.40.20,60.50.120.90.80.30,50.50.40.30.30.50,100.100.80.60.60.50,65.55.95.65.95.35,35.65.35.65.35.65,75.105.75.105.75.45,45.55.45.65.45.75,85.40.70.80.140.70,65.80.140.40.70.70,45.60.30.80.50.65,75.90.50.110.80.95,75.95.95.95.95.85,90.60.60.40.40.40,90.120.120.60.60.50,85.80.90.105.95.60,73.95.62.85.65.85,55.20.35.20.45.75,35.35.35.35.35.35,50.95.95.35.110.70,45.30.15.85.65.65,45.63.37.65.55.95,45.75.37.70.55.83,95.80.105.40.70.100,255.10.10.75.135.55,90.85.75.115.100.115,115.115.85.90.75.100,100.75.115.90.115.85,50.64.50.45.50.41,70.84.70.65.70.51,100.134.110.95.100.61,106.90.130.90.154.110,106.130.90.110.154.90,100.100.100.100.100.100,40.45.35.65.55.70,50.65.45.85.65.95,70.85.65.105.85.120,45.60.40.70.50.45,60.85.60.85.60.55,80.120.70.110.70.80,50.70.50.50.50.40,70.85.70.60.70.50,100.110.90.85.90.60,35.55.35.30.30.35,70.90.70.60.60.70,38.30.41.30.41.60,78.70.61.50.61.100,45.45.35.20.30.20,50.35.55.25.25.15,60.70.50.100.50.65,50.35.55.25.25.15,60.50.70.50.90.65,40.30.30.40.50.30,60.50.50.60.70.50,80.70.70.90.100.70,40.40.50.30.30.30,70.70.40.60.40.60,90.100.60.90.60.80,40.55.30.30.30.85,60.85.60.75.50.125,40.30.30.55.30.85,60.50.100.95.70.65,28.25.25.45.35.40,38.35.35.65.55.50,68.65.65.125.115.80,40.30.32.50.52.65,70.60.62.100.82.80,60.40.60.40.60.35,60.130.80.60.60.70,60.60.60.35.35.30,80.80.80.55.55.90,150.160.100.95.65.100,31.45.90.30.30.40,61.90.45.50.50.160,1.90.45.30.30.40,64.51.23.51.23.28,84.71.43.71.43.48,104.91.63.91.73.68,72.60.30.20.30.25,144.120.60.40.60.50,50.20.40.20.40.20,30.45.135.45.90.30,50.45.45.35.35.50,70.65.65.55.55.90,50.75.75.65.65.50,50.85.85.55.55.50,50.70.100.40.40.30,60.90.140.50.50.40,70.110.180.60.60.50,30.40.55.40.55.60,60.60.75.60.75.80,40.45.40.65.40.65,70.75.60.105.60.105,60.50.40.85.75.95,60.40.50.75.85.95,65.73.75.47.85.85,65.47.75.73.85.85,50.60.45.100.80.65,70.43.53.43.53.40,100.73.83.73.83.55,45.90.20.65.20.65,70.120.40.95.40.95,130.70.35.70.35.60,170.90.45.90.45.60,60.60.40.65.45.35,70.100.70.105.75.40,70.85.140.85.70.20,60.25.35.70.80.60,80.45.65.90.110.80,60.60.60.60.60.60,45.100.45.45.45.10,50.70.50.50.50.70,80.100.80.80.80.100,50.85.40.85.40.35,70.115.60.115.60.55,45.40.60.40.75.50,75.70.90.70.105.80,73.115.60.60.60.90,73.100.60.100.60.65,90.55.65.95.85.70,90.95.85.55.65.70,50.48.43.46.41.60,110.78.73.76.71.60,43.80.65.50.35.35,63.120.85.90.55.55,40.40.55.40.70.55,60.70.105.70.120.75,66.41.77.61.87.23,86.81.97.81.107.43,45.95.50.40.50.75,75.125.100.70.80.45,20.15.20.10.55.80,95.60.79.100.125.81,70.70.70.70.70.70,60.90.70.60.120.40,44.75.35.63.33.45,64.115.65.83.63.65,20.40.90.30.90.25,40.70.130.60.130.25,99.68.83.72.87.51,75.50.80.95.90.65,65.130.60.75.60.75,95.23.48.23.48.23,50.50.50.50.50.50,80.80.80.80.80.80,70.40.50.55.50.25,90.60.70.75.70.45,110.80.90.95.90.65,35.64.85.74.55.32,55.104.105.94.75.52,55.84.105.114.75.52,100.90.130.45.65.55,43.30.55.40.65.97,45.75.60.40.30.50,65.95.100.60.50.50,95.135.80.110.80.100,40.55.80.35.60.30,60.75.100.55.80.50,80.135.130.95.90.70,80.100.200.50.100.50,80.50.100.100.200.50,80.75.150.75.150.50,80.80.90.110.130.110,80.90.80.130.110.110,100.100.90.150.140.90,100.150.140.100.90.90,105.150.90.150.90.95,100.100.100.100.100.100,50.150.50.150.50.150,55.68.64.45.55.31,75.89.85.55.65.36,95.109.105.75.85.56,44.58.44.58.44.61,64.78.52.78.52.81,76.104.71.104.71.108,53.51.53.61.56.40,64.66.68.81.76.50,84.86.88.111.101.60,40.55.30.30.30.60,55.75.50.40.40.80,85.120.70.50.60.100,59.45.40.35.40.31,79.85.60.55.60.71,37.25.41.25.41.25,77.85.51.55.51.65,45.65.34.40.34.45,60.85.49.60.49.60,80.120.79.95.79.70,40.30.35.50.70.55,60.70.65.125.105.90,67.125.40.30.30.58,97.165.60.65.50.58,30.42.118.42.88.30,60.52.168.47.138.30,40.29.45.29.45.36,60.59.85.79.105.36,70.94.50.94.50.66,30.30.42.30.42.70,70.80.102.80.102.40,60.45.70.45.90.95,55.65.35.60.30.85,85.105.55.85.50.115,45.35.45.62.53.35,70.60.70.87.78.85,76.48.48.57.62.34,111.83.68.92.82.39,75.100.66.60.66.115,90.50.34.60.44.70,150.80.44.90.54.80,55.66.44.44.56.85,65.76.84.54.96.105,60.60.60.105.105.105,100.125.52.105.52.71,49.55.42.42.37.85,71.82.64.64.59.112,45.30.50.65.50.45,63.63.47.41.41.74,103.93.67.71.61.84,57.24.86.24.86.23,67.89.116.79.116.33,50.80.95.10.45.10,20.25.45.70.90.60,100.5.5.15.65.30,76.65.45.92.42.91,50.92.108.92.108.35,58.70.45.40.45.42,68.90.65.50.55.82,108.130.95.80.85.102,135.85.40.40.85.5,40.70.40.35.40.60,70.110.70.115.70.90,68.72.78.38.42.32,108.112.118.68.72.47,40.50.90.30.55.65,70.90.110.60.75.95,48.61.40.61.40.50,83.106.65.86.65.85,74.100.72.90.72.46,49.49.56.49.61.66,69.69.76.69.86.91,45.20.50.60.120.50,60.62.50.62.60.40,90.92.75.92.85.60,70.120.65.45.85.125,70.70.115.130.90.60,110.85.95.80.95.50,115.140.130.55.55.40,100.100.125.110.50.50,75.123.67.95.85.95,75.95.67.125.95.83,85.50.95.120.115.80,86.76.86.116.56.95,65.110.130.60.65.95,65.60.110.130.95.65,75.95.125.45.75.95,110.130.80.70.60.80,85.80.70.135.75.90,68.125.65.65.115.80,60.55.145.75.150.40,45.100.135.65.135.45,70.80.70.80.70.110,50.50.77.95.77.91,75.75.130.75.130.95,80.105.105.105.105.80,75.125.70.125.70.115,100.120.120.150.100.90,90.120.100.150.120.100,91.90.106.130.106.77,110.160.110.80.110.100,150.100.120.100.120.90,120.70.110.75.120.85,80.80.80.80.80.80,100.100.100.100.100.100,70.90.90.135.90.125,100.100.100.100.100.100,120.120.120.120.120.120,100.100.100.100.100.100,45.45.55.45.55.63,60.60.75.60.75.83,75.75.95.75.95.113,65.63.45.45.45.45,90.93.55.70.55.55,110.123.65.100.65.65,55.55.45.63.45.45,75.75.60.83.60.60,95.100.85.108.70.70,45.55.39.35.39.42,60.85.69.60.69.77,45.60.45.25.45.55,65.80.65.35.65.60,85.110.90.45.90.80,41.50.37.50.37.66,64.88.50.88.50.106,50.53.48.53.48.64,75.98.63.98.63.101,50.53.48.53.48.64,75.98.63.98.63.101,50.53.48.53.48.64,75.98.63.98.63.101,76.25.45.67.55.24,116.55.85.107.95.29,50.55.50.36.30.43,62.77.62.50.42.65,80.115.80.65.55.93,45.60.32.50.32.76,75.100.63.80.63.116,55.75.85.25.25.15,70.105.105.50.40.20,85.135.130.60.80.25,65.45.43.55.43.72,67.57.55.77.55.114,60.85.40.30.45.68,110.135.60.50.65.88,103.60.86.60.86.50,75.80.55.25.35.35,85.105.85.40.50.40,105.140.95.55.65.45,50.50.40.50.40.64,75.65.55.65.55.69,105.95.75.85.75.74,120.100.85.30.85.45,75.125.75.30.75.85,45.53.70.40.60.42,55.63.90.50.80.42,75.103.80.70.80.92,30.45.59.30.39.57,40.55.99.40.79.47,60.100.89.55.69.112,40.27.60.37.50.66,60.67.85.77.75.116,45.35.50.70.50.30,70.60.75.110.75.90,70.92.65.80.55.98,50.72.35.35.35.65,60.82.45.45.45.74,95.117.80.65.70.92,70.90.45.15.45.50,105.140.55.30.55.95,75.86.67.106.67.60,50.65.85.35.35.55,70.105.125.65.75.45,50.75.70.35.70.48,65.90.115.45.115.58,72.58.80.103.80.97,38.30.85.55.65.30,58.50.145.95.105.30,54.78.103.53.45.22,74.108.133.83.65.32,55.112.45.74.45.70,75.140.65.112.65.110,50.50.62.40.62.65,80.95.82.60.82.75,40.65.40.80.40.65,60.105.60.120.60.105,55.50.40.40.40.75,75.95.60.65.60.115,45.30.50.55.65.45,60.45.70.75.85.55,70.55.95.95.110.65,45.30.40.105.50.20,65.40.50.125.60.30,110.65.75.125.85.30,62.44.50.44.50.55,75.87.63.87.63.98,36.50.50.65.60.44,51.65.65.80.75.59,71.95.85.110.95.79,60.60.50.40.50.75,80.100.70.60.70.95,55.75.60.75.60.103,50.75.45.40.45.60,70.135.105.60.105.20,69.55.45.55.55.15,114.85.70.85.80.30,55.40.50.65.85.40,100.60.70.85.105.60,165.75.80.40.45.65,50.47.50.57.50.65,70.77.60.97.60.108,44.50.91.24.86.10,74.94.131.54.116.20,40.55.70.45.60.30,60.80.95.70.85.50,60.100.115.70.85.90,35.55.40.45.40.60,65.85.70.75.70.40,85.115.80.105.80.50,55.55.55.85.55.30,75.75.75.125.95.40,50.30.55.65.55.20,60.40.60.95.60.55,60.55.90.145.90.80,46.87.60.30.40.57,66.117.70.40.50.67,76.147.90.60.70.97,55.70.40.60.40.40,95.130.80.70.80.50,80.50.50.95.135.105,50.40.85.40.65.25,80.70.40.100.60.145,109.66.84.81.99.32,45.85.50.55.50.65,65.125.60.95.60.105,77.120.90.60.90.48,59.74.50.35.50.35,89.124.80.55.80.55,45.85.70.40.40.60,65.125.100.60.70.70,95.110.95.40.95.55,70.83.50.37.50.60,100.123.75.57.75.80,70.55.75.45.65.60,110.65.105.55.95.80,85.97.66.105.66.65,58.109.112.48.48.109,52.65.50.45.50.38,72.85.70.65.70.58,92.105.90.125.90.98,55.85.55.50.55.60,85.60.65.135.105.100,91.90.129.90.72.108,91.129.90.72.90.108,91.90.72.90.129.108,79.115.70.125.80.111,79.115.70.125.80.111,100.120.100.150.120.90,100.150.120.120.100.90,89.125.90.115.80.101,125.130.90.130.90.95,91.72.90.129.90.108,100.77.77.128.128.90,71.120.95.120.95.99,56.61.65.48.45.38,61.78.95.56.58.57,88.107.122.74.75.64,40.45.40.62.60.60,59.59.58.90.70.73,75.69.72.114.100.104,41.56.40.62.44.71,54.63.52.83.56.97,72.95.67.103.71.122,38.36.38.32.36.57,85.56.77.50.77.78,45.50.43.40.38.62,62.73.55.56.52.84,78.81.71.74.69.126,38.35.40.27.25.35,45.22.60.27.30.29,80.52.50.90.50.89,62.50.58.73.54.72,86.68.72.109.66.106,44.38.39.61.79.42,54.45.47.75.98.52,78.65.68.112.154.75,66.65.48.62.57.52,123.100.62.97.81.68,67.82.62.46.48.43,95.124.78.69.71.58,75.80.60.65.90.102,62.48.54.63.60.68,74.48.76.83.81.104,45.80.100.35.37.28,59.110.150.45.49.35,60.50.140.50.140.60,78.52.60.63.65.23,101.72.72.99.89.29,62.48.66.59.57.49,82.80.86.85.75.72,53.54.53.37.46.45,86.92.88.68.75.73,42.52.67.39.56.50,72.105.115.54.86.68,50.60.60.60.60.30,65.75.90.97.123.44,50.53.62.58.63.44,71.73.88.120.89.59,44.38.33.61.43.70,62.55.52.109.94.109,58.89.77.45.45.48,82.121.119.69.59.71,77.59.50.67.63.46,123.77.72.99.92.58,95.65.65.110.130.60,78.92.75.74.63.118,67.58.57.81.67.101,50.50.150.50.150.50,45.50.35.55.75.40,68.75.53.83.113.60,90.100.70.110.150.80,57.80.91.80.87.75,43.70.48.50.60.38,85.110.76.65.82.56,49.66.70.44.55.51,65.90.122.58.75.84,55.69.85.32.35.28,95.117.184.44.46.28,40.30.35.45.40.55,85.70.80.97.80.123,126.131.95.131.98.99,126.131.95.131.98.99,108.100.121.81.95.95,50.100.150.100.150.50,80.110.60.150.130.70,80.110.120.130.90.70,68.55.55.50.50.42,78.75.75.70.70.52,78.107.75.100.100.70,45.65.40.60.40.70,65.85.50.80.50.90,95.115.90.80.90.60,50.54.54.66.56.40,60.69.69.91.81.50,80.74.74.126.116.60,35.75.30.30.30.65,55.85.50.40.50.75,80.120.75.75.75.60,48.70.30.30.30.45,88.110.60.55.60.45,47.62.45.55.45.46,57.82.95.55.75.36,77.70.90.145.75.43,47.82.57.42.47.63,97.132.77.62.67.43,75.70.70.98.70.93,40.45.40.55.40.84,60.55.60.95.70.124,45.65.40.30.40.60,75.115.65.55.65.112,45.20.20.25.25.40,50.53.62.43.52.45,50.63.152.53.142.35,70.100.70.45.55.45,100.125.100.55.85.35,38.40.52.40.72.27,68.70.92.50.132.42,40.55.35.50.35.35,70.105.90.80.90.45,40.35.55.65.75.15,60.45.80.90.100.30,48.44.40.71.40.77,68.64.60.111.60.117,70.75.50.45.50.50,120.125.80.55.60.60,42.30.38.30.38.32,52.40.48.40.48.62,72.120.98.50.98.72,51.52.90.82.110.100,90.60.80.90.110.60,100.120.90.40.60.80,25.35.40.20.30.80,75.125.140.60.90.40,55.55.80.70.45.15,85.75.110.100.75.35,55.60.130.30.130.5,95.95.95.95.95.59,95.95.95.95.95.95,60.60.100.60.100.60,65.115.65.75.95.65,60.78.135.91.85.36,65.98.63.40.73.96,55.90.80.50.105.96,68.105.70.70.70.92,78.60.85.135.91.36,70.131.100.86.90.40,45.55.65.45.45.45,55.75.90.65.70.65,75.110.125.100.105.85,70.115.85.95.75.130,70.85.75.130.115.95,70.130.115.85.95.75,70.75.115.95.130.85,43.29.31.29.31.37,43.29.131.29.131.37,137.137.107.113.89.97,137.113.89.137.107.97,109.53.47.127.131.103,107.139.139.53.53.79,71.137.37.137.37.151,83.89.71.173.71.83,97.101.103.107.101.61,59.181.131.59.31.109,223.101.53.97.53.43,97.107.101.127.89.79,80.95.115.130.115.65,90.125.80.90.90.125,67.73.67.73.67.73,73.73.73.127.73.121,61.131.211.53.101.13,53.127.53.151.79.107,88.112.75.102.80.143,46.65.65.55.35.34,135.143.143.80.65.34,50.65.50.40.40.65,70.85.70.55.60.80,100.125.90.60.70.85,50.71.40.40.40.69,65.86.60.55.60.94,80.116.75.65.75.119,50.40.40.70.40.70,65.60.55.95.55.90,70.85.65.125.65.120,70.55.55.35.35.25,120.95.95.55.75.20,38.47.35.33.35.57,68.67.55.43.55.77,98.87.105.53.85.67,25.20.20.25.45.45,50.35.80.50.90.30,60.45.110.80.120.90,40.28.28.47.52.50,70.58.58.87.92.90,40.40.60.40.60.10,60.50.90.80.120.60,42.40.55.40.45.48,72.80.100.60.90.88,50.64.50.38.38.44,90.115.90.48.68.74,59.45.50.40.50.26,69.90.60.90.60.121,30.40.50.40.50.30,80.60.90.60.70.50,110.80.120.80.90.30,40.40.80.40.40.20,70.110.80.95.60.70,110.85.80.100.80.30,52.57.75.35.50.46,72.107.125.65.70.71,70.85.55.85.95.85,41.63.40.40.30.66,61.123.60.60.50.136,40.38.35.54.35.40,75.98.70.114.70.75,50.65.45.50.50.45,100.115.65.90.90.65,50.68.60.50.50.32,80.118.90.70.80.42,40.45.45.74.54.50,60.65.65.134.114.70,42.30.45.56.53.39,57.40.65.86.73.49,57.90.95.136.103.29,45.45.30.55.40.50,65.60.45.75.55.70,95.120.65.95.75.60,93.90.101.60.81.95,70.110.100.50.60.50,60.95.50.145.130.30,62.135.95.68.82.65,80.85.75.110.100.70,58.95.145.50.105.30,45.40.40.50.61.34,65.60.75.110.121.64,65.100.100.70.60.75,48.101.95.91.85.15,30.25.35.45.30.20,70.65.60.125.90.65,100.125.135.20.20.70,75.80.110.65.90.50,60.65.55.105.95.95,58.95.58.70.58.97,72.80.49.40.49.40,122.130.69.80.69.30,90.100.90.80.70.75,90.100.90.90.80.55,90.90.100.70.80.75,90.90.100.80.90.55,70.95.115.120.50.85,28.60.30.40.30.82,68.80.50.60.50.102,88.120.75.100.75.142,92.120.115.80.115.138,92.120.115.80.115.138,140.85.95.145.95.130,60.90.60.53.50.72,100.130.100.63.60.97,105.120.105.70.95.105,80.100.50.100.50.200,200.100.50.100.50.80,100.145.130.65.110.30,100.65.60.145.80.130,100.80.80.80.80.80,103.105.72.105.75.65,70.135.95.45.70.85,130.140.105.45.80.50,120.112.65.80.75.78,80.130.60.40.80.120,85.115.95.65.65.85,74.115.70.135.80.106,40.61.54.45.45.65,61.80.63.60.63.83,76.110.70.81.70.123,67.45.59.63.40.36,81.55.78.90.58.49,104.75.100.110.75.66,55.65.45.50.45.50,70.85.65.65.60.65,85.120.80.85.75.85,54.45.40.35.45.35,110.100.75.59.80.65,35.41.45.29.40.20,60.79.92.52.86.35,33.46.40.21.25.45,71.102.78.52.55.92,45.50.20.40.25.60,60.75.40.50.40.85,70.115.70.70.60.105,50.50.45.40.45.75,74.75.70.65.75.111,37.55.70.30.55.65,57.80.115.50.80.95,41.35.45.58.51.30,52.53.60.78.78.33,78.69.90.125.109.39,82.96.51.45.51.92,55.55.75.35.35.25,60.60.100.35.65.35,100.100.130.45.90.35,40.50.40.50.40.35,85.60.100.125.80.75,75.125.80.60.100.85,61.31.41.59.35.45,109.64.91.103.83.45,40.40.35.55.40.70,70.70.60.105.60.125,60.78.60.40.51.51,80.120.90.60.70.85,40.65.35.40.35.75,63.95.65.80.72.110,40.65.30.45.35.60,55.115.70.80.70.90,40.40.35.50.100.70,80.70.65.80.120.100,70.100.115.35.55.75,50.62.40.62.40.50,65.108.65.108.65.75,41.50.60.31.58.30,75.50.85.115.100.45,30.35.30.55.30.75,95.60.60.101.60.105,50.45.45.35.64.58,65.55.55.45.82.78,85.75.77.70.105.94,10.55.25.35.25.95,35.100.50.50.70.120,70.103.85.60.85.82,70.45.40.45.40.75,100.70.72.53.62.100,45.70.63.30.45.47,80.119.90.54.67.90,70.95.65.85.65.121,70.85.145.60.55.65,48.35.42.105.60.60,83.55.90.130.81.86,50.61.60.30.55.34,72.101.100.50.97.68,82.115.74.75.64.90,108.68.45.30.40.43,170.113.65.45.55.73,90.102.73.78.65.70,150.100.115.65.65.35,68.50.60.120.95.82,110.115.80.50.90.90,130.75.60.45.100.20,120.90.70.110.70.60,125.100.80.85.75.55,100.135.120.60.85.50,115.131.131.53.53.87,115.65.99.65.115.111,111.127.99.79.99.55,55.55.55.135.135.135,85.135.79.85.105.81,85.81.97.121.85.101,90.112.120.72.70.106,56.80.114.124.60.136,154.140.108.50.68.50,94.80.86.122.80.108,80.70.60.140.110.110,100.134.110.70.84.72,65.75.45.35.45.55,90.95.66.45.65.62,115.145.92.75.86.87,45.30.70.75.70.10,87.60.95.133.91.84,85.85.100.95.135.70,80.120.80.90.65.135,155.110.125.55.80.45,55.80.80.135.120.100,105.139.71.55.101.119,74.130.90.120.60.116,100.135.115.85.100.135,100.85.100.135.115.135,99.83.91.125.83.109,90.130.88.70.108.104,80.80.110.95.80.40,40.45.45.74.54.50,71.60.106.121.80.70,88.128.115.58.86.80,88.75.66.130.90.106,88.91.82.70.125.99,80.120.84.60.96.110,90.105.130.125.65.85,106.80.110.120.80.44,105.115.121.65.93.91,125.73.91.137.89.75,90.120.80.68.108.124,90.72.100.122.108.98,90.65.85.65.85.60,88.88.160.88.88.88,50.180.20.180.20.150,50.70.160.70.160.90,50.95.90.95.90.180,60.79.105.59.85.36,60.69.95.69.95.36,100.103.75.120.75.127,150.120.100.120.100.90,50.65.107.105.107.86,50.65.107.105.107.86,50.65.107.105.107.86,50.65.107.105.107.86,50.65.107.105.107.86,70.70.70.70.70.70,70.70.70.70.70.70,70.70.70.70.70.70,70.92.65.80.55.98,105.30.105.140.105.55,100.128.90.77.77.128,79.100.80.110.90.121,79.105.70.145.80.101,89.145.90.105.80.91,125.170.100.120.90.95,125.120.90.170.100.95,91.72.90.129.90.108,74.48.76.83.81.104,60.140.50.140.50.60,44.66.70.44.55.56,54.66.70.44.55.46,59.66.70.44.55.41,55.85.122.58.75.99,75.95.122.58.75.69,85.100.122.58.75.54,80.100.123.122.120.80,78.130.111.130.85.100,78.104.78.159.115.100,79.103.120.135.115.78,55.50.65.175.105.150,60.65.80.170.95.130,105.125.100.60.100.100,65.155.120.65.90.105,95.155.109.70.130.81,80.135.85.70.95.150,106.190.100.154.100.130,106.150.70.194.120.140,90.95.105.165.110.45,70.150.140.65.100.75,80.185.115.40.105.75,75.90.90.140.90.115,100.164.150.95.120.71,80.160.80.130.80.100,68.85.65.165.135.100,50.105.125.55.95.50,70.140.230.60.80.50,60.100.85.80.85.100,70.75.80.135.80.135,64.165.75.93.83.75,65.150.60.115.60.115,108.170.115.120.95.92,70.145.88.140.70.112,90.132.105.132.105.30,74.65.67.125.128.92,80.100.120.140.150.110,80.130.100.160.120.110,100.150.110.95.110.70,70.110.75.145.85.145,50.85.125.85.115.20,75.110.110.110.105.80,68.165.95.65.115.110,103.60.126.80.126.50,70.140.70.110.65.105,95.75.180.130.80.30,75.125.230.55.95.30,83.80.80.135.80.121,80.120.80.120.80.100,50.160.110.160.110.110,80.145.150.105.110.110,100.150.90.180.160.90,100.180.160.150.90.90,105.180.100.180.100.115,80.160.60.170.130.80,70.120.100.145.105.20,65.136.94.54.96.135,95.145.130.120.90.120,65.150.40.15.80.145,30.56.35.25.35.72,75.71.70.40.80.77,75.71.70.40.80.77,60.85.50.95.85.110,50.75.90.10.35.40,75.100.120.25.65.65,38.41.40.50.65.65,73.67.75.81.100.109,10.55.30.35.45.90,35.100.60.50.70.110,40.35.35.50.40.90,65.60.60.75.65.115,40.80.100.30.30.20,55.95.115.45.45.35,80.120.130.55.65.45,80.80.50.40.50.25,105.105.75.65.100.50,95.105.85.125.75.45,60.80.110.50.80.45,72.145.67.153.71.132,216.100.121.91.95.85,88.110.60.55.60.45,77.70.90.145.75.43,75.70.70.98.70.93,75.70.70.98.70.93,75.70.70.98.70.93,85.115.75.55.75.82,45.140.130.140.135.30,70.105.90.80.90.45,68.64.60.111.60.117,60.100.60.100.60.120,55.90.80.50.105.96,55.90.80.50.105.96,55.90.80.50.105.96,75.110.125.100.105.85,80.95.115.130.115.65,60.80.110.50.80.45,60.55.60.95.70.124,75.117.65.55.65.110,68.70.92.50.132.42,65.98.63.40.73.96,97.157.127.113.109.77,97.113.109.157.127.77,97.167.97.167.97.129,50.65.55.40.40.40,50.85.55.65.65.90,65.100.70.80.80.105,90.65.65.40.40.15,95.100.95.100.70.30,52.95.55.58.62.55,65.90.120.85.70.60,50.65.65.90.90.100,90.85.85.125.100.95,90.125.90.85.90.100,90.85.90.100.125.90,95.65.80.110.110.30,60.55.100.65.100.30,38.30.41.30.41.60,78.70.61.50.61.100,70.90.45.15.45.50,105.140.55.30.55.95,105.160.55.30.55.135,38.55.85.30.65.30,109.81.99.66.84.32,54.100.71.61.85.115,70.85.55.85.95.85,70.85.55.85.95.85,75.98.70.114.70.75,75.80.70.65.50.130,70.55.65.95.105.85,58.95.58.70.58.97,92.150.115.80.115.148,92.120.140.80.140.128,255.115.250.125.250.130,100.130.100.63.60.97,105.120.105.70.95.105,100.165.150.85.130.50,100.85.80.165.100.150,80.82.83.100.100.80,78.84.78.109.85.100,79.83.100.85.105.78,60.45.50.90.80.70,35.55.40.50.50.90,40.45.35.40.40.90,90.130.80.65.85.55,60.65.60.130.75.110,55.130.115.50.50.75,130.85.80.85.95.60,55.55.50.45.65.55,160.110.65.65.110.30,80.95.82.60.82.75,135.143.143.80.65.34,100.125.90.60.70.85,80.116.75.65.75.119,70.85.65.125.65.120,98.87.105.53.85.67,60.45.110.80.120.90,90.115.90.48.68.74,110.80.120.80.90.30,70.110.80.95.60.70,110.85.80.100.80.30,72.107.125.65.70.71,75.98.70.114.70.75,100.115.65.90.90.65,57.90.95.136.103.29,95.120.65.95.75.60,65.60.75.110.121.64,122.130.69.80.69.30,70.95.115.120.50.85,100.130.100.63.60.97,100.130.100.63.60.97,75.98.70.114.70.75,60.75.45.65.50.55,95.115.80.95.80.90,40.30.50.55.55.100,60.50.70.80.80.150,73.84.78.119.85.95,65.95.85.55.55.85,55.95.55.35.75.115,90.108.80.100.65.85,70.105.75.50.75.105,35.60.40.85.40.70,55.100.60.125.60.110,110.83.70.112.70.65,58.75.83.83.113.40,80.100.100.110.150.60,95.127.184.34.36.38,88.112.80.95.95.60,100.100.120.150.120.90,90.100.100.150.120.120,70.92.65.80.55.98,120.92.65.100.75.78,74.115.110.135.100.46,75.110.105.30.70.100,75.110.105.30.70.100,75.110.105.30.70.100,55.45.45.25.25.15,115.90.70.59.90.65,125.100.80.85.75.55,100.160.97.106.87.100,74.75.70.65.75.111,45.30.25.75.45.80,113.70.120.135.65.52,80.120.84.60.96.110,80.120.84.60.96.110,80.120.84.60.96.110,95.95.110.105.110.85,160.105.110.130.110.85,95.80.93.135.110.70,80.125.85.135.95.70,60.100.105.130.105.120,91.124.115.145.125.100,80.92.115.143.115.80,85.160.125.89.93.78,65.140.110.40.100.110,70.80.70.140.100.120,110.148.75.110.110.75,110.165.100.65.65.103,60.140.149.75.99.62,65.130.135.55.135.68,85.145.80.135.90.80,60.75.110.175.110.90,88.137.172.74.115.44,75.69.72.159.125.134,72.125.77.133.81.142,86.88.92.129.86.126,74.85.87.155.148.102,86.102.88.98.120.88,72.140.130.64.106.88,65.85.105.132.163.44,78.137.100.74.93.118,216.70.91.216.85.100,78.85.110.160.116.36,65.135.135.70.65.100,60.135.95.90.95.110,60.100.55.160.80.130,75.50.110.135.120.65,65.154.60.75.60.151,85.140.100.60.90.110,108.130.85.141.85.151,70.100.70.164.70.151,91.120.106.175.141.67,70.120.130.165.130.85,89.159.105.70.105.55,74.48.76.143.101.124,97.157.122.62.107.33,75.150.175.70.120.40,80.125.115.170.115.95,80.125.115.170.115.95,88.157.75.147.80.153,65.138.85.138.85.75,83.90.105.150.96.101,68.65.90.135.125.92,68.65.90.135.125.92,68.65.90.135.125.92,115.175.117.105.101.87".split(",").map(s=>s.split(".").map(Number));
+  DEX.forEach((p,i)=>{p.st=STATS[i];p.bst=p.st.reduce((a,b)=>a+b,0);});
+  const ABIL="65/34,65/34,65/34,66/94,66/94,66/94,67/44,67/44,67/44,19/50,61/,14/110,19/50,61/,68/97,51.77/145,51.77/145,51.77/145,50.62/55,50.62/55,51/97,51/97,22.61/127,22.61/127,9/31,9/31,8/146,8/146,38.79/55,38.79/55,38.79/125,38.79/55,38.79/55,38.79/125,56.98/132,56.98/109,18/70,18/70,56.172/132,56.172/119,39/151,39/151,34/50,34/1,34/27,27.87/6,27.87/6,14.110/50,19.110/147,8.71/159,8.71/159,53.101/127,7.101/127,6.13/33,6.13/33,72.83/128,72.83/128,22.18/154,22.18/154,11.6/33,11.6/33,11.6/33,28.39/98,28.39/98,28.39/98,62.99/80,62.99/80,62.99/80,34/82,34/82,34/82,29.64/44,29.64/44,69.5/8,69.5/8,69.5/8,50.18/49,50.18/49,12.20/144,12.20/144,42.5/148,42.5/148,51.39/128,50.48/77,50.48/77,47.93/115,47.93/115,1.60/143,1.60/143,75.92/142,75.92/142,26/,26/,130/,69.5/133,15.108/39,15.108/39,52.75/125,52.75/125,43.9/106,43.9/106,34/139,34/139,69.31/4,69.31/4,7.120/84,51.89/39,20.12/13,26.256/1,26.256/1,31.69/120,31.69/120,30.32/131,34.102/144,48.113/39,33.97/6,38.97/6,33.41/31,33.41/31,35.30/148,35.30/148,43.111/101,68.101/80,12.108/87,9/72,49/72,52.104/153,22.83/125,33/155,22/153,11.75/93,7/150,50.91/107,11/93,10/95,18/62,36.88/148,33.75/133,33.75/133,33.4/133,33.4/133,69.46/127,17.47/82,46/81,46/9,46/49,61/63,61/63,39/136,46/127,28/,65/102,65/102,65/102,66/18,66/18,66/18,67/125,67/125,67/125,50.51/119,50.51/119,15.51/110,15.51/110,68.48/155,68.48/89,68.15/97,68.15/97,39/151,10.35/11,10.35/11,9/31,56.98/132,56.172/132,55.32/105,55.32/105,28.48/156,28.48/156,9/57,9/57,9/57,34/131,47.37/157,47.37/157,5.69/155,11.6/2,34.102/151,34.102/151,34.102/151,50.53/92,34.94/48,34.94/48,3.14/119,6.11/109,6.11/109,28/156,28/39,15.105/158,12.20/144,26/,26/,23/140,39.48/157,5/142,5/142,32.50/155,52.8/17,69.5/125,22.50/155,22.95/155,38.33/22,68.101/135,5.82/126,68.62/153,39.51/124,53.95/118,62.95/127,40.49/133,40.49/133,12.81/47,12.81/47,55.30/144,55.97/141,21.97/141,72.55/15,33.11/41,51.5/133,48.18/127,48.18/127,33.97/6,53/8,5/8,36.88/148,22.119/157,20.101/141,62.80/72,22.101/80,12.108/93,9/72,49/72,47.113/157,30.32/131,46/39,46/39,46/39,62/8,61/,45/127,46/136,46/144,30/,65/84,65/84,65/84,66/3,66/3,66/3,67/6,67/6,67/6,50.95/155,22.95/153,53.82/95,53.82/95,19/50,61/,68/79,61/,19/14,33.44/20,33.44/20,33.44/20,34.48/124,34.48/124,34.274/124,62/113,62/113,51.93/44,51.2/44,28.36/140,28.36/140,28.36/140,33/44,22/127,27.90/95,27.90/101,54/,72/,54/,14/50,3/151,25/,43/155,43/113,43/113,47.62/125,47.62/125,47.37/157,5.42/159,56.96/147,56.96/147,51.100/158,52.22/125,5.69/134,5.69/134,5.69/134,74/140,74/140,9.31/58,9.31/58,57/31,58/10,35.68/158,12.110/158,30.38/102,64.60/82,64.60/82,24/3,24/3,41.12/46,41.12/46,12.86/20,40.116/83,73.70/75,47.20/82,47.20/82,20.77/126,52.71/125,26/,26/,8/11,8/11,30/13,30/13,17/137,61/151,26/,26/,12.107/93,12.107/93,52.75/91,52.75/91,26/,26/,21/114,21/114,4/33,4/33,33.12/91,63.172/56,59/,16/168,15.119/130,15.119/130,26/119,46/119,34.94/139,26/,46.105/154,23/140,39.115/141,39.115/141,47.115/12,47.115/12,47.115/12,75/155,33/41,33/93,33.69/5,33/93,69/125,69/142,22/153,29/135,29/135,29/135,29/5,29/115,29/135,26/,26/,2/,70/,76/,32/,46/,65/75,65/75,65/75,66/89,66/89,66/89,67/172,67/172,67/172,51/120,22/120,22/120,86.109/141,86.109/141,61/50,68/101,79.22/62,79.22/62,79.22/62,30.38/102,30.38/101,104/125,104/125,5/43,5/43,61/142,107/142,68/110,118/55,46/127,50.53/10,33/41,33/41,34/,122/,60.114/159,60.114/159,101.53/92,106.84/138,106.84/138,50.103/7,56.103/7,26/,15.105/153,7.20/51,47.20/128,26/,1.106/51,1.106/51,26.85/134,26.85/134,5.69/155,43.111/101,30.32/132,51.77/145,46/151,8/24,8/24,8/24,53.47/82,80.39/158,80.39/154,45/159,45/159,4.97/51,4.97/51,107.87/143,107.87/143,26/,33.114/41,33.114/41,33.11/41,117/43,117/43,46/124,42.5/148,20.12/13,31.116/120,34.102/144,78/72,49/72,55.32/105,3.110/119,102/34,81/115,52.8/90,12.81/47,91.88/148,80.292/154,5.42/159,46/119,81/130,26/,26/,26/,26/,46/140,46/140,18/49,112/,46/140,26/,93/,93/,123/,30/,121/,162/,65/126,65/126,65/126,66/47,66/47,66/120,67/75,67/75,67/75,50.51/148,35.51/148,72.53/50,22.146/113,22.146/113,7.84/158,7.84/158,82/65,82/65,82/66,82/66,82/67,82/67,108.28/140,108.28/140,145.105/79,145.105/79,145.105/79,31.78/157,31.78/157,5.133/159,5.133/159,5.45/159,109.103/86,109.103/86,146.159/104,146.159/104,131.144/103,62.125/89,62.125/89,62.125/89,33.93/11,33.93/11,33.143/11,62.39/104,5.39/104,68.34/142,102.34/142,68.34/142,38.68/3,38.68/3,38.68/3,158.151/34,158.151/34,34.20/102,34.20/102,120.91/104,22.153/83,22.153/83,22.153/83,55/39,125/161,11.34/114,5.75/133,5.75/133,61.153/22,61.153/22,147.98/110,152/,152/,116.5/33,116.5/33,129/,129/,1.60/106,1.133/106,149/,149/,56.101/92,56.101/92,119.172/23,119.172/23,119.172/23,142.98/144,142.98/144,142.98/144,51.145/93,51.145/93,115.81/133,115.81/133,115.117/133,34.157/32,34.157/32,9/78,68.61/99,68.75/142,27/144,27/144,11.130/6,11.130/6,131.93/144,14.127/68,14.127/68,160/,160/107,57.58/29,57.58/29,57.58/29,26/,26/,26/,140.28/148,140.28/148,18.49/151,18.49/151,18.49/151,79.104/127,79.104/127,79.104/127,81.202/155,81.202/33,26/,93.75/142,93.60/84,9.7/8,39.144/120,39.144/120,24.125/104,89.103/99,89.103/99,128.39/46,128.39/46,120.157/43,51.125/55,51.125/128,145.142/133,145.142/133,82.18/73,68.55/54,55/,55/,26/,49/68,49/68,154/,154/,154/,158/128,158/128,163/,164/,159/125,46/,154/,32/,88/,65/171,65/171,65/171,66/170,66/170,66/170,67/168,67/168,67/168,53.167/37,53.167/37,145/177,49/177,49/177,19.14/132,61/132,19.14/132,79.127/153,79.127/153,166/180,166/180,166/180,157/179,157/179,89.104/113,89.104/113,169/,51.151/20,51.151/158,99/,99/,176/,131/165,131/165,175/84,175/84,126.21/151,126.21/151,181.97/124,181.97/124,38.143/91,38.143/91,178/,178/,87.8/94,87.8/94,173/5,173/69,174/117,174/117,56/182,7.84/104,167.53/57,29/5,157.93/183,157.93/183,157.93/183,158/170,30.119/139,30.119/139,53.119/15,53.119/15,20.115/5,20.115/5,119.151/140,119.151/140,187/,186/,188/,29/,170/,11/,65/203,65/203,65/203,66/22,66/22,66/22,67/204,67/204,67/204,51.92/53,51.92/53,51.92/125,198.173/91,198.173/91,68/,217/,26/,52.89/83,52.89/83,216/,118.19/175,118.19/175,51.72/80,51.146/80,208/,196.7/144,196.7/144,20.192/39,20.192/39,199/11,199/11,102/126,102/126,35.27/44,35.27/44,212/12,212/12,218.103/56,218.103/127,102.12/175,102.12/175,102.214/175,166.205/30,39.140/180,222/128,193/,194/,195/8,195/8,215/109,4/,225/,197/,213/,75/,160.31/5,209/,219.173/147,201.157/13,200/,171.43/142,171.43/142,171.43/142,226/140,227/140,229/140,228/140,109/,5/,230/,231/,224/,224/,224/,224/,224/,224/,224/,232/,220/,101/,224/,224/,224/,224/,10/,42/,89/,65/229,65/229,65/229,66/236,66/236,66/236,67/97,67/97,67/97,167/82,167/82,51.127/145,51.127/145,46.127/240,68.14/140,68.14/140,68.119/140,50.84/198,50.84/198,238.144/27,238.144/27,218.50/171,218.80/171,173.75/33,173.75/33,237/155,173/172,243.85/18,243.49/18,243.49/18,247.82/171,247.82/55,247.82/47,245.61/8,245.61/8,241/,33/239,33/239,155.9/103,244.57/101,18.73/49,18.73/49,7/101,7/101,133/130,133/130,131.107/156,131.107/156,131.107/156,158.119/124,158.119/124,158.119/124,120.62/128,4.181/252,133/253,80/113,77.251/115,254/,175/165,175/165,4/128,31/226,19/246,19/246,249/,248/,39.28/227,258/,125/134,125/134,10.55/146,10.9/202,11.173/146,11.115/202,135.134/242,29.151/130,29.151/130,29.151/130,234/,235/,46/,39/,260/,102/,262/,263/,264/,265/,127/,22.119/157,68.125/292,62.171/127,33.91/104,46.84/143,38.33/22,56/126,65/168,65/168,65/168,66/109,66/109,66/109,67/153,67/153,67/153,165.82/47,268.82/47,15/198,15/198,68/110,68/110,9.30/89,10.30/89,10.30/89,50.53/20,132.167/101,20/103,273/165,48/139,48/139,269/139,22.55/62,272.5/29,272.5/29,272.5/29,18/49,18/133,18/133,20.9/6,280.9/6,277.10/172,277.10/172,22.50/198,22.275/198,84.124/158,84.143/158,274/151,274/151,298/,298/,271.75/144,34.15/103,34.15/141,14/61,28/140,107.119/3,290.119/3,104.20/124,104.20/124,104.20/124,183.155/8,183.155/8,145.51/276,41/,278/,142/112,142/111,61/144,297/8,295/212,295/212,53/218,146/218,113.77/294,47.81/125,47.202/125,104/292,109.12/41,279/114,72.39/128,38.11/109,291.296/157,32.50/155,128.293/46,281/,281/,281/,281/,281/,281/,282/,282/,282/,282/,282/,282/,270/115,270/115,270/115,155/,283/,286/,285/,284/,287/,281/,282/,288/,289/,281/,282/,300.82/60,301/85,301/85,302/275,302/119,302/101,128/,192.5/242,300.144/60,281/,281/,282/,282/,304/,307/".split(",");
+  const AN={};"1:Stench:Duftnote|2:Drizzle:Niesel|3:Speed Boost:Temposchub|4:Battle Armor:Kampfpanzer|5:Sturdy:Robustheit|6:Damp:Feuchtigkeit|7:Limber:Flexibilität|8:Sand Veil:Sandschleier|9:Static:Statik|10:Volt Absorb:Voltabsorber|11:Water Absorb:H2O-Absorber|12:Oblivious:Dösigkeit|13:Cloud Nine:Wolke Sieben|14:Compound Eyes:Facettenauge|15:Insomnia:Insomnia|16:Color Change:Farbwechsel|17:Immunity:Immunität|18:Flash Fire:Feuerfänger|19:Shield Dust:Puderabwehr|20:Own Tempo:Tempomacher|21:Suction Cups:Saugnapf|22:Intimidate:Bedroher|23:Shadow Tag:Wegsperre|24:Rough Skin:Rauhaut|25:Wonder Guard:Wunderwache|26:Levitate:Schwebe|27:Effect Spore:Sporenwirt|28:Synchronize:Synchro|29:Clear Body:Neutraltorso|30:Natural Cure:Innere Kraft|31:Lightning Rod:Blitzfänger|32:Serene Grace:Edelmut|33:Swift Swim:Wassertempo|34:Chlorophyll:Chlorophyll|35:Illuminate:Erleuchtung|36:Trace:Erfassen|37:Huge Power:Kraftkoloss|38:Poison Point:Giftdorn|39:Inner Focus:Konzentrator|40:Magma Armor:Magmapanzer|41:Water Veil:Aquahülle|42:Magnet Pull:Magnetfalle|43:Soundproof:Lärmschutz|44:Rain Dish:Regengenuss|45:Sand Stream:Sandsturm|46:Pressure:Erzwinger|47:Thick Fat:Speckschicht|48:Early Bird:Frühwecker|49:Flame Body:Flammkörper|50:Run Away:Angsthase|51:Keen Eye:Adlerauge|52:Hyper Cutter:Scherenmacht|53:Pickup:Mitnahme|54:Truant:Schnarchnase|55:Hustle:Übereifer|56:Cute Charm:Charmebolzen|57:Plus:Plus|58:Minus:Minus|59:Forecast:Prognose|60:Sticky Hold:Klebekörper|61:Shed Skin:Expidermis|62:Guts:Adrenalin|63:Marvel Scale:Notschutz|64:Liquid Ooze:Kloakensoße|65:Overgrow:Notdünger|66:Blaze:Großbrand|67:Torrent:Sturzbach|68:Swarm:Hexaplaga|69:Rock Head:Steinhaupt|70:Drought:Dürre|71:Arena Trap:Ausweglos|72:Vital Spirit:Munterkeit|73:White Smoke:Pulverrauch|74:Pure Power:Mentalkraft|75:Shell Armor:Panzerhaut|76:Air Lock:Klimaschutz|77:Tangled Feet:Fußangel|78:Motor Drive:Starthilfe|79:Rivalry:Rivalität|80:Steadfast:Felsenfest|81:Snow Cloak:Schneemantel|82:Gluttony:Völlerei|83:Anger Point:Kurzschluss|84:Unburden:Entlastung|85:Heatproof:Hitzeschutz|86:Simple:Wankelmut|87:Dry Skin:Trockenheit|88:Download:Download|89:Iron Fist:Eisenfaust|90:Poison Heal:Aufheber|91:Adaptability:Anpassung|92:Skill Link:Wertelink|93:Hydration:Hydration|94:Solar Power:Solarkraft|95:Quick Feet:Rasanz|96:Normalize:Regulierung|97:Sniper:Superschütze|98:Magic Guard:Magieschild|99:No Guard:Schildlos|100:Stall:Zeitspiel|101:Technician:Techniker|102:Leaf Guard:Floraschild|103:Klutz:Tollpatsch|104:Mold Breaker:Überbrückung|105:Super Luck:Glückspilz|106:Aftermath:Finalschlag|107:Anticipation:Vorahnung|108:Forewarn:Vorwarnung|109:Unaware:Unkenntnis|110:Tinted Lens:Aufwertung|111:Filter:Filter|112:Slow Start:Saumselig|113:Scrappy:Rauflust|114:Storm Drain:Sturmsog|115:Ice Body:Eishaut|116:Solid Rock:Felskern|117:Snow Warning:Hagelalarm|118:Honey Gather:Honigmaul|119:Frisk:Schnüffler|120:Reckless:Achtlos|121:Multitype:Variabilität|122:Flower Gift:Pflanzengabe|123:Bad Dreams:Alptraum|124:Pickpocket:Langfinger|125:Sheer Force:Rohe Gewalt|126:Contrary:Umkehrung|127:Unnerve:Anspannung|128:Defiant:Siegeswille|129:Defeatist:Schwächling|130:Cursed Body:Tastfluch|131:Healer:Heilherz|132:Friend Guard:Freundeshut|133:Weak Armor:Bruchrüstung|134:Heavy Metal:Schwermetall|135:Light Metal:Leichtmetall|136:Multiscale:Multischuppe|137:Toxic Boost:Giftwahn|138:Flare Boost:Hitzewahn|139:Harvest:Reiche Ernte|140:Telepathy:Telepathie|141:Moody:Gefühlswippe|142:Overcoat:Partikelschutz|143:Poison Touch:Giftgriff|144:Regenerator:Belebekraft|145:Big Pecks:Brustbieter|146:Sand Rush:Sandscharrer|147:Wonder Skin:Wunderhaut|148:Analytic:Analyse|149:Illusion:Trugbild|150:Imposter:Doppelgänger|151:Infiltrator:Schwebedurch|152:Mummy:Mumie|153:Moxie:Hochmut|154:Justified:Redlichkeit|155:Rattled:Hasenfuß|156:Magic Bounce:Magiespiegel|157:Sap Sipper:Vegetarier|158:Prankster:Strolch|159:Sand Force:Sandgewalt|160:Iron Barbs:Eisenstachel|161:Zen Mode:Trance-Modus|162:Victory Star:Triumphstern|163:Turboblaze:Turbobrand|164:Teravolt:Teravolt|165:Aroma Veil:Dufthülle|166:Flower Veil:Blütenhülle|167:Cheek Pouch:Backentaschen|168:Protean:Wandlungskunst|169:Fur Coat:Fellkleid|170:Magician:Zauberer|171:Bulletproof:Kugelsicher|172:Competitive:Unbeugsamkeit|173:Strong Jaw:Titankiefer|174:Refrigerate:Frostschicht|175:Sweet Veil:Zuckerhülle|176:Stance Change:Taktikwechsel|177:Gale Wings:Orkanschwingen|178:Mega Launcher:Megawumme|179:Grass Pelt:Pflanzenpelz|180:Symbiosis:Nutznießer|181:Tough Claws:Krallenwucht|182:Pixilate:Feenschicht|183:Gooey:Viskosität|186:Dark Aura:Dunkelaura|187:Fairy Aura:Feenaura|188:Aura Break:Aura-Umkehr|192:Stamina:Zähigkeit|193:Wimp Out:Reißaus|194:Emergency Exit:Rückzug|195:Water Compaction:Verklumpen|196:Merciless:Quälerei|197:Shields Down:Limitschild|198:Stakeout:Beschattung|199:Water Bubble:Wasserblase|200:Steelworker:Stahlprofi|201:Berserk:Wutausbruch|202:Slush Rush:Schneescharrer|203:Long Reach:Langstrecke|204:Liquid Voice:Plätscherstimme|205:Triage:Heilwandel|208:Schooling:Fischschwarm|209:Disguise:Kostümspuk|212:Corrosion:Korrosion|213:Comatose:Dauerschlaf|214:Queenly Majesty:Majestät|215:Innards Out:Magenkrempler|216:Dancer:Tänzer|217:Battery:Batterie|218:Fluffy:Flauschigkeit|219:Dazzling:Buntkörper|220:Soul-Heart:Seelenherz|222:Receiver:Receiver|224:Beast Boost:Bestien-Boost|225:RKS System:Alpha-System|226:Electric Surge:Elektro-Erzeuger|227:Psychic Surge:Psycho-Erzeuger|228:Misty Surge:Nebel-Erzeuger|229:Grassy Surge:Gras-Erzeuger|230:Full Metal Body:Metallprotektor|231:Shadow Shield:Phantomschutz|232:Prism Armor:Prismarüstung|234:Intrepid Sword:Kühnes Schwert|235:Dauntless Shield:Wackerer Schild|236:Libero:Libero|237:Ball Fetch:Apport|238:Cotton Down:Wollflaum|239:Propeller Tail:Schraubflosse|240:Mirror Armor:Spiegelrüstung|241:Gulp Missile:Würggeschoss|242:Stalwart:Stahlrückgrat|243:Steam Engine:Dampfantrieb|244:Punk Rock:Punk Rock|245:Sand Spit:Sandspeier|246:Ice Scales:Eisflügelstaub|247:Ripen:Heranreifen|248:Ice Face:Tiefkühlkopf|249:Power Spot:Kraftquelle|251:Screen Cleaner:Hemmungslos|252:Steely Spirit:Stählerner Wille|253:Perish Body:Unheilskörper|254:Wandering Spirit:Rastlose Seele|256:Neutralizing Gas:Reaktionsgas|258:Hunger Switch:Heißhunger|260:Unseen Fist:Verborgene Faust|262:Transistor:Transistor|263:Dragon’s Maw:Drachenkiefer|264:Chilling Neigh:Helles Wiehern|265:Grim Neigh:Dunkles Wiehern|268:Lingering Aroma:Duftschwade|269:Seed Sower:Streusaat|270:Thermal Exchange:Thermowandel|271:Anger Shell:Wutpanzer|272:Purifying Salt:Läutersalz|273:Well-Baked Body:Knusperkruste|274:Wind Rider:Windreiter|275:Guard Dog:Wachhund|276:Rocky Payload:Steinträger|277:Wind Power:Windkraft|278:Zero to Hero:Superwechsel|279:Commander:Kommandant|280:Electromorphosis:Dynamo|281:Protosynthesis:Paläosynthese|282:Quark Drive:Quantenantrieb|283:Good as Gold:Goldkörper|284:Vessel of Ruin:Unheilsgefäß|285:Sword of Ruin:Unheilsschwert|286:Tablets of Ruin:Unheilstafeln|287:Beads of Ruin:Unheilsjuwelen|288:Orichalcum Pulse:Orichalkum-Puls|289:Hadron Engine:Hadronen-Motor|290:Opportunist:Profiteur|291:Cud Chew:Wiederkäuer|292:Sharpness:Scharfkantig|293:Supreme Overlord:Feldherr|294:Costar:Synchronauftritt|295:Toxic Debris:Giftbelag|296:Armor Tail:Schweifrüstung|297:Earth Eater:Bodenschmaus|298:Mycelium Might:Myzelienkraft|300:Supersweet Syrup:Süßer Nektar|301:Hospitality:Gastlichkeit|302:Toxic Chain:Giftkette|304:Tera Shift:Tera-Wandel|307:Poison Puppeteer:Giftpuppenspiel".split("|").forEach(x=>{const a=x.split(":");AN[a[0]]=[a[1],a[2]];});
+  const abName=id=>AN[id]?AN[id][lang()==="de"?1:0]:"";
+  const byName=n=>DEX.find(x=>x.name===n);
+
+  Object.assign(R.STR.en,{back:"← All modes",menuT:"Choose a quiz",
+    mClassic:"Classic",dClassic:"Guess from types, generation, stage, height and weight.",
+    mStats:"Stat Guess",dStats:"Guess the Pokémon from its six base stats.",
+    mAbil:"Ability Guess",dAbil:"Guess the Pokémon from its abilities.",
+    mDex:"Dex Number",dDex:"See a Pokémon and guess its National Pokédex number.",
+    mCombo:"Type Combo",dCombo:"Name Pokémon that fit a type combo. Three lives.",
+    iStats:"These are the secret Pokémon's base stats. Each guess shows if its stat total is higher or lower.",
+    iAbil:"These are the secret Pokémon's abilities. The hidden ability shows up after 3 wrong guesses.",
+    iDex:"Guess the National Pokédex number. You have 10 tries, with higher or lower hints.",
+    iCombo:"Name any Pokémon (forms count) with exactly these types from this generation. Three wrong answers end the run.",
+    msDone:"Played today",msReady:"Daily ready",msScore:n=>"Today: "+n,
+    hTotal:"Total",sHP:"HP",sAtk:"Atk",sDef:"Def",sSpA:"Sp. Atk",sSpD:"Sp. Def",sSpe:"Speed",
+    abT:"Abilities",abH:"Hidden ability",abHint:"Shows after 3 wrong guesses",
+    dexQ:"What is the Pokédex number of",dexPh:"Number 1–1025",dexBad:"Enter a number from 1 to 1025",dexDup:"You already tried that number",
+    hTry:"Guess",hHint:"Hint",higher:"Higher",lower:"Lower",tries:n=>"TRIES LEFT: "+n,
+    dexWin:(a,n,g)=>"✔ CORRECT! "+a+" is #"+n+". Found in "+g+(g===1?" try":" tries")+"!",dexLose:(a,n)=>a+" is #"+n+". Tap New Pokémon to play again!",
+    cScore:"Score",cBest:"Best score",cRuns:"Runs",cToday:"Today's run",lives:"Lives",
+    comboQ:n=>"Name a Pokémon from Gen "+n+" with exactly these types",gen:"Gen",
+    cYes:a=>"✔ Yes! "+a+" fits.",cNo:a=>"✘ "+a+" doesn't fit.",cSkip:"Skip (costs a life)",cNewRun:"New run",
+    cOver:(n,a)=>"Run over! You scored "+n+". One answer was "+a+".",cOverDaily:(n,a)=>"Today's run is over: "+n+" points. One answer was "+a+". Tap New run for more!",
+    cSkipped:a=>"Skipped. One answer was "+a+".",hCombo:"Types",hResult:"Pokémon",
+    shareMode:(m,d,won,n)=>"Rambodex "+m+" "+(d||"bonus round")+" · "+(won?"solved in "+n+(n===1?" guess":" guesses"):"not solved after "+n),
+    shareCombo:(d,n)=>"Rambodex Type Combo "+(d||"bonus run")+" · scored "+n});
+  Object.assign(R.STR.de,{back:"← Alle Modi",menuT:"Wähle ein Quiz",
+    mClassic:"Klassisch",dClassic:"Errate über Typen, Generation, Stufe, Größe und Gewicht.",
+    mStats:"Statuswerte",dStats:"Errate das Pokémon anhand seiner sechs Basiswerte.",
+    mAbil:"Fähigkeiten",dAbil:"Errate das Pokémon anhand seiner Fähigkeiten.",
+    mDex:"Pokédex-Nummer",dDex:"Sieh ein Pokémon und errate seine Pokédex-Nummer.",
+    mCombo:"Typ-Kombi",dCombo:"Nenne Pokémon, die zu einer Typ-Kombi passen. Drei Leben.",
+    iStats:"Das sind die Basiswerte des gesuchten Pokémon. Jeder Tipp zeigt, ob seine Summe höher oder niedriger ist.",
+    iAbil:"Das sind die Fähigkeiten des gesuchten Pokémon. Die versteckte Fähigkeit erscheint nach 3 falschen Tipps.",
+    iDex:"Errate die nationale Pokédex-Nummer. Du hast 10 Versuche mit Hinweisen: höher oder niedriger.",
+    iCombo:"Nenne ein Pokémon (Formen zählen) mit genau diesen Typen aus dieser Generation. Drei falsche Antworten beenden die Runde.",
+    msDone:"Heute gespielt",msReady:"Tagesrätsel bereit",msScore:n=>"Heute: "+n,
+    hTotal:"Summe",sHP:"KP",sAtk:"Angr.",sDef:"Vert.",sSpA:"Sp.-Angr.",sSpD:"Sp.-Vert.",sSpe:"Init.",
+    abT:"Fähigkeiten",abH:"Versteckte Fähigkeit",abHint:"Erscheint nach 3 falschen Tipps",
+    dexQ:"Welche Pokédex-Nummer hat",dexPh:"Nummer 1–1025",dexBad:"Gib eine Zahl von 1 bis 1025 ein",dexDup:"Diese Zahl hast du schon probiert",
+    hTry:"Tipp",hHint:"Hinweis",higher:"Höher",lower:"Niedriger",tries:n=>"VERSUCHE ÜBRIG: "+n,
+    dexWin:(a,n,g)=>"✔ RICHTIG! "+a+" ist Nr. "+n+". Gefunden mit "+g+(g===1?" Versuch":" Versuchen")+"!",dexLose:(a,n)=>a+" ist Nr. "+n+". Tippe auf Neues Pokémon, um weiterzuspielen!",
+    cScore:"Punkte",cBest:"Bestwert",cRuns:"Runden",cToday:"Heutige Runde",lives:"Leben",
+    comboQ:n=>"Nenne ein Pokémon aus Gen "+n+" mit genau diesen Typen",gen:"Gen",
+    cYes:a=>"✔ Ja! "+a+" passt.",cNo:a=>"✘ "+a+" passt nicht.",cSkip:"Überspringen (kostet ein Leben)",cNewRun:"Neue Runde",
+    cOver:(n,a)=>"Runde vorbei! Du hast "+n+" Punkte. Eine Antwort war "+a+".",cOverDaily:(n,a)=>"Die heutige Runde ist vorbei: "+n+" Punkte. Eine Antwort war "+a+". Tippe auf Neue Runde für mehr!",
+    cSkipped:a=>"Übersprungen. Eine Antwort war "+a+".",hCombo:"Typen",hResult:"Pokémon",
+    shareMode:(m,d,won,n)=>"Rambodex "+m+" "+(d||"Bonusrunde")+" · "+(won?"gelöst mit "+n+(n===1?" Tipp":" Tipps"):"nicht gelöst nach "+n),
+    shareCombo:(d,n)=>"Rambodex Typ-Kombi "+(d||"Bonusrunde")+" · "+n+" Punkte"});
+  const TR=R.TR;
+  const MB={en:{iStats:R.STR.en.iStats,iAbil:R.STR.en.iAbil},de:{iStats:R.STR.de.iStats,iAbil:R.STR.de.iAbil}};
+  function modeTierStr(){const E=R.STR.en,D=R.STR.de,lv=TR.lives;Object.assign(E,MB.en);Object.assign(D,MB.de);
+    E.dCombo="Name Pokémon that fit a type combo. "+(lv===1?"One life.":lv+" lives.");D.dCombo="Nenne Pokémon, die zu einer Typ-Kombi passen. "+(lv===1?"Ein Leben.":lv+" Leben.");
+    E.iCombo="Name any Pokémon (forms count) with exactly these types from this generation. "+(lv===1?"One wrong answer ends the run, and there's no skipping.":lv+" wrong answers end the run.");
+    D.iCombo="Nenne ein Pokémon (Formen zählen) mit genau diesen Typen aus dieser Generation. "+(lv===1?"Eine falsche Antwort beendet die Runde, Überspringen gibt es nicht.":lv+" falsche Antworten beenden die Runde.");
+    E.iDex="Guess the National Pokédex number. You have "+TR.dexT+" tries with higher or lower hints. Yellow means you're within "+TR.dexN+".";
+    D.iDex="Errate die nationale Pokédex-Nummer. Du hast "+TR.dexT+" Versuche mit Hinweisen: höher oder niedriger. Gelb heißt: höchstens "+TR.dexN+" daneben.";
+    if(!TR.nums){E.iStats="The secret Pokémon's base stats, shown as bars only. Each guess shows if its stat total is higher or lower.";D.iStats="Die Basiswerte des gesuchten Pokémon, nur als Balken. Jeder Tipp zeigt, ob seine Summe höher oder niedriger ist.";}
+    if(!TR.hid){E.iAbil="These are the secret Pokémon's abilities. The hidden ability stays secret.";D.iAbil="Das sind die Fähigkeiten des gesuchten Pokémon. Die versteckte Fähigkeit bleibt geheim.";}
+    E.abHintU="Stays secret in Ultra Ball";D.abHintU="Bleibt im Hyperball geheim";
+    if(TR.max){E.iStats+=" You have "+TR.max+" guesses.";E.iAbil+=" You have "+TR.max+" guesses.";D.iStats+=" Du hast "+TR.max+" Tipps.";D.iAbil+=" Du hast "+TR.max+" Tipps.";}
+  }
+  modeTierStr();R.boots=[];
+
+  function seedPick(salt,n){let s=0;for(const c of salt+R.dayKey)s=(s*31+c.charCodeAt(0))>>>0;s^=s>>>13;s=Math.imul(s,2654435761)>>>0;return s%n;}
+  function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+  function loadSt(id){const st={streak:0,best:0,wins:0,last:"",score:0,runs:0,played:0,dist:{}};try{Object.assign(st,JSON.parse(localStorage.getItem("rdx-"+id+R.SFX)||"{}"));}catch(e){}
+    if(st.last!==R.dayKey&&st.last!==R.yKey)st.streak=0;return st;}
+  function saveSt(id,st){try{localStorage.setItem("rdx-"+id+R.SFX,JSON.stringify(st));}catch(e){}}
+  const dateStr=()=>R.today.toLocaleDateString(lang()==="de"?"de-DE":"en-GB",{day:"numeric",month:"short",year:"numeric"});
+  const el=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e;};
+  async function doShare(text,note,ta){
+    try{if(navigator.share){await navigator.share({text});return;}}catch(e){if(e&&e.name==="AbortError")return;}
+    try{await navigator.clipboard.writeText(text);note.textContent=L("shareCopied");ta.hidden=true;return;}catch(e){}
+    ta.hidden=false;ta.value=text;ta.focus();ta.select();note.textContent=L("shareManual");}
+  const LINK="\nrambodex.com";
+  function loadCur(id,played){let c=null;try{c=JSON.parse(localStorage.getItem("rdx-"+id+R.SFX+(played?"-bonus":"-day"))||"null");}catch(e){}
+    if(!c||c.done)return null;if(!played&&c.day!==R.dayKey)return null;if(c.a!==undefined&&!byName(c.a))return null;return c;}
+  const genTag=daily=>daily||R.genAll()?"":" · "+R.genLabel();
+  const fmtT=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
+
+  function shell(id,titleKey,introKey,statKeys,heads,opt){
+    opt=opt||{};
+    const sec=document.getElementById("v-"+id);
+    sec.innerHTML=`<a class="back" href="#" data-i="back">← All modes</a>
+<h2 class="mtitle" data-i="${titleKey}"></h2>
+<a class="tierpill" href="#"></a>
+<p class="intro" data-i="${introKey}"></p>
+<div class="stats" role="button" tabindex="0"><div><b id="${id}-s1">0</b><span data-i="${statKeys[0]}"></span></div><div><b id="${id}-s2">0</b><span data-i="${statKeys[1]}"></span></div><div><b id="${id}-s3">0</b><span data-i="${statKeys[2]}"></span></div></div>
+<div class="clue" id="${id}-clue"></div>
+<form class="guess" id="${id}-form" autocomplete="off"><input id="${id}-inp" type="text" ${opt.numeric?'inputmode="numeric" pattern="[0-9]*"':'aria-autocomplete="list"'} enterkeyhint="go" autocapitalize="off" spellcheck="false"><button class="btn" type="submit" data-i="guessBtn"></button><ul class="sugg" id="${id}-sugg" role="listbox" hidden></ul></form>
+<div class="msg" id="${id}-msg" role="status"></div>
+<ul class="hints" id="${id}-hints" hidden></ul>
+<div class="tbl" id="${id}-tbl" hidden><table><thead><tr>${heads.map(h=>`<th data-i="${h}"></th>`).join("")}</tr></thead><tbody id="${id}-rows"></tbody></table></div>
+<div class="count" id="${id}-count"></div>
+<div class="timer" id="${id}-timer" aria-live="off">0:00</div>
+<div class="acts"><button class="btn share" type="button" id="${id}-share" hidden data-i="share"></button>${opt.hints?`<button class="btn ghost hint" type="button" id="${id}-hint" hidden></button>`:""}${opt.skip?`<button class="btn ghost" type="button" id="${id}-skip" data-i="cSkip"></button>`:`<button class="btn ghost" type="button" id="${id}-give" data-i="give"></button>`}<button class="btn ghost new" type="button" id="${id}-new" data-i="${opt.newKey||"newp"}"></button><button class="btn ghost genbtn" type="button"></button></div>
+<p class="countdown" id="${id}-cd" hidden></p>
+<p class="share-note" id="${id}-note" role="status"></p><textarea class="share-text" id="${id}-ta" readonly hidden></textarea>`;
+    const $=s=>document.getElementById(id+"-"+s);
+    return $;
+  }
+
+  function bindPicker(inp,ul,onPick,taken){let list=[],sel=0;
+    const hide=()=>{ul.hidden=true;};
+    const mark=()=>[...ul.children].forEach((li,i)=>li.classList.toggle("on",i===sel));
+    function pick(p){inp.value="";hide();onPick(p);}
+    function show(){const q=norm(inp.value.trim());if(!q||!TR.sugg){hide();return;}
+      const de=lang()==="de",k1=p=>de?p.keyde:p.key,k2=p=>de?p.key:p.keyde,pre=[],pre2=[],con=[];
+      for(const p of DEX){const a=k1(p),b=k2(p);if(a.startsWith(q))pre.push(p);else if(b.startsWith(q))pre2.push(p);else if(a.includes(q)||b.includes(q))con.push(p);}
+      list=R.gsort(pre.concat(pre2,con)).filter(p=>!taken(p)).slice(0,8);sel=0;ul.innerHTML="";if(!list.length){hide();return;}
+      list.forEach((p,i)=>{const li=el("li");li.setAttribute("role","option");li.textContent=dn(p);const sm=el("small");sm.textContent=L("gen")+" "+p.gen;li.appendChild(sm);
+        if(!i)li.className="on";li.addEventListener("mousedown",e=>{e.preventDefault();pick(p);});ul.appendChild(li);});ul.hidden=false;}
+    inp.addEventListener("input",show);inp.addEventListener("blur",()=>setTimeout(hide,100));
+    inp.addEventListener("keydown",e=>{if(ul.hidden)return;if(e.key==="ArrowDown"){e.preventDefault();sel=(sel+1)%list.length;mark();}
+      else if(e.key==="ArrowUp"){e.preventDefault();sel=(sel-1+list.length)%list.length;mark();}else if(e.key==="Escape")hide();});
+    return{submit(){if(!ul.hidden&&list[sel]){pick(list[sel]);return true;}const p=R.findName(inp.value);
+      if(p&&!taken(p)){pick(p);return true;}return false;},hide};}
+
+  function typeCls(p,a){return[p.t1===a.t1?"hit":(p.t1===a.t2?"near":"miss"),p.t2===a.t2?"hit":(p.t2!=="None"&&p.t2===a.t1?"near":"miss")];}
+  const SQ={hit:"🟩",near:"🟨",miss:"🟥","":"🟥"};
+
+  /* ---------- generic "guess the Pokémon" mode ---------- */
+  function guessMode(cfg){
+    const $=shell(cfg.id,cfg.title,cfg.intro,["sStreak","sBest","sWins"],cfg.heads,{hints:true});
+    let st=loadSt(cfg.id);const S={ans:null,daily:true,guessed:[],done:false,hints:0};
+    let armed=false;
+    const showSt=()=>{$("s1").textContent=st.streak;$("s2").textContent=st.best;$("s3").textContent=st.wins;};
+    function start(daily){S.daily=daily;S.guessed=[];S.done=false;S.hints=0;$("rows").innerHTML="";armed=false;S.t0=Date.now();S.t1=null;
+      S.ans=daily?DEX[seedPick(cfg.id,NBASE)]:R.randBase(S.ans);
+      $("msg").className="msg";$("msg").textContent=daily?"":L("picked")+(R.genAll()?"":" ("+R.genLabel()+")");$("note").textContent="";$("ta").hidden=true;status();}
+    function addRow(p,anim){const tr=el("tr");const ok=p===S.ans;tr.appendChild(R.cell(dn(p),"name "+(ok?"right":"wrong")));if(ok)tr.className="win";
+      cfg.cols(p,S.ans).forEach(([v,c],i)=>{const td=R.cell(String(v),c||"miss");if(anim){td.classList.add("flip");td.style.animationDelay=(i*.08)+"s";}tr.appendChild(td);});
+      $("rows").prepend(tr);tr.querySelectorAll("td").forEach(R.fit);}
+    function persist(){if(!S.ans)return;try{localStorage.setItem("rdx-"+cfg.id+R.SFX+(S.daily?"-day":"-bonus"),JSON.stringify({day:R.dayKey,a:S.ans.name,g:S.guessed,done:S.done,h:S.hints}));}catch(e){}}
+    function status(){persist();const has=S.guessed.length>0,t=$("tbl"),was=t.hidden;t.hidden=!has;if(has&&was)requestAnimationFrame(R.fitAll);
+      $("count").textContent=has||TR.max?L("count")(S.guessed.length+(TR.max?"/"+TR.max:"")):"";$("inp").disabled=S.done;$("give").hidden=S.done;$("share").hidden=!S.done;
+      $("inp").placeholder=L(TR.sugg?"ph":"phFull");
+      if(!armed)$("give").textContent=L("give");
+      if(S.done){const won=S.guessed[S.guessed.length-1]===S.ans.name;$("msg").className="msg "+(won?"win":"lose");
+        $("msg").textContent=won?L("win")(dn(S.ans),S.guessed.length):(S.daily?L("loseDaily"):L("lose"))(dn(S.ans));}
+      cfg.clue(S,$("clue"));R.renderHints($("hints"),$("hint"),S.ans,S.hints,S.guessed.filter(n=>n!==S.ans.name).length,S.done);
+      $("cd").hidden=st.last!==R.dayKey;R.tickCountdowns();}
+    function finish(won){S.t1=Date.now();if(won)st.wins++;if(S.daily&&st.last!==R.dayKey){st.played++;if(won)st.dist[S.guessed.length]=(st.dist[S.guessed.length]||0)+1;st.streak=won?(st.last===R.yKey?st.streak+1:1):0;st.last=R.dayKey;}
+      st.best=Math.max(st.best,st.streak);saveSt(cfg.id,st);showSt();R.menuStatus();}
+    $("hint").addEventListener("click",()=>{if(S.done||S.hints>=3)return;S.hints++;status();});
+    R.timers.push(()=>{$("timer").textContent=fmtT((S.t1||Date.now())-S.t0);});
+    R.genHooks.push(()=>{if(!S.daily&&!S.guessed.length&&!S.done)start(false);});
+    function guess(p){if(S.done||S.guessed.includes(p.name))return;S.guessed.push(p.name);addRow(p,true);
+      if(p===S.ans){S.done=true;finish(true);}else if(TR.max&&S.guessed.length>=TR.max){S.done=true;finish(false);}else{$("msg").className="msg";$("msg").textContent=L("wrong")(dn(p));}status();}
+    const pk=bindPicker($("inp"),$("sugg"),guess,p=>S.guessed.includes(p.name));
+    $("form").addEventListener("submit",e=>{e.preventDefault();if(!pk.submit()){$("msg").className="msg";$("msg").textContent=L(TR.sugg?"pick":"noMatch");}});
+    $("give").addEventListener("click",()=>{if(!armed){armed=true;$("give").textContent=L("giveArm");setTimeout(()=>{armed=false;$("give").textContent=L("give");},3000);return;}
+      armed=false;S.done=true;finish(false);status();});
+    $("new").addEventListener("click",()=>{start(false);$("inp").focus();});
+    $("share").addEventListener("click",()=>{const won=S.guessed[S.guessed.length-1]===S.ans.name;
+      const grid=S.guessed.map(n=>cfg.cols(byName(n),S.ans).map(c=>SQ[c[1]||"miss"]).join("")).join("\n");
+      doShare(R.tierTag(L("shareMode")(L(cfg.title),S.daily?dateStr():"",won,S.guessed.length))+(S.hints?" · 💡"+S.hints:"")+genTag(S.daily)+"\n"+grid+LINK,$("note"),$("ta"));});
+    R.hooks.push(()=>{$("rows").innerHTML="";S.guessed.forEach(n=>addRow(byName(n),false));if(!S.done&&$("msg").className==="msg")$("msg").textContent="";status();});
+    function boot(){st=loadSt(cfg.id);armed=false;$("msg").className="msg";$("msg").textContent="";$("note").textContent="";$("ta").hidden=true;$("inp").value="";pk.hide();
+    showSt();const played=st.last===R.dayKey;
+    const cur=loadCur(cfg.id,played);
+    if(cur){S.daily=!played;S.ans=byName(cur.a);S.guessed=cur.g.filter(byName);S.done=false;S.hints=cur.h||0;S.t0=Date.now();S.t1=null;$("rows").innerHTML="";S.guessed.forEach(n=>addRow(byName(n),false));status();}
+    else{start(!played);if(played){$("msg").textContent=L("played");}}}
+    boot();R.boots.push(boot);
+  }
+
+  /* ---------- Stat Guess ---------- */
+  const SK=["sHP","sAtk","sDef","sSpA","sSpD","sSpe"];
+  guessMode({id:"stats",title:"mStats",intro:"iStats",heads:["hName","hT1","hT2","hGen","hTotal"],
+    cols:(p,a)=>{const t=typeCls(p,a),g=R.num(p.gen,a.gen),b=R.num(p.bst,a.bst);return[[ty(p.t1),t[0]],[ty(p.t2),t[1]],[g[1],g[0]],[b[1],b[0]]];},
+    clue:(S,box)=>{const a=S.ans;box.innerHTML="";const w=el("div","bars");
+      a.st.forEach((v,i)=>{const r=el("div","sbar");const l=el("span","bl");l.textContent=L(SK[i]);const t=el("span","bt");const f=el("i");f.style.width=Math.min(100,v/200*100)+"%";t.appendChild(f);
+        const n=el("b");n.textContent=TR.nums||S.done?v:"";r.append(l,t,n);w.appendChild(r);});
+      const tot=el("div","sbar tot");const l=el("span","bl");l.textContent=L("hTotal");const sp=el("span","bt");const n=el("b");n.textContent=a.bst;tot.append(l,sp,n);if(TR.nums||S.done)w.appendChild(tot);box.appendChild(w);}});
+
+  /* ---------- Ability Guess ---------- */
+  guessMode({id:"ability",title:"mAbil",intro:"iAbil",heads:["hName","hT1","hT2","hGen","hStage"],
+    cols:(p,a)=>{const t=typeCls(p,a),g=R.num(p.gen,a.gen),s=R.num(p.stage,a.stage);return[[ty(p.t1),t[0]],[ty(p.t2),t[1]],[g[1],g[0]],[s[1],s[0]]];},
+    clue:(S,box)=>{const raw=ABIL[S.ans.num-1].split("/"),norms=raw[0]?raw[0].split("."):[],hid=raw[1];box.innerHTML="";
+      const h=el("p","cl-h");h.textContent=L("abT");const c=el("div","abil");norms.forEach(i=>{const s=el("span","ab");s.textContent=abName(i);c.appendChild(s);});
+      box.append(h,c);
+      if(hid){const h2=el("p","cl-h");h2.textContent=L("abH");const c2=el("div","abil");const s=el("span","ab hid");
+        const misses=S.guessed.filter(n=>n!==S.ans.name).length;
+        if(S.done||(TR.hid&&misses>=3)){s.textContent=abName(hid);}else{s.textContent="???";const hint=el("span","ab-hint");hint.textContent=L(TR.hid?"abHint":"abHintU");c2.append(s,hint);box.append(h2,c2);return;}
+        c2.appendChild(s);box.append(h2,c2);}}});
+
+  /* ---------- Dex Number ---------- */
+  (function(){const id="dex",$=shell(id,"mDex","iDex",["sStreak","sBest","sWins"],["hTry","hHint"],{numeric:true});
+    $("sugg").remove();
+    let st=loadSt(id);const S={ans:null,daily:true,tries:[],done:false};let armed=false;
+    const showSt=()=>{$("s1").textContent=st.streak;$("s2").textContent=st.best;$("s3").textContent=st.wins;};
+    const cls=n=>n===S.ans.num?"hit":(Math.abs(n-S.ans.num)<=TR.dexN?"near":"miss");
+    function clue(){const b=$("clue");b.innerHTML="";const q=el("p","cl-h");q.textContent=L("dexQ");const n=el("p","dexname");n.textContent=dn(S.ans);
+      const t=el("div","abil");[S.ans.t1,S.ans.t2].filter(x=>x!=="None").forEach(x=>{const s=el("span","ab");s.textContent=ty(x);t.appendChild(s);});b.append(q,n,t);}
+    function row(n,anim){const tr=el("tr");const c=cls(n);const a=R.cell("#"+n,"name "+(c==="hit"?"right":"wrong"));
+      const h=R.cell(c==="hit"?"✔":(n<S.ans.num?L("higher")+" ↑":L("lower")+" ↓"),c);if(anim)h.classList.add("flip");tr.append(a,h);if(c==="hit")tr.className="win";$("rows").prepend(tr);tr.querySelectorAll("td").forEach(R.fit);}
+    function persist(){if(!S.ans)return;try{localStorage.setItem("rdx-"+id+R.SFX+(S.daily?"-day":"-bonus"),JSON.stringify({day:R.dayKey,a:S.ans.name,g:S.tries,done:S.done}));}catch(e){}}
+    function status(){persist();const has=S.tries.length>0,t=$("tbl"),was=t.hidden;t.hidden=!has;if(has&&was)requestAnimationFrame(R.fitAll);
+      $("count").textContent=S.done?L("count")(S.tries.length):L("tries")(TR.dexT-S.tries.length);$("inp").disabled=S.done;$("give").hidden=S.done;$("share").hidden=!S.done;
+      $("inp").placeholder=L("dexPh");if(!armed)$("give").textContent=L("give");
+      if(S.done){const won=S.tries[S.tries.length-1]===S.ans.num;$("msg").className="msg "+(won?"win":"lose");
+        $("msg").textContent=won?L("dexWin")(dn(S.ans),S.ans.num,S.tries.length):L("dexLose")(dn(S.ans),S.ans.num);}clue();$("cd").hidden=st.last!==R.dayKey;R.tickCountdowns();}
+    function finish(won){S.t1=Date.now();if(won)st.wins++;if(S.daily&&st.last!==R.dayKey){st.played++;if(won)st.dist[S.tries.length]=(st.dist[S.tries.length]||0)+1;st.streak=won?(st.last===R.yKey?st.streak+1:1):0;st.last=R.dayKey;}
+      st.best=Math.max(st.best,st.streak);saveSt(id,st);showSt();R.menuStatus();}
+    R.timers.push(()=>{$("timer").textContent=fmtT((S.t1||Date.now())-S.t0);});
+    R.genHooks.push(()=>{if(!S.daily&&!S.tries.length&&!S.done)start(false);});
+    function start(daily){S.daily=daily;S.tries=[];S.done=false;$("rows").innerHTML="";armed=false;S.t0=Date.now();S.t1=null;
+      S.ans=daily?DEX[seedPick(id,NBASE)]:R.randBase(S.ans);
+      $("msg").className="msg";$("msg").textContent=daily?"":L("picked")+(R.genAll()?"":" ("+R.genLabel()+")");$("note").textContent="";$("ta").hidden=true;status();}
+    $("form").addEventListener("submit",e=>{e.preventDefault();if(S.done)return;const v=parseInt($("inp").value,10);$("msg").className="msg";
+      if(!(v>=1&&v<=NBASE)){$("msg").textContent=L("dexBad");return;}if(S.tries.includes(v)){$("msg").textContent=L("dexDup");return;}
+      S.tries.push(v);$("inp").value="";row(v,true);
+      if(v===S.ans.num){S.done=true;finish(true);}else if(S.tries.length>=TR.dexT){S.done=true;finish(false);}else $("msg").textContent="";status();});
+    $("give").addEventListener("click",()=>{if(!armed){armed=true;$("give").textContent=L("giveArm");setTimeout(()=>{armed=false;$("give").textContent=L("give");},3000);return;}
+      armed=false;S.done=true;finish(false);status();});
+    $("new").addEventListener("click",()=>{start(false);$("inp").focus();});
+    $("share").addEventListener("click",()=>{const won=S.tries[S.tries.length-1]===S.ans.num;
+      doShare(R.tierTag(L("shareMode")(L("mDex"),S.daily?dateStr():"",won,S.tries.length))+genTag(S.daily)+"\n"+S.tries.map(n=>SQ[cls(n)]).join("")+LINK,$("note"),$("ta"));});
+    R.hooks.push(()=>{$("rows").innerHTML="";S.tries.forEach(n=>row(n,false));status();});
+    function boot(){st=loadSt(id);armed=false;$("msg").className="msg";$("msg").textContent="";$("note").textContent="";$("ta").hidden=true;$("inp").value="";
+    showSt();const played=st.last===R.dayKey;
+    const cur=loadCur(id,played);
+    if(cur){S.daily=!played;S.ans=byName(cur.a);S.tries=cur.g.filter(n=>n>=1&&n<=NBASE);S.done=false;S.t0=Date.now();S.t1=null;$("rows").innerHTML="";S.tries.forEach(n=>row(n,false));status();}
+    else{start(!played);if(played)$("msg").textContent=L("played");}}
+    boot();R.boots.push(boot);
+  })();
+
+  /* ---------- Type Combo ---------- */
+  (function(){const id="combo",$=shell(id,"mCombo","iCombo",["cToday","cBest","cRuns"],["hResult","hCombo"],{skip:true,newKey:"cNewRun"});
+    const key=(a,b)=>[a,b].sort().join("+");
+    const pool=[];const seen=new Set();for(let i=0;i<NBASE;i++){const p=DEX[i],k=key(p.t1,p.t2)+"|"+p.gen;if(!seen.has(k)){seen.add(k);pool.push({t1:p.t1,t2:p.t2,gen:p.gen,k:key(p.t1,p.t2)});}}
+    let st=loadSt(id);const S={daily:true,score:0,lives:TR.lives,cur:null,used:[],log:[],done:false,rand:Math.random};
+    const valid=(p,c)=>key(p.t1,p.t2)===c.k&&p.gen===c.gen;
+    const answerFor=c=>DEX.find(p=>valid(p,c));
+    const showSt=()=>{$("s1").textContent=st.last===R.dayKey?st.score:"–";$("s2").textContent=st.best;$("s3").textContent=st.runs;};
+    function next(){let pl=S.daily?pool:pool.filter(c=>R.gens().includes(c.gen));if(!pl.length)pl=pool;let c;do{c=pl[Math.floor(S.rand()*pl.length)];S.draws++;}while(S.cur&&c===S.cur&&pl.length>1);S.cur=c;}
+    function clue(){const b=$("clue");b.innerHTML="";if(!S.cur)return;const q=el("p","cl-h");q.textContent=L("comboQ")(S.cur.gen);const t=el("div","abil big");
+      [S.cur.t1,S.cur.t2].filter(x=>x!=="None").forEach(x=>{const s=el("span","ab");s.textContent=ty(x);t.appendChild(s);});
+      const lv=el("p","lives");lv.textContent=L("lives")+": "+"♥".repeat(S.lives)+"♡".repeat(TR.lives-S.lives)+"  ·  "+L("cScore")+": "+S.score;b.append(q,t,lv);}
+    function row(e,anim){const tr=el("tr");const a=R.cell(e.n?dn(byName(e.n)):"–","name "+(e.ok?"right":"wrong"));
+      const c=R.cell([e.t1,e.t2].filter(x=>x!=="None").map(ty).join(" / ")+" · "+L("gen")+" "+e.gen,e.ok?"hit":"miss");if(anim)c.classList.add("flip");tr.append(a,c);$("rows").prepend(tr);tr.querySelectorAll("td").forEach(R.fit);}
+    function comboSeed(){let sd=0;for(const ch of "combo"+R.dayKey)sd=(sd*31+ch.charCodeAt(0))>>>0;return sd;}
+    function persist(){if(!S.cur)return;try{localStorage.setItem("rdx-combo"+R.SFX+(S.daily?"-day":"-bonus"),JSON.stringify({day:R.dayKey,score:S.score,lives:S.lives,used:S.used,log:S.log,c:pool.indexOf(S.cur),draws:S.draws,done:S.done}));}catch(e){}}
+    function status(){persist();const has=S.log.length>0,t=$("tbl"),was=t.hidden;t.hidden=!has;if(has&&was)requestAnimationFrame(R.fitAll);
+      $("count").textContent="";$("inp").disabled=S.done;$("skip").hidden=S.done||!TR.skip;$("share").hidden=!S.done;$("inp").placeholder=L(TR.sugg?"ph":"phFull");clue();$("cd").hidden=st.last!==R.dayKey;R.tickCountdowns();}
+    function end(){S.done=true;S.t1=Date.now();st.runs++;if(S.daily&&st.last!==R.dayKey){st.score=S.score;st.last=R.dayKey;st.played++;st.dist[S.score]=(st.dist[S.score]||0)+1;}st.best=Math.max(st.best,S.score);saveSt(id,st);showSt();R.menuStatus();
+      const a=answerFor(S.cur);$("msg").className="msg lose";$("msg").textContent=(S.daily?L("cOverDaily"):L("cOver"))(S.score,dn(a));}
+    R.timers.push(()=>{$("timer").textContent=fmtT((S.t1||Date.now())-S.t0);});
+    R.genHooks.push(()=>{if(!S.daily&&!S.log.length&&!S.done)start(false);});
+    function start(daily){S.daily=daily;S.score=0;S.lives=TR.lives;S.used=[];S.log=[];S.done=false;S.cur=null;$("rows").innerHTML="";S.t0=Date.now();S.t1=null;
+      S.draws=0;S.rand=daily?rng(comboSeed()):Math.random;next();
+      $("msg").className="msg";$("msg").textContent="";$("note").textContent="";$("ta").hidden=true;status();}
+    function guess(p){if(S.done)return;const c=S.cur,ok=valid(p,c);S.used.push(p.name);S.log.push({n:p.name,ok,t1:c.t1,t2:c.t2,gen:c.gen});row(S.log[S.log.length-1],true);
+      $("msg").className="msg";if(ok){S.score++;$("msg").textContent=L("cYes")(dn(p));next();}else{S.lives--;$("msg").textContent=L("cNo")(dn(p));}
+      if(S.lives<=0)end();status();}
+    const pk=bindPicker($("inp"),$("sugg"),guess,p=>S.used.includes(p.name));
+    $("form").addEventListener("submit",e=>{e.preventDefault();if(!pk.submit()){$("msg").className="msg";$("msg").textContent=L(TR.sugg?"pick":"noMatch");}});
+    $("skip").addEventListener("click",()=>{if(S.done)return;const a=answerFor(S.cur);S.log.push({n:"",ok:false,t1:S.cur.t1,t2:S.cur.t2,gen:S.cur.gen});row(S.log[S.log.length-1],true);
+      S.lives--;$("msg").className="msg";$("msg").textContent=L("cSkipped")(dn(a));if(S.lives<=0){end();}else next();status();});
+    $("new").addEventListener("click",()=>{start(false);$("inp").focus();});
+    $("share").addEventListener("click",()=>{doShare(R.tierTag(L("shareCombo")(S.daily?dateStr():"",S.score))+genTag(S.daily)+"\n"+S.log.map(e=>e.ok?"🟩":"🟥").join("")+LINK,$("note"),$("ta"));});
+    R.hooks.push(()=>{$("rows").innerHTML="";S.log.forEach(e=>row(e,false));status();});
+    function boot(){st=loadSt(id);$("msg").className="msg";$("msg").textContent="";$("note").textContent="";$("ta").hidden=true;$("inp").value="";pk.hide();S.cur=null;
+    showSt();const played=st.last===R.dayKey;
+    const cur=loadCur("combo",played);
+    if(cur&&pool[cur.c]){S.daily=!played;S.score=cur.score;S.lives=cur.lives;S.used=cur.used||[];S.log=cur.log||[];S.done=false;S.cur=pool[cur.c];S.draws=cur.draws||0;S.t0=Date.now();S.t1=null;
+      if(S.daily){S.rand=rng(comboSeed());for(let i=0;i<S.draws;i++)S.rand();}else S.rand=Math.random;
+      $("rows").innerHTML="";S.log.forEach(e=>row(e,false));status();}
+    else start(!played);}
+    boot();R.boots.push(boot);
+  })();
+
+  /* ---------- stats panel ---------- */
+  Object.assign(R.STR.en,{statsOf:m=>m+" · stats",stPlayed:"Dailies played",stWin:"Win rate",stAvg:"Avg. guesses",stCur:"Current streak",stMax:"Best streak",stAll:"Solved in total",
+    stDist:"Guesses needed (daily)",stTries:"Tries needed (daily)",stRuns:"Runs played",stBestScore:"Best score",stAvgScore:"Avg. daily score",stScores:"Daily run scores",
+    stEmpty:"Finish a daily puzzle to see your stats here.",stTap:"Tap for stats"});
+  Object.assign(R.STR.de,{statsOf:m=>m+" · Statistik",stPlayed:"Tagesrätsel gespielt",stWin:"Gewinnquote",stAvg:"Ø Tipps",stCur:"Aktuelle Serie",stMax:"Beste Serie",stAll:"Insgesamt gelöst",
+    stDist:"Benötigte Tipps (Tagesrätsel)",stTries:"Benötigte Versuche (Tagesrätsel)",stRuns:"Gespielte Runden",stBestScore:"Bestwert",stAvgScore:"Ø Tages-Punkte",stScores:"Punkte im Tageslauf",
+    stEmpty:"Löse ein Tagesrätsel, um hier deine Statistik zu sehen.",stTap:"Tippen für Statistik"});
+  const SP=document.getElementById("statsPanel"),SB=document.getElementById("statsBody");let spMode=null;
+  const TITLE={classic:"mClassic",stats:"mStats",ability:"mAbil",dex:"mDex",combo:"mCombo"};
+  const KEY={classic:"pkdl-stats",stats:"rdx-stats",ability:"rdx-ability",dex:"rdx-dex",combo:"rdx-combo"};
+  function tile(v,k){const d=el("div");const b=el("b");b.textContent=v;const s=el("span");s.textContent=L(k);d.append(b,s);return d;}
+  function renderStats(){if(!spMode)return;let s={};try{s=JSON.parse(localStorage.getItem(KEY[spMode]+R.SFX)||"{}");}catch(e){}
+    const dist=s.dist||{},played=s.played||0;document.getElementById("statsT").textContent=L("statsOf")(L(TITLE[spMode])+" · "+R.tierName());SB.innerHTML="";
+    const g=el("div","st-grid");let rows,head;
+    if(spMode==="combo"){let tot=0,n=0;Object.keys(dist).forEach(k=>{tot+=k*dist[k];n+=dist[k];});
+      g.append(tile(s.runs||0,"stRuns"),tile(s.best||0,"stBestScore"),tile(n?(tot/n).toFixed(1):"–","stAvgScore"));
+      head="stScores";rows=[];const mx=Math.max(10,...Object.keys(dist).map(Number));for(let i=0;i<=Math.min(mx,15);i++)rows.push([String(i),dist[i]||0]);}
+    else{let wins=0,tot=0;Object.keys(dist).forEach(k=>{wins+=dist[k];tot+=k*dist[k];});
+      g.append(tile(played,"stPlayed"),tile(played?Math.round(wins/played*100)+"%":"–","stWin"),tile(wins?(tot/wins).toFixed(1):"–","stAvg"),
+        tile(s.streak||0,"stCur"),tile(s.best||0,"stMax"),tile(s.wins||0,"stAll"));
+      head=spMode==="dex"?"stTries":"stDist";rows=[];const cap=spMode==="dex"?TR.dexT:9;let over=0;
+      for(let i=1;i<=cap;i++)rows.push([String(i),dist[i]||0]);
+      if(spMode!=="dex"){Object.keys(dist).forEach(k=>{if(+k>cap)over+=dist[k];});rows.push([cap+1+"+",over]);}}
+    SB.appendChild(g);
+    if(!played){const p=el("p","st-empty");p.textContent=L("stEmpty");SB.appendChild(p);return;}
+    const h=el("p","dist-h");h.textContent=L(head);const box=el("div","dist");const mx=Math.max(1,...rows.map(r=>r[1]));
+    rows.forEach(([k,v])=>{const r=el("div","drow");const a=el("span");a.textContent=k;const bar=el("i");bar.textContent=v;bar.style.width="calc("+(v/mx*100)+"% - 0px)";if(v===mx&&v>0)bar.classList.add("top");r.append(a,bar);box.appendChild(r);});
+    SB.append(h,box);}
+  function openStats(mode){spMode=mode;renderStats();SP.hidden=false;SP.scrollIntoView({block:"nearest"});}
+  document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest(".play .stats");if(!t)return;const sec=t.closest("[id^='v-']");if(sec)openStats(sec.id.slice(2));});
+  document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches(".play .stats")){e.preventDefault();const sec=e.target.closest("[id^='v-']");if(sec)openStats(sec.id.slice(2));}});
+  document.getElementById("statsClose").addEventListener("click",()=>{SP.hidden=true;});
+  document.querySelectorAll(".play .stats").forEach(x=>x.setAttribute("title",L("stTap")));
+  R.hooks.push(()=>{renderStats();document.querySelectorAll(".play .stats").forEach(x=>{x.setAttribute("title",L("stTap"));x.setAttribute("aria-label",L("stTap"));});});
+
+  /* ---------- legal page (Impressum + Datenschutz) ---------- */
+  const PH=t=>"<mark>"+t+"</mark>";
+  const LEGAL={
+    de:`<a class="back" href="#">← Zurück</a>
+<h2>Impressum</h2>
+<p>Angaben gemäß § 5 DDG</p>
+<p>${PH("Vorname Nachname")}<br>${PH("Straße Hausnummer")}<br>${PH("PLZ Ort")}<br>Deutschland</p>
+<p>E-Mail: ${PH("deine@e-mail.de")}</p>
+<h3>Hinweis</h3>
+<p>Rambodex ist ein inoffizielles, nicht-kommerzielles Fanprojekt. Pokémon sowie alle zugehörigen Namen sind Marken von Nintendo, Creatures Inc. und GAME FREAK inc. Rambodex steht in keiner Verbindung zu diesen Unternehmen.</p>
+<h2 style="margin-top:18px">Datenschutzerklärung</h2>
+<h3>Verantwortlich</h3>
+<p>Verantwortlich für die Datenverarbeitung auf dieser Website ist die oben im Impressum genannte Person.</p>
+<h3>Kurz gesagt</h3>
+<p>Rambodex nutzt keine Cookies, kein Tracking, keine Werbung und keine Benutzerkonten. Wir erheben selbst keine personenbezogenen Daten.</p>
+<h3>Speicherung auf deinem Gerät</h3>
+<p>Spielstände, Statistiken und Einstellungen (z. B. Sprache, Farbschema) werden nur im Browser auf deinem Gerät gespeichert (localStorage) und nicht an uns übertragen. Das ist für die von dir aufgerufenen Spielfunktionen unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Du kannst diese Daten jederzeit löschen, indem du die Websitedaten in deinem Browser löschst.</p>
+<h3>Hosting</h3>
+<p>Diese Website wird über GitHub Pages bereitgestellt (GitHub, Inc., USA). Beim Aufruf verarbeitet GitHub technisch notwendige Daten wie deine IP-Adresse, um die Seite auszuliefern und vor Missbrauch zu schützen. Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren Bereitstellung (Art. 6 Abs. 1 lit. f DSGVO). Dabei kann eine Übermittlung in die USA stattfinden. Mehr dazu in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
+<h3>Schriftarten</h3>
+<p>Die Schriftarten (Chakra Petch, Inter) werden direkt von dieser Website geladen. Es besteht keine Verbindung zu Google oder anderen Drittanbietern.</p>
+<h3>Teilen</h3>
+<p>„Ergebnis teilen“ nutzt die Teilen-Funktion bzw. die Zwischenablage deines Geräts. Dabei wird nichts an uns gesendet.</p>
+<h3>Deine Rechte</h3>
+<p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Widerspruch (Art. 15–21 DSGVO) sowie das Recht auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde (Art. 77 DSGVO). Wende dich dazu an die oben genannte E-Mail-Adresse.</p>`,
+    en:`<a class="back" href="#">← Back</a>
+<h2>Legal notice (Impressum)</h2>
+<p>Information according to § 5 DDG (German Digital Services Act)</p>
+<p>${PH("First name Last name")}<br>${PH("Street and number")}<br>${PH("Postcode City")}<br>Germany</p>
+<p>Email: ${PH("your@email.com")}</p>
+<h3>Note</h3>
+<p>Rambodex is an unofficial, non-commercial fan project. Pokémon and all related names are trademarks of Nintendo, Creatures Inc. and GAME FREAK inc. Rambodex is not affiliated with these companies.</p>
+<h2 style="margin-top:18px">Privacy policy</h2>
+<h3>Who is responsible</h3>
+<p>The person named in the legal notice above is responsible for data processing on this website.</p>
+<h3>In short</h3>
+<p>Rambodex uses no cookies, no tracking, no ads and no accounts. We don't collect any personal data ourselves.</p>
+<h3>Storage on your device</h3>
+<p>Game progress, stats and settings (like language and colour scheme) are stored only in the browser on your device (localStorage) and are never sent to us. This is strictly necessary for the game features you use (§ 25 (2) no. 2 TDDDG). You can delete this data at any time by clearing this site's data in your browser.</p>
+<h3>Hosting</h3>
+<p>This website is served by GitHub Pages (GitHub, Inc., USA). When you visit, GitHub processes technically necessary data such as your IP address to deliver the site and protect it from abuse. The legal basis is our legitimate interest in providing the site securely (Art. 6 (1) (f) GDPR). This may involve a transfer to the USA. See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub's privacy statement</a>.</p>
+<h3>Fonts</h3>
+<p>The fonts (Chakra Petch, Inter) are served from this website itself. There is no connection to Google or any other third party.</p>
+<h3>Sharing</h3>
+<p>“Share result” uses your device's share sheet or clipboard. Nothing is sent to us.</p>
+<h3>Your rights</h3>
+<p>You have the right to access, rectification, erasure, restriction of processing and objection (Art. 15–21 GDPR), and the right to lodge a complaint with a data protection authority (Art. 77 GDPR). Contact us at the email address above.</p>`};
+  function renderLegal(){document.getElementById("v-legal").innerHTML=LEGAL[lang()==="de"?"de":"en"];}
+  R.hooks.push(renderLegal);
+
+  /* ---------- menu + router ---------- */
+  const MODES=[["classic","pkdl-stats"],["stats","rdx-stats"],["ability","rdx-ability"],["dex","rdx-dex"],["combo","rdx-combo"]];
+  R.menuStatus=function(){MODES.forEach(([m,k])=>{const e=document.getElementById("ms-"+m);if(!e)return;let s={};try{s=JSON.parse(localStorage.getItem(k+R.SFX)||"{}");}catch(x){}
+    const done=s.last===R.dayKey;e.className="mstat"+(done?" done":"");e.textContent=done?(m==="combo"?L("msScore")(s.score||0):L("msDone")):L("msReady");});};
+  const TSEG=document.getElementById("tseg");
+  const TORD=["poke","great","ultra"];
+  function paintTiers(){TSEG.style.setProperty("--i",TORD.indexOf(R.TIER));if(!TSEG.dataset.ready)requestAnimationFrame(()=>requestAnimationFrame(()=>{TSEG.dataset.ready="1";}));TSEG.querySelectorAll("button").forEach(b=>{b.setAttribute("aria-checked",String(b.dataset.tier===R.TIER));b.querySelector("span").textContent=L("t_"+b.dataset.tier);});
+    document.getElementById("tdesc").textContent=L("td_"+R.TIER);}
+  let swapT=null;const MENU=document.getElementById("v-menu");
+  function switchTier(t){if(t===R.TIER)return;
+    TSEG.style.setProperty("--i",TORD.indexOf(t));TSEG.querySelectorAll("button").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.tier===t)));
+    const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+    MENU.classList.add("tswap");clearTimeout(swapT);
+    swapT=setTimeout(()=>{R.setTier(t);modeTierStr();R.boots.forEach(f=>f());R.applyLang();requestAnimationFrame(()=>MENU.classList.remove("tswap"));},reduce?0:170);}
+  TSEG.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>switchTier(b.dataset.tier)));
+  TSEG.addEventListener("keydown",e=>{const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d)return;e.preventDefault();
+    const n=TORD[(TORD.indexOf(R.TIER)+d+3)%3];switchTier(n);TSEG.querySelector('[data-tier="'+n+'"]').focus();});
+  R.hooks.push(paintTiers);
+  const VIEWS=["menu","classic","stats","ability","dex","combo","legal"];
+  function route(){let v=(location.hash||"").slice(1);if(!VIEWS.includes(v))v="menu";
+    VIEWS.forEach(n=>{const e=document.getElementById("v-"+n);if(e)e.hidden=n!==v;});
+    document.documentElement.dataset.view=v;window.scrollTo(0,0);
+    if(v==="classic")R.firstHelp();document.getElementById("statsPanel").hidden=true;requestAnimationFrame(()=>R.fitAll());R.menuStatus();}
+  window.addEventListener("hashchange",route);
+  R.hooks.push(()=>R.menuStatus());
+  R.applyLang();route();
+})();
+
+</script>
+<script>
+(function(){
+  const T={en:{btn:"Install app",ios:"To install: tap Share, then “Add to Home Screen”.",sam:"To install: tap the menu (three lines), then “Add page to” → “Home screen”.",
+             other:"To install: open your browser menu and choose “Install app” or “Add to Home screen”.",inapp:"This app’s built-in browser can’t install apps. Tap ⋯ (top right) → “Open in external browser”, then tap Install app there.",done:"Installed! Open Rambodex from your home screen."},
+           de:{btn:"App installieren",ios:"So installierst du: Tippe auf Teilen und dann auf „Zum Home-Bildschirm“.",sam:"So installierst du: Tippe auf das Menü (drei Striche), dann „Seite hinzufügen zu“ → „Startbildschirm“.",
+             other:"So installierst du: Öffne das Browser-Menü und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.",inapp:"Der Browser in dieser App kann keine Apps installieren. Tippe auf ⋯ (oben rechts) → „Im externen Browser öffnen“ und dann dort auf App installieren.",done:"Installiert! Öffne Rambodex über deinen Home-Bildschirm."}};
+  const box=document.getElementById("inst"),btn=document.getElementById("instBtn"),tip=document.getElementById("instTip");
+  const t=k=>(T[document.documentElement.lang]||T.en)[k];
+  const standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const sam=/SamsungBrowser/i.test(navigator.userAgent);
+  const inapp=/Instagram|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|TikTok|Snapchat|Twitter|Line\//i.test(navigator.userAgent);
+  let deferred=null,tipKey=null;
+  function label(){btn.textContent=t("btn");if(tipKey&&!tip.hidden)tip.textContent=t(tipKey);}
+  function showTip(k){tipKey=k;tip.hidden=false;tip.textContent=t(k);}
+  if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+  if(standalone)return;
+  box.hidden=false;label();
+  if(inapp)showTip("inapp");
+  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;});
+  btn.addEventListener("click",async()=>{
+    if(deferred){deferred.prompt();const r=await deferred.userChoice.catch(()=>null);deferred=null;
+      if(r&&r.outcome==="accepted"){btn.hidden=true;showTip("done");}return;}
+    showTip(inapp?"inapp":ios?"ios":sam?"sam":"other");});
+  window.addEventListener("appinstalled",()=>{btn.hidden=true;showTip("done");});
+  document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>setTimeout(label,0)));
+})();
+</script>
+
+</body></html>
