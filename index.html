@@ -315,9 +315,10 @@ footer{display:flex;flex-direction:column;align-items:center;gap:10px;padding-to
   <section class="card play mode" id="v-combo" hidden></section>
 
   <section class="card legal" id="v-legal" hidden></section>
+  <section class="card legal" id="v-privacy" hidden></section>
 
   <footer>
-    <p class="legal-links"><a href="#legal" data-i="legalLink">Legal notice · Privacy</a></p>
+    <p class="legal-links"><a href="#legal" data-i="legalLink">Legal notice</a> · <a href="#privacy" data-i="privLink">Privacy</a></p>
     <div class="inst" id="inst" hidden><button class="btn" type="button" id="instBtn">Install app</button><p class="inst-tip" id="instTip" hidden></p></div>
     <p class="disc" data-i="disc">Unofficial fan project. Not affiliated with Nintendo, Game Freak or The Pokémon Company.</p>
   </footer>
@@ -342,14 +343,14 @@ footer{display:flex;flex-direction:column;align-items:center;gap:10px;padding-to
   DEX.forEach((p,i)=>{p.de=DEN[i];p.keyde=norm(p.de);});
   const TDE={Normal:"Normal",Fire:"Feuer",Water:"Wasser",Grass:"Pflanze",Electric:"Elektro",Ice:"Eis",Fighting:"Kampf",Poison:"Gift",Ground:"Boden",Flying:"Flug",Psychic:"Psycho",Bug:"Käfer",Rock:"Gestein",Ghost:"Geist",Dragon:"Drache",Dark:"Unlicht",Steel:"Stahl",Fairy:"Fee",None:"Kein"};
   const STR={
-    en:{title:"RAMBODEX",hintBtn:"💡 Hint",hint1:c=>"Its name starts with “"+c+"”.",hint2:n=>"Its name has "+n+" letters.",hint3:(a,b)=>"Its Pokédex number is between "+a+" and "+b+".",nextIn:t=>"Next daily puzzle in <b>"+t+"</b>",nextAll:t=>"New daily puzzles in <b>"+t+"</b>",legalLink:"Legal notice · Privacy",share:"Share result",shareCopied:"Copied! Paste it into your story or chat.",shareManual:"Copy the text below to share it.",timerLbl:"Show a timer",genT:"Generations",genTxt:"New Pokémon rounds and Type Combo runs only use these generations. The daily puzzles stay the same for everyone.",genAllBtn:"Select all",genNone:"Deselect all",genPick:"Pick at least one generation",genAll:"All gens",genPre:"Gen ",shareHead:(d,won,n)=>"Rambodex "+(d?d:"bonus round")+" · "+(won?"solved in "+n+(n===1?" guess":" guesses"):"not solved after "+n),cbLbl:"Colour-blind friendly colours",themeLbl:"Switch light or dark mode",helpT:"How to play",h1:"Type a Pokémon and pick it from the list. Megas, regional forms and Gigantamax count too.",h2:"Each guess is compared with the secret Pokémon:",lgHit:"Match",lgNear:"Right type, other slot",lgMiss:"Wrong",lgArr:"↑ ↓ answer is higher / lower",h3:"Everyone gets the same Pokémon of the day. Tap New Pokémon for unlimited extra rounds.",h4:"Solve the daily Pokémon every day to grow your streak.",close:"Got it",empty:"Your guesses will appear here.",helpLbl:"How to play",disc:"Unofficial fan project. Not affiliated with Nintendo, Game Freak or The Pokémon Company.",intro:"Guess the Pokémon of the day. Each guess shows how close you are.",
+    en:{title:"RAMBODEX",hintBtn:"💡 Hint",hint1:c=>"Its name starts with “"+c+"”.",hint2:n=>"Its name has "+n+" letters.",hint3:(a,b)=>"Its Pokédex number is between "+a+" and "+b+".",nextIn:t=>"Next daily puzzle in <b>"+t+"</b>",nextAll:t=>"New daily puzzles in <b>"+t+"</b>",legalLink:"Legal notice",privLink:"Privacy",share:"Share result",shareCopied:"Copied! Paste it into your story or chat.",shareManual:"Copy the text below to share it.",timerLbl:"Show a timer",genT:"Generations",genTxt:"New Pokémon rounds and Type Combo runs only use these generations. The daily puzzles stay the same for everyone.",genAllBtn:"Select all",genNone:"Deselect all",genPick:"Pick at least one generation",genAll:"All gens",genPre:"Gen ",shareHead:(d,won,n)=>"Rambodex "+(d?d:"bonus round")+" · "+(won?"solved in "+n+(n===1?" guess":" guesses"):"not solved after "+n),cbLbl:"Colour-blind friendly colours",themeLbl:"Switch light or dark mode",helpT:"How to play",h1:"Type a Pokémon and pick it from the list. Megas, regional forms and Gigantamax count too.",h2:"Each guess is compared with the secret Pokémon:",lgHit:"Match",lgNear:"Right type, other slot",lgMiss:"Wrong",lgArr:"↑ ↓ answer is higher / lower",h3:"Everyone gets the same Pokémon of the day. Tap New Pokémon for unlimited extra rounds.",h4:"Solve the daily Pokémon every day to grow your streak.",close:"Got it",empty:"Your guesses will appear here.",helpLbl:"How to play",disc:"Unofficial fan project. Not affiliated with Nintendo, Game Freak or The Pokémon Company.",intro:"Guess the Pokémon of the day. Each guess shows how close you are.",
       sStreak:"Day streak",sBest:"Best streak",sWins:"Solved",guessBtn:"GUESS",ph:"Type a Pokémon…",hName:"Pokémon",hT1:"Type 1",hT2:"Type 2",hGen:"Gen",hStage:"Stage",hH:"Height",hW:"Weight",
       give:"Give up",giveArm:"Tap again to reveal",newp:"New Pokémon",reset:"Reset streaks & solved",resetArm:"Tap again to reset your stats",resetDone:"Stats reset",
       count:n=>"GUESSES: "+n,win:(a,n)=>"✔ CORRECT! It's "+a+" — solved in "+n+(n===1?" guess":" guesses")+"!",
       loseDaily:a=>"Today's Pokémon was "+a+". Tap New Pokémon to play again!",lose:a=>"It was "+a+". Tap New Pokémon to play again!",
       wrong:a=>"✘ Not "+a+". Keep going!",pick:"Pick a Pokémon from the list",already:"You already guessed that one",picked:"New Pokémon picked. Start guessing!",
       played:"You've played today's Pokémon. Here's a new one to guess!",gen:"Gen"},
-    de:{title:"RAMBODEX",hintBtn:"💡 Tipp",hint1:c=>"Sein Name beginnt mit „"+c+"“.",hint2:n=>"Sein Name hat "+n+" Buchstaben.",hint3:(a,b)=>"Seine Pokédex-Nummer liegt zwischen "+a+" und "+b+".",nextIn:t=>"Nächstes Tagesrätsel in <b>"+t+"</b>",nextAll:t=>"Neue Tagesrätsel in <b>"+t+"</b>",legalLink:"Impressum · Datenschutz",share:"Ergebnis teilen",shareCopied:"Kopiert! Füge es in deine Story oder den Chat ein.",shareManual:"Kopiere den Text unten zum Teilen.",timerLbl:"Timer anzeigen",genT:"Generationen",genTxt:"Neue-Pokémon-Runden und Typ-Kombi-Runden nutzen nur diese Generationen. Die Tagesrätsel bleiben für alle gleich.",genAllBtn:"Alle auswählen",genNone:"Alle abwählen",genPick:"Wähle mindestens eine Generation",genAll:"Alle Gens",genPre:"Gen ",shareHead:(d,won,n)=>"Rambodex "+(d?d:"Bonusrunde")+" · "+(won?"gelöst mit "+n+(n===1?" Tipp":" Tipps"):"nicht gelöst nach "+n),cbLbl:"Farbenblind-freundliche Farben",themeLbl:"Hell- oder Dunkelmodus wechseln",helpT:"So wird gespielt",h1:"Gib ein Pokémon ein und wähle es aus der Liste. Mega-, Regional- und Gigadynamax-Formen zählen auch.",h2:"Jeder Tipp wird mit dem gesuchten Pokémon verglichen:",lgHit:"Treffer",lgNear:"Richtiger Typ, anderer Platz",lgMiss:"Falsch",lgArr:"↑ ↓ Lösung ist höher / niedriger",h3:"Alle bekommen dasselbe Pokémon des Tages. Mit Neues Pokémon spielst du beliebig viele Extrarunden.",h4:"Löse jeden Tag das Tages-Pokémon, um deine Serie zu verlängern.",close:"Verstanden",empty:"Deine Tipps erscheinen hier.",helpLbl:"So wird gespielt",disc:"Inoffizielles Fanprojekt. Nicht verbunden mit Nintendo, Game Freak oder The Pokémon Company.",intro:"Errate das Pokémon des Tages. Jeder Tipp zeigt dir, wie nah du dran bist.",
+    de:{title:"RAMBODEX",hintBtn:"💡 Tipp",hint1:c=>"Sein Name beginnt mit „"+c+"“.",hint2:n=>"Sein Name hat "+n+" Buchstaben.",hint3:(a,b)=>"Seine Pokédex-Nummer liegt zwischen "+a+" und "+b+".",nextIn:t=>"Nächstes Tagesrätsel in <b>"+t+"</b>",nextAll:t=>"Neue Tagesrätsel in <b>"+t+"</b>",legalLink:"Impressum",privLink:"Datenschutz",share:"Ergebnis teilen",shareCopied:"Kopiert! Füge es in deine Story oder den Chat ein.",shareManual:"Kopiere den Text unten zum Teilen.",timerLbl:"Timer anzeigen",genT:"Generationen",genTxt:"Neue-Pokémon-Runden und Typ-Kombi-Runden nutzen nur diese Generationen. Die Tagesrätsel bleiben für alle gleich.",genAllBtn:"Alle auswählen",genNone:"Alle abwählen",genPick:"Wähle mindestens eine Generation",genAll:"Alle Gens",genPre:"Gen ",shareHead:(d,won,n)=>"Rambodex "+(d?d:"Bonusrunde")+" · "+(won?"gelöst mit "+n+(n===1?" Tipp":" Tipps"):"nicht gelöst nach "+n),cbLbl:"Farbenblind-freundliche Farben",themeLbl:"Hell- oder Dunkelmodus wechseln",helpT:"So wird gespielt",h1:"Gib ein Pokémon ein und wähle es aus der Liste. Mega-, Regional- und Gigadynamax-Formen zählen auch.",h2:"Jeder Tipp wird mit dem gesuchten Pokémon verglichen:",lgHit:"Treffer",lgNear:"Richtiger Typ, anderer Platz",lgMiss:"Falsch",lgArr:"↑ ↓ Lösung ist höher / niedriger",h3:"Alle bekommen dasselbe Pokémon des Tages. Mit Neues Pokémon spielst du beliebig viele Extrarunden.",h4:"Löse jeden Tag das Tages-Pokémon, um deine Serie zu verlängern.",close:"Verstanden",empty:"Deine Tipps erscheinen hier.",helpLbl:"So wird gespielt",disc:"Inoffizielles Fanprojekt. Nicht verbunden mit Nintendo, Game Freak oder The Pokémon Company.",intro:"Errate das Pokémon des Tages. Jeder Tipp zeigt dir, wie nah du dran bist.",
       sStreak:"Tage-Serie",sBest:"Beste Serie",sWins:"Gelöst",guessBtn:"RATEN",ph:"Pokémon eingeben…",hName:"Pokémon",hT1:"Typ 1",hT2:"Typ 2",hGen:"Gen",hStage:"Stufe",hH:"Größe",hW:"Gewicht",
       give:"Aufgeben",giveArm:"Zum Aufdecken nochmal tippen",newp:"Neues Pokémon",reset:"Serien & Gelöst zurücksetzen",resetArm:"Zum Zurücksetzen nochmal tippen",resetDone:"Statistik zurückgesetzt",
       count:n=>"TIPPS: "+n,win:(a,n)=>"✔ RICHTIG! Es ist "+a+". Gelöst mit "+n+(n===1?" Tipp":" Tipps")+"!",
@@ -900,13 +901,16 @@ footer{display:flex;flex-direction:column;align-items:center;gap:10px;padding-to
     de:`<a class="back" href="#">← Zurück</a>
 <h2>Impressum</h2>
 <p>Angaben gemäß § 5 DDG</p>
-<p>${PH("Vorname Nachname")}<br>${PH("Straße Hausnummer")}<br>${PH("PLZ Ort")}<br>Deutschland</p>
-<p>E-Mail: ${PH("deine@e-mail.de")}</p>
+<p>Ramazan Mazlum<br>Clara-Staiger-Straße 66<br>85072 Eichstätt<br>Deutschland</p>
+<p>E-Mail: r.mazlum@gmx.de</p>
 <h3>Hinweis</h3>
 <p>Rambodex ist ein inoffizielles, nicht-kommerzielles Fanprojekt. Pokémon sowie alle zugehörigen Namen sind Marken von Nintendo, Creatures Inc. und GAME FREAK inc. Rambodex steht in keiner Verbindung zu diesen Unternehmen.</p>
-<h2 style="margin-top:18px">Datenschutzerklärung</h2>
+`,
+    dePriv:`<a class="back" href="#">← Zurück</a>
+<h2>Datenschutzerklärung</h2>
 <h3>Verantwortlich</h3>
-<p>Verantwortlich für die Datenverarbeitung auf dieser Website ist die oben im Impressum genannte Person.</p>
+<p>Verantwortlich für die Datenverarbeitung auf dieser Website:</p>
+<p>Ramazan Mazlum<br>Clara-Staiger-Straße 66<br>85072 Eichstätt<br>Deutschland<br>E-Mail: r.mazlum@gmx.de</p>
 <h3>Kurz gesagt</h3>
 <p>Rambodex nutzt keine Cookies, kein Tracking, keine Werbung und keine Benutzerkonten. Wir erheben selbst keine personenbezogenen Daten.</p>
 <h3>Speicherung auf deinem Gerät</h3>
@@ -922,13 +926,16 @@ footer{display:flex;flex-direction:column;align-items:center;gap:10px;padding-to
     en:`<a class="back" href="#">← Back</a>
 <h2>Legal notice (Impressum)</h2>
 <p>Information according to § 5 DDG (German Digital Services Act)</p>
-<p>${PH("First name Last name")}<br>${PH("Street and number")}<br>${PH("Postcode City")}<br>Germany</p>
-<p>Email: ${PH("your@email.com")}</p>
+<p>Ramazan Mazlum<br>Clara-Staiger-Straße 66<br>85072 Eichstätt<br>Germany</p>
+<p>Email: r.mazlum@gmx.de</p>
 <h3>Note</h3>
 <p>Rambodex is an unofficial, non-commercial fan project. Pokémon and all related names are trademarks of Nintendo, Creatures Inc. and GAME FREAK inc. Rambodex is not affiliated with these companies.</p>
-<h2 style="margin-top:18px">Privacy policy</h2>
+`,
+    enPriv:`<a class="back" href="#">← Back</a>
+<h2>Privacy policy</h2>
 <h3>Who is responsible</h3>
-<p>The person named in the legal notice above is responsible for data processing on this website.</p>
+<p>Responsible for data processing on this website:</p>
+<p>Ramazan Mazlum<br>Clara-Staiger-Straße 66<br>85072 Eichstätt<br>Germany<br>Email: r.mazlum@gmx.de</p>
 <h3>In short</h3>
 <p>Rambodex uses no cookies, no tracking, no ads and no accounts. We don't collect any personal data ourselves.</p>
 <h3>Storage on your device</h3>
@@ -941,7 +948,7 @@ footer{display:flex;flex-direction:column;align-items:center;gap:10px;padding-to
 <p>“Share result” uses your device's share sheet or clipboard. Nothing is sent to us.</p>
 <h3>Your rights</h3>
 <p>You have the right to access, rectification, erasure, restriction of processing and objection (Art. 15–21 GDPR), and the right to lodge a complaint with a data protection authority (Art. 77 GDPR). Contact us at the email address above.</p>`};
-  function renderLegal(){document.getElementById("v-legal").innerHTML=LEGAL[lang()==="de"?"de":"en"];}
+  function renderLegal(){const l=lang()==="de"?"de":"en";document.getElementById("v-legal").innerHTML=LEGAL[l];document.getElementById("v-privacy").innerHTML=LEGAL[l+"Priv"];}
   R.hooks.push(renderLegal);
 
   /* ---------- menu + router ---------- */
@@ -962,7 +969,7 @@ footer{display:flex;flex-direction:column;align-items:center;gap:10px;padding-to
   TSEG.addEventListener("keydown",e=>{const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d)return;e.preventDefault();
     const n=TORD[(TORD.indexOf(R.TIER)+d+3)%3];switchTier(n);TSEG.querySelector('[data-tier="'+n+'"]').focus();});
   R.hooks.push(paintTiers);
-  const VIEWS=["menu","classic","stats","ability","dex","combo","legal"];
+  const VIEWS=["menu","classic","stats","ability","dex","combo","legal","privacy"];
   function route(){let v=(location.hash||"").slice(1);if(!VIEWS.includes(v))v="menu";
     VIEWS.forEach(n=>{const e=document.getElementById("v-"+n);if(e)e.hidden=n!==v;});
     document.documentElement.dataset.view=v;window.scrollTo(0,0);
