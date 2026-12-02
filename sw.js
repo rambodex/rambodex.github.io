@@ -1,5 +1,5 @@
 // Rambodex offline support. Bump VERSION when files change.
-const VERSION = "rambodex-v15";
+const VERSION = "rambodex-v16";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./favicon-32.png","./chakra-petch-500.woff2","./chakra-petch-700.woff2","./inter-400.woff2","./inter-500.woff2","./inter-600.woff2","./inter-700.woff2"];
 
 self.addEventListener("install", e => {
