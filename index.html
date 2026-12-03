@@ -468,8 +468,8 @@ td.ty{background-image:linear-gradient(to top,var(--tc) 0 4px,transparent 4px)}
 .mlist .mstat{font-size:10.5px}
 .mlist .go{position:static!important;font-size:12px}
 .mlist .mcard:first-child{background:color-mix(in srgb,var(--red) 8%,transparent)}
-.mlist .mcard:first-child .mtxt b::after{content:" · DAILY";font:700 10px var(--display);letter-spacing:.1em;color:var(--red);vertical-align:middle}
-:root[lang=de] .mlist .mcard:first-child .mtxt b::after{content:" · TÄGLICH"}
+.mlist .mcard:first-child .mtxt b::after{content:none;font:700 10px var(--display);letter-spacing:.1em;color:var(--red);vertical-align:middle}
+
 @media (max-width:350px){.tbtn{padding:0 9px;gap:6px;font-size:12px}}
 
 /* close x on panels */
@@ -2149,7 +2149,10 @@ async function shareImg(m){const mo=MODES.find(x=>x[0]===m);const view=$("v-"+m)
   else{x.fillStyle="#1d1d1f";x.font="700 300px 'Pixelify Sans',sans-serif";x.fillText("?",W/2,y+330);}
   x.fillStyle="#1d1d1f";x.font="700 46px 'Pixelify Sans','Chakra Petch',sans-serif";x.fillText(tx("imgQ"),W/2,y+700);
   /* result */
-  y=1290;x.fillStyle=won?"#2e8b46":"#c9303a";x.font="700 60px 'Chakra Petch',sans-serif";x.fillText(m==="hilo"?tx("hscore")(+($("hilo-s1")||{}).textContent||0):won?tx("solved")(rows.length):tx("missed"),W/2,y);
+  y=1290;x.fillStyle=m==="hilo"?"#1f9e95":won?"#2e8b46":"#c9303a";x.font="700 60px 'Chakra Petch',sans-serif";x.fillText(m==="hilo"?tx("hscore")(+($("hilo-s1")||{}).textContent||0):won?tx("solved")(rows.length):tx("missed"),W/2,y);
+  /* Higher or Lower: one square per correct call, then the miss */
+  if(m==="hilo"){const sc=Math.min(+($("hilo-s1")||{}).textContent||0,29),tot=sc+1,per=Math.min(10,tot),sz=64,gp=10;let gy=y+70;
+    for(let k=0;k<tot;k++){const col=k%per,row=Math.floor(k/per),rowN=Math.min(per,tot-row*per),gx=(W-(rowN*(sz+gp)-gp))/2+col*(sz+gp);x.fillStyle=k<sc?"#3aa655":"#d8323b";x.beginPath();x.roundRect?x.roundRect(gx,gy+row*(sz+gp),sz,sz,12):x.rect(gx,gy+row*(sz+gp),sz,sz);x.fill();}}
   /* guess grid */
   const shown=rows.slice(-6);if(shown.length){const cols=Math.max(...shown.map(r=>r.children.length)),sz=Math.min(78,Math.floor(760/cols)-10),gw=cols*(sz+10)-10;let gy=y+70;
     shown.forEach(r=>{let gx=(W-gw)/2;[...r.children].forEach(td=>{x.fillStyle=col(td);x.beginPath();x.roundRect?x.roundRect(gx,gy,sz,sz,12):x.rect(gx,gy,sz,sz);x.fill();gx+=sz+10;});gy+=sz+10;});}
