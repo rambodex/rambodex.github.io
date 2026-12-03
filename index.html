@@ -767,7 +767,7 @@ html.ready .app{animation:rdxshow .22s ease both}
         <div class="intro2"><h2 id="aboutT">About Rambodex</h2><p>Rambodex is a free daily Pokémon quiz. Every day at midnight there are new puzzles, picked just for you. Guess the Pokémon of the day in 7 modes and 3 difficulties, in English or German. No account, no ads.</p></div>
         <div class="faq"><details><summary>How do I play?</summary><p>Pick a mode and type a Pokémon. Every guess shows how close you are: types, generation, evolution stage, height, weight and more turn green when they match. Solve the daily puzzle to grow your streak, then keep playing with “New Pokémon”.</p></details>
         <details><summary>Which modes are there?</summary><ul><li><b>Classic</b>: guess from types, generation, stage, height and weight.</li><li><b>Who's That Pokémon?</b>: name the silhouette.</li><li><b>Higher or Lower</b>: whose base stat total is higher?</li><li><b>Pokédex Entry</b>: read the Pokédex text.</li><li><b>Stat Guess</b>: six base stats, one Pokémon.</li><li><b>Ability Guess</b>: guess from its abilities.</li><li><b>Dex Number</b>: guess the National Pokédex number.</li></ul></details>
-        <details><summary>When do new puzzles come out?</summary><p>Every day at midnight, your local time. Missed a day? Play it in the archive.</p></details>
+        <details><summary>When do new puzzles come out?</summary><p>Every day at midnight, your local time. Every player gets their own Pokémon, so nobody can spoil yours. Missed a day? Play it in the archive.</p></details>
         <details><summary>Is my progress saved?</summary><p>Yes, on your device. Use “Move progress to another device” in Settings to take it with you.</p></details>
         <details><summary>Is Rambodex official?</summary><p>No. Rambodex is an unofficial, non-commercial fan project and is not affiliated with Nintendo, Game Freak or The Pokémon Company.</p></details></div>
       </div>
@@ -775,7 +775,7 @@ html.ready .app{animation:rdxshow .22s ease both}
         <div class="intro2"><h2>Über Rambodex</h2><p>Rambodex ist ein kostenloses tägliches Pokémon-Rätsel. Jeden Tag um Mitternacht gibt es neue Rätsel, nur für dich ausgewählt. Errate das Pokémon des Tages in 7 Modi und 3 Schwierigkeitsstufen, auf Deutsch oder Englisch. Ohne Konto, ohne Werbung.</p></div>
         <div class="faq"><details><summary>Wie spiele ich?</summary><p>Wähl einen Modus und gib ein Pokémon ein. Jeder Tipp zeigt, wie nah du dran bist: Typen, Generation, Entwicklungsstufe, Größe, Gewicht und mehr werden grün, wenn sie passen. Löse das Tagesrätsel für deine Serie und spiel danach mit „Neues Pokémon“ weiter.</p></details>
         <details><summary>Welche Modi gibt es?</summary><ul><li><b>Klassisch</b>: rate anhand von Typen, Generation, Stufe, Größe und Gewicht.</li><li><b>Wer ist das Pokémon?</b>: erkenne die Silhouette.</li><li><b>Höher oder Tiefer</b>: wessen Basiswert-Summe ist höher?</li><li><b>Pokédex-Eintrag</b>: lies den Pokédex-Text.</li><li><b>Statuswerte</b>: sechs Basiswerte, ein Pokémon.</li><li><b>Fähigkeiten</b>: rate anhand der Fähigkeiten.</li><li><b>Pokédex-Nummer</b>: errate die nationale Pokédex-Nummer.</li></ul></details>
-        <details><summary>Wann kommen neue Rätsel?</summary><p>Jeden Tag um Mitternacht, nach deiner Ortszeit. Einen Tag verpasst? Spiel ihn im Archiv nach.</p></details>
+        <details><summary>Wann kommen neue Rätsel?</summary><p>Jeden Tag um Mitternacht, nach deiner Ortszeit. Jeder bekommt seine eigenen Pokémon, also kann dir niemand etwas spoilern. Einen Tag verpasst? Spiel ihn im Archiv nach.</p></details>
         <details><summary>Wird mein Fortschritt gespeichert?</summary><p>Ja, auf deinem Gerät. Mit „Fortschritt auf anderes Gerät übertragen“ in den Einstellungen nimmst du ihn mit.</p></details>
         <details><summary>Ist Rambodex offiziell?</summary><p>Nein. Rambodex ist ein inoffizielles, nicht-kommerzielles Fanprojekt und nicht mit Nintendo, Game Freak oder The Pokémon Company verbunden.</p></details></div>
       </div>
@@ -790,7 +790,7 @@ html.ready .app{animation:rdxshow .22s ease both}
 
   <section class="card help" id="genPanel" aria-labelledby="genT" hidden>
     <h2 id="genT" data-i="genT">Generations</h2>
-    <p class="gen-txt" data-i="genTxt">New Pokémon rounds and Higher or Lower practice runs only use these generations. The daily puzzles stay the same for everyone.</p>
+    <p class="gen-txt" data-i="genTxt">New Pokémon rounds and Higher or Lower practice runs only use these generations. Your daily puzzles always use all generations.</p>
     <div class="gens" id="gens"></div>
     <p class="gen-warn" id="genWarn" role="status"></p>
     <div class="help-acts"><button class="reset" type="button" id="genAllBtn">Select all</button><button class="btn ghost" type="button" id="genDone" data-i="close">Got it</button></div>
@@ -843,7 +843,7 @@ html.ready .app{animation:rdxshow .22s ease both}
    (sprites, silhouettes, shinies). Everything else keeps working. */
 window.RDX_SPRITES = true;
 if(!window.RDX_SPRITES)document.documentElement.classList.add("nospr");
-/* every device gets its own daily Pokémon (from 4 Dec 2026); the save code carries this key to other devices */
+/* every device gets its own daily Pokémon; the save code carries this key to other devices */
 (function(){let s="";try{s=localStorage.getItem("rdx-dseed")||"";if(!s){s=Math.random().toString(36).slice(2,10);localStorage.setItem("rdx-dseed",s);}}catch(e){s="";}window.RDX_SALT=s;})();
 </script>
 <script>
@@ -978,12 +978,12 @@ window.RDX_ARCH=d;document.documentElement.classList.add("arch");})();
   bN_master:"Rambodex Master",bD_master:"Collect every other badge",soundLbl:"8-bit sounds",
   h1:"Type a Pokémon and tap it in the list. Megas, regional forms and Gigantamax all count.",
   h2:"Every guess gets compared with the secret Pokémon:",
-  h3:"The daily Pokémon is the same for everyone. Want more? Tap New Pokémon for endless bonus rounds.",
+  h3:"You get your own daily Pokémon, so nobody can spoil it. Want more? Tap New Pokémon for endless bonus rounds.",
   h4:"Solve the daily one every day and watch your streak grow.",
   msReady:"Ready",msSolved:"✓ Solved",msMissed:"✗ Missed",msKeep:n=>"🔥 "+n+" · keep it going",msFire:n=>" · 🔥 "+n,
   reg:"★ Entry registered ★",
   tSkip:"Skip",tBack:"Back",tNext:"Next",tGo:"Let's go!",tStep:(a,b)=>"Step "+a+" of "+b,
-  t1h:"Welcome to Rambodex",t1t:"Your daily Pokémon quiz. New puzzles every day at midnight, the same for everyone.",
+  t1h:"Welcome to Rambodex",t1t:"Your daily Pokémon quiz. New puzzles every day at midnight, picked just for you, so nobody can spoil them.",
   t2h:"Pick a mode",t2t:"Classic is the daily main event. Six more modes test silhouettes, your stat sense, Pokédex entries, base stats, abilities and Pokédex numbers.",
   t3h:"Make a guess",t3t:"Type a Pokémon and tap it in the list. Each guess is checked against the secret Pokémon.",
   t4h:"Read the colours",t4t:"Use the colours and arrows to narrow it down, then go for the win.",
@@ -1024,12 +1024,12 @@ window.RDX_ARCH=d;document.documentElement.classList.add("arch");})();
   bN_master:"Rambodex-Meister",bD_master:"Sammle alle anderen Abzeichen",soundLbl:"8-Bit-Sounds",
   h1:"Gib ein Pokémon ein und tippe es in der Liste an. Megas, Regionalformen und Gigadynamax zählen alle.",
   h2:"Jeder Tipp wird mit dem gesuchten Pokémon verglichen:",
-  h3:"Das Tages-Pokémon ist für alle gleich. Noch nicht genug? Mit Neues Pokémon gibt's endlos Bonusrunden.",
+  h3:"Du bekommst dein eigenes Tages-Pokémon, also kann es dir niemand spoilern. Noch nicht genug? Mit Neues Pokémon gibt's endlos Bonusrunden.",
   h4:"Löse jeden Tag das Tages-Pokémon und lass deine Serie wachsen.",
   msReady:"Bereit",msSolved:"✓ Gelöst",msMissed:"✗ Verpasst",msKeep:n=>"🔥 "+n+" · weiter so",msFire:n=>" · 🔥 "+n,
   reg:"★ Eintrag gespeichert ★",
   tSkip:"Überspringen",tBack:"Zurück",tNext:"Weiter",tGo:"Los geht's!",tStep:(a,b)=>"Schritt "+a+" von "+b,
-  t1h:"Willkommen bei Rambodex",t1t:"Dein tägliches Pokémon-Quiz. Jeden Tag um Mitternacht neue Rätsel, für alle gleich.",
+  t1h:"Willkommen bei Rambodex",t1t:"Dein tägliches Pokémon-Quiz. Jeden Tag um Mitternacht neue Rätsel, nur für dich ausgewählt, damit sie dir niemand spoilern kann.",
   t2h:"Wähl einen Modus",t2t:"Klassisch ist das tägliche Hauptspiel. Sechs weitere Modi testen Silhouetten, dein Gespür für Werte, Pokédex-Einträge, Statuswerte, Fähigkeiten und Pokédex-Nummern.",
   t3h:"Rate los",t3t:"Gib ein Pokémon ein und tippe es in der Liste an. Jeder Tipp wird mit dem gesuchten Pokémon verglichen.",
   t4h:"Lies die Farben",t4t:"Grenz es mit Farben und Pfeilen ein und hol dir den Sieg.",
