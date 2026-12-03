@@ -2026,7 +2026,14 @@ R.hooks.push(()=>{if(!$("dexPanel").hidden)paintDex();if(!$("archPanel").hidden)
 
 /* --- visit counter (only on rambodex.com; no cookies, see privacy page) --- */
 const GC="rambodex";
-if(/(^|\.)rambodex\.com$/.test(location.hostname)){const sent=new Set();const hit=()=>{const v=(location.hash||"#").slice(1)||"menu";const p="/"+(v==="menu"?"":v)+(window.RDX_ARCH?"?archive":"");if(sent.has(p))return;sent.add(p);
+if(/(^|\.)rambodex\.com$/.test(location.hostname)){
+  /* GoatCounter's "disable for this browser" link opens rambodex.com#toggle-goatcounter */
+  const skip=()=>{try{return localStorage.getItem("skipgc")==="t";}catch(e){return false;}};
+  const tog=()=>{if(location.hash!=="#toggle-goatcounter")return false;let on=!skip();try{if(on)localStorage.setItem("skipgc","t");else localStorage.removeItem("skipgc");}catch(e){}
+    const t=document.getElementById("toast");if(t){t.textContent=on?"Visits from this browser are no longer counted.":"Visits from this browser are counted again.";t.hidden=false;t.classList.add("show");setTimeout(()=>{t.classList.remove("show");t.hidden=true;},3500);}
+    history.replaceState(null,"",location.pathname);return true;};
+  tog();window.addEventListener("hashchange",tog);
+  const sent=new Set();const hit=()=>{if(skip())return;const v=(location.hash||"#").slice(1)||"menu";const p="/"+(v==="menu"?"":v)+(window.RDX_ARCH?"?archive":"");if(sent.has(p))return;sent.add(p);
   const img=new Image();img.referrerPolicy="no-referrer";img.src="https://"+GC+".goatcounter.com/count?p="+encodeURIComponent(p)+"&t="+encodeURIComponent(document.title)+"&rnd="+Math.random().toString(36).slice(2);};
   hit();window.addEventListener("hashchange",hit);}
 })();
