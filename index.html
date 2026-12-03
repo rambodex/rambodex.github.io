@@ -270,7 +270,7 @@ td.flip{animation:flip .35s ease both}
 
 footer{display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:4px}
 .made{margin:0;font:700 12px var(--display);letter-spacing:.06em;color:var(--muted)}
-.disc{margin:0;color:var(--muted);font-size:11px;line-height:1.4;opacity:.75;text-align:center;max-width:40ch}
+.disc{margin:0;color:var(--muted);font-size:11px;line-height:1.4;text-align:center;max-width:40ch}
 @media (min-width:470px){th{font-size:10px;letter-spacing:.06em}td{font-size:12px;padding:9px 3px}td.name{font-size:13px}.play{padding:20px 12px}}
 @media (min-width:620px){.app{padding-block:24px 48px}.play{padding:24px 18px}table{border-spacing:4px}th{font-size:11px}td{font-size:14px;padding:11px 4px}td.name{font-size:15px}.brand{font-size:24px}}
 
@@ -667,6 +667,10 @@ html.nospr .silbox::after{content:"?";font:700 110px/1 var(--pixel);color:var(--
 html:not(.ready) .app{opacity:0;animation:rdxshow .2s ease 1.2s forwards}
 html.ready .app{animation:rdxshow .22s ease both}
 @keyframes rdxshow{from{opacity:0}to{opacity:1}}
+
+/* contrast: small status text in light mode */
+:root:not([data-theme="dark"]) .mstat:not(.ok):not(.miss):not(.fire):not(.done){color:#155f99}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mstat:not(.ok):not(.miss):not(.fire):not(.done){color:var(--blue)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html:not(.ready) .app{opacity:1}}
 </style>
 
@@ -768,6 +772,7 @@ html.ready .app{animation:rdxshow .22s ease both}
         <div class="faq"><details><summary>How do I play?</summary><p>Pick a mode and type a Pokémon. Every guess shows how close you are: types, generation, evolution stage, height, weight and more turn green when they match. Solve the daily puzzle to grow your streak, then keep playing with “New Pokémon”.</p></details>
         <details><summary>Which modes are there?</summary><ul><li><b>Classic</b>: guess from types, generation, stage, height and weight.</li><li><b>Who's That Pokémon?</b>: name the silhouette.</li><li><b>Higher or Lower</b>: whose base stat total is higher?</li><li><b>Pokédex Entry</b>: read the Pokédex text.</li><li><b>Stat Guess</b>: six base stats, one Pokémon.</li><li><b>Ability Guess</b>: guess from its abilities.</li><li><b>Dex Number</b>: guess the National Pokédex number.</li></ul></details>
         <details><summary>When do new puzzles come out?</summary><p>Every day at midnight, your local time. Every player gets their own Pokémon, so nobody can spoil yours. Missed a day? Play it in the archive.</p></details>
+        <details><summary>What are theme days?</summary><p>On most days every daily Pokémon follows a theme, for example Fire Day, Kanto Day, Legends Day, Tiny Day or Speedster Day. There are 40 themes in a shuffled rotation, plus open days with all 1,025 Pokémon. Today's theme is shown in the Today box.</p></details>
         <details><summary>Is my progress saved?</summary><p>Yes, on your device. Use “Move progress to another device” in Settings to take it with you.</p></details>
         <details><summary>Is Rambodex official?</summary><p>No. Rambodex is an unofficial, non-commercial fan project and is not affiliated with Nintendo, Game Freak or The Pokémon Company.</p></details></div>
       </div>
@@ -776,6 +781,7 @@ html.ready .app{animation:rdxshow .22s ease both}
         <div class="faq"><details><summary>Wie spiele ich?</summary><p>Wähl einen Modus und gib ein Pokémon ein. Jeder Tipp zeigt, wie nah du dran bist: Typen, Generation, Entwicklungsstufe, Größe, Gewicht und mehr werden grün, wenn sie passen. Löse das Tagesrätsel für deine Serie und spiel danach mit „Neues Pokémon“ weiter.</p></details>
         <details><summary>Welche Modi gibt es?</summary><ul><li><b>Klassisch</b>: rate anhand von Typen, Generation, Stufe, Größe und Gewicht.</li><li><b>Wer ist das Pokémon?</b>: erkenne die Silhouette.</li><li><b>Höher oder Tiefer</b>: wessen Basiswert-Summe ist höher?</li><li><b>Pokédex-Eintrag</b>: lies den Pokédex-Text.</li><li><b>Statuswerte</b>: sechs Basiswerte, ein Pokémon.</li><li><b>Fähigkeiten</b>: rate anhand der Fähigkeiten.</li><li><b>Pokédex-Nummer</b>: errate die nationale Pokédex-Nummer.</li></ul></details>
         <details><summary>Wann kommen neue Rätsel?</summary><p>Jeden Tag um Mitternacht, nach deiner Ortszeit. Jeder bekommt seine eigenen Pokémon, also kann dir niemand etwas spoilern. Einen Tag verpasst? Spiel ihn im Archiv nach.</p></details>
+        <details><summary>Was sind Thementage?</summary><p>An den meisten Tagen folgen alle Tages-Pokémon einem Thema, zum Beispiel Feuer-Tag, Kanto-Tag, Legenden-Tag, Winzling-Tag oder Flitzer-Tag. Es gibt 40 Themen in gemischter Reihenfolge, dazu offene Tage mit allen 1.025 Pokémon. Das heutige Thema steht in der Heute-Box.</p></details>
         <details><summary>Wird mein Fortschritt gespeichert?</summary><p>Ja, auf deinem Gerät. Mit „Fortschritt auf anderes Gerät übertragen“ in den Einstellungen nimmst du ihn mit.</p></details>
         <details><summary>Ist Rambodex offiziell?</summary><p>Nein. Rambodex ist ein inoffizielles, nicht-kommerzielles Fanprojekt und nicht mit Nintendo, Game Freak oder The Pokémon Company verbunden.</p></details></div>
       </div>
@@ -984,7 +990,7 @@ window.RDX_ARCH=d;document.documentElement.classList.add("arch");})();
   reg:"★ Entry registered ★",
   tSkip:"Skip",tBack:"Back",tNext:"Next",tGo:"Let's go!",tStep:(a,b)=>"Step "+a+" of "+b,
   t1h:"Welcome to Rambodex",t1t:"Your daily Pokémon quiz. New puzzles every day at midnight, picked just for you, so nobody can spoil them.",
-  t2h:"Pick a mode",t2t:"Classic is the daily main event. Six more modes test silhouettes, your stat sense, Pokédex entries, base stats, abilities and Pokédex numbers.",
+  t2h:"Pick a mode",t2t:"Classic is the daily main event. Six more modes test silhouettes, your stat sense, Pokédex entries, base stats, abilities and Pokédex numbers. Most days have a theme, like Fire Day or Legends Day.",
   t3h:"Make a guess",t3t:"Type a Pokémon and tap it in the list. Each guess is checked against the secret Pokémon.",
   t4h:"Read the colours",t4t:"Use the colours and arrows to narrow it down, then go for the win.",
   lgH:"Exactly right",lgN:"Close: right type, wrong slot",lgM:"Wrong",lgA:"Answer is higher / lower",
@@ -1030,7 +1036,7 @@ window.RDX_ARCH=d;document.documentElement.classList.add("arch");})();
   reg:"★ Eintrag gespeichert ★",
   tSkip:"Überspringen",tBack:"Zurück",tNext:"Weiter",tGo:"Los geht's!",tStep:(a,b)=>"Schritt "+a+" von "+b,
   t1h:"Willkommen bei Rambodex",t1t:"Dein tägliches Pokémon-Quiz. Jeden Tag um Mitternacht neue Rätsel, nur für dich ausgewählt, damit sie dir niemand spoilern kann.",
-  t2h:"Wähl einen Modus",t2t:"Klassisch ist das tägliche Hauptspiel. Sechs weitere Modi testen Silhouetten, dein Gespür für Werte, Pokédex-Einträge, Statuswerte, Fähigkeiten und Pokédex-Nummern.",
+  t2h:"Wähl einen Modus",t2t:"Klassisch ist das tägliche Hauptspiel. Sechs weitere Modi testen Silhouetten, dein Gespür für Werte, Pokédex-Einträge, Statuswerte, Fähigkeiten und Pokédex-Nummern. Die meisten Tage haben ein Thema, etwa Feuer-Tag oder Legenden-Tag.",
   t3h:"Rate los",t3t:"Gib ein Pokémon ein und tippe es in der Liste an. Jeder Tipp wird mit dem gesuchten Pokémon verglichen.",
   t4h:"Lies die Farben",t4t:"Grenz es mit Farben und Pfeilen ein und hol dir den Sieg.",
   lgH:"Genau richtig",lgN:"Nah dran: richtiger Typ, falscher Platz",lgM:"Falsch",lgA:"Antwort ist höher / niedriger",
@@ -1593,7 +1599,7 @@ window.RDX_ARCH=d;document.documentElement.classList.add("arch");})();
 <h3>Hosting</h3>
 <p>Diese Website wird über GitHub Pages bereitgestellt (GitHub, Inc., USA). Beim Aufruf verarbeitet GitHub technisch notwendige Daten wie deine IP-Adresse, um die Seite auszuliefern und vor Missbrauch zu schützen. Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren Bereitstellung (Art. 6 Abs. 1 lit. f DSGVO). Dabei kann eine Übermittlung in die USA stattfinden. Mehr dazu in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
 <h3>Besucherzählung</h3>
-<p>Um zu sehen, wie viele Leute Rambodex spielen und welche Modi beliebt sind, nutzen wir GoatCounter (betrieben von Martin Tournoij, Irland; Server bei Hetzner in Deutschland und Finnland). Bei jedem Aufruf wird eine Anfrage mit der aufgerufenen Seite bzw. dem Modus an GoatCounter gesendet. Dabei wird technisch deine IP-Adresse übertragen. GoatCounter speichert weder IP-Adressen noch Cookies oder andere Daten auf deinem Gerät, sondern nur zusammengefasste Zahlen (z. B. Browser, Betriebssystem, ungefähres Land, Bildschirmbreite). Rechtsgrundlage ist unser berechtigtes Interesse an einer anonymen Reichweitenmessung (Art. 6 Abs. 1 lit. f DSGVO). Mehr dazu in der <a href="https://www.goatcounter.com/privacy" target="_blank" rel="noopener">Datenschutzerklärung von GoatCounter</a>.</p>
+<p>Um zu sehen, wie viele Leute Rambodex spielen und welche Modi beliebt sind, nutzen wir GoatCounter (betrieben von Martin Tournoij, Irland; Server bei Hetzner in Deutschland und Finnland). Bei jedem Aufruf wird eine Anfrage mit der aufgerufenen Seite bzw. dem Modus, der Bildschirmgröße und der Seite, von der du kommst (z. B. TikTok oder Instagram), an GoatCounter gesendet. Dabei wird technisch deine IP-Adresse übertragen. GoatCounter speichert weder IP-Adressen noch Cookies oder andere Daten auf deinem Gerät, sondern nur zusammengefasste Zahlen (z. B. Browser, Betriebssystem, ungefähres Land, Bildschirmgröße, Herkunftsseite). Rechtsgrundlage ist unser berechtigtes Interesse an einer anonymen Reichweitenmessung (Art. 6 Abs. 1 lit. f DSGVO). Mehr dazu in der <a href="https://www.goatcounter.com/privacy" target="_blank" rel="noopener">Datenschutzerklärung von GoatCounter</a>.</p>
 <h3>Schriftarten</h3>
 <p>Die Schriftarten (Chakra Petch, Inter, Pixelify Sans, Jersey 10) werden direkt von dieser Website geladen. Es besteht keine Verbindung zu Google oder anderen Drittanbietern.</p>
 <h3>Teilen</h3>
@@ -1620,7 +1626,7 @@ window.RDX_ARCH=d;document.documentElement.classList.add("arch");})();
 <h3>Hosting</h3>
 <p>This website is served by GitHub Pages (GitHub, Inc., USA). When you visit, GitHub processes technically necessary data such as your IP address to deliver the site and protect it from abuse. The legal basis is our legitimate interest in providing the site securely (Art. 6 (1) (f) GDPR). This may involve a transfer to the USA. See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub's privacy statement</a>.</p>
 <h3>Visit counter</h3>
-<p>To see how many people play Rambodex and which modes are popular, we use GoatCounter (run by Martin Tournoij, Ireland; servers at Hetzner in Germany and Finland). Each visit sends a request with the page or mode you opened to GoatCounter, which technically transmits your IP address. GoatCounter stores no IP addresses and no cookies or other data on your device, only aggregated numbers (such as browser, operating system, approximate country and screen width). The legal basis is our legitimate interest in anonymous audience measurement (Art. 6 (1) (f) GDPR). See <a href="https://www.goatcounter.com/privacy" target="_blank" rel="noopener">GoatCounter's privacy policy</a>.</p>
+<p>To see how many people play Rambodex and which modes are popular, we use GoatCounter (run by Martin Tournoij, Ireland; servers at Hetzner in Germany and Finland). Each visit sends a request with the page or mode you opened, your screen size and the site you came from (for example TikTok or Instagram) to GoatCounter, which technically transmits your IP address. GoatCounter stores no IP addresses and no cookies or other data on your device, only aggregated numbers (such as browser, operating system, approximate country, screen size and referring site). The legal basis is our legitimate interest in anonymous audience measurement (Art. 6 (1) (f) GDPR). See <a href="https://www.goatcounter.com/privacy" target="_blank" rel="noopener">GoatCounter's privacy policy</a>.</p>
 <h3>Fonts</h3>
 <p>The fonts (Chakra Petch, Inter, Pixelify Sans, Jersey 10) are served from this website itself. There is no connection to Google or any other third party.</p>
 <h3>Sharing</h3>
@@ -1900,7 +1906,7 @@ const list=document.createElement("div");list.className="mlist";const cards=[...
 const cd=$("cd-menu");const syncCd=()=>{cdr.innerHTML=cd.innerHTML;};new MutationObserver(syncCd).observe(cd,{childList:true,subtree:true,characterData:true});
 function paint(){const d=today();const bt=badgeTxt();const n=bt.split("/")[0]||"0";
   tb.textContent="";const dot=document.createElement("i");dot.className="tdot "+R.TIER;const a=document.createElement("span");a.textContent="🔥 "+d.streak;const b=document.createElement("span");b.textContent="🏅 "+n;const ch=document.createElement("span");ch.className="chev";ch.setAttribute("aria-hidden","true");ch.textContent="▼";tb.append(dot,a,b,ch);
-  tb.setAttribute("aria-label",tx("trainer"));
+  tb.setAttribute("aria-label",tx("trainer")+" "+a.textContent+" "+b.textContent);
   h.textContent=tx("trainer");s1[0].textContent=d.streak;s1[1].textContent=tx("streak");s2[0].textContent=d.done+"/7";s2[1].textContent=tx("today");s3[0].textContent=n;s3[1].textContent=tx("badges");
   document.querySelectorAll(".trainer [data-k],#help [data-k]").forEach(e=>e.textContent=tx(e.dataset.k));
   th.textContent=tx("today");b1.setAttribute("aria-label",tx("help"));
@@ -2034,7 +2040,7 @@ if(/(^|\.)rambodex\.com$/.test(location.hostname)){
     history.replaceState(null,"",location.pathname);return true;};
   tog();window.addEventListener("hashchange",tog);
   const sent=new Set();const hit=()=>{if(skip())return;const v=(location.hash||"#").slice(1)||"menu";const p="/"+(v==="menu"?"":v)+(window.RDX_ARCH?"?archive":"");if(sent.has(p))return;sent.add(p);
-  const img=new Image();img.referrerPolicy="no-referrer";img.src="https://"+GC+".goatcounter.com/count?p="+encodeURIComponent(p)+"&t="+encodeURIComponent(document.title)+"&rnd="+Math.random().toString(36).slice(2);};
+  const img=new Image();img.referrerPolicy="no-referrer";const first=sent.size===1;img.src="https://"+GC+".goatcounter.com/count?p="+encodeURIComponent(p)+"&t="+encodeURIComponent(document.title)+(first?"&r="+encodeURIComponent(document.referrer||"")+"&q="+encodeURIComponent(location.search||""):"")+"&s="+encodeURIComponent(screen.width+","+screen.height+","+(window.devicePixelRatio||1))+"&rnd="+Math.random().toString(36).slice(2);};
   hit();window.addEventListener("hashchange",hit);}
 })();
 </script>
@@ -2104,7 +2110,7 @@ const doneM=m=>{const o=ORDER.find(x=>x[0]===m);return o&&J(o[1]+R.SFX).last===R
 /* --- next daily button under the result --- */
 const views={classic:$("msg")};ORDER.slice(1).forEach(([m])=>{views[m]=$(m+"-msg");});
 const btns={};
-Object.keys(views).forEach(m=>{const msg=views[m];if(!msg)return;const a=document.createElement("a");a.className="nextd";a.hidden=true;msg.after(a);btns[m]=a;});
+Object.keys(views).forEach(m=>{const msg=views[m];if(!msg)return;const a=document.createElement("a");a.className="nextd";a.href="#";a.hidden=true;msg.after(a);btns[m]=a;});
 function paintNext(){const v=document.documentElement.dataset.view;Object.keys(btns).forEach(m=>{const a=btns[m];if(m!==v||!doneM(m)){a.hidden=true;return;}
   const i=ORDER.findIndex(x=>x[0]===m);const rest=ORDER.slice(i+1).concat(ORDER.slice(0,i)).filter(x=>!doneM(x[0]));
   a.textContent="";if(rest.length){const n=rest[0];a.href="#"+n[0];a.className="nextd";a.style.setProperty("--nc",n[3]);const d=document.createElement("i");d.className="mdot";const t=document.createElement("span");t.textContent=tx("next")(R.L(n[2]));a.append(d,t);}
@@ -2225,7 +2231,7 @@ R.hooks.push(()=>labels.forEach(([e,k])=>{if(e)e.textContent=tx(k);else k();}));
 <script>
 /* reveal the app once every script has built the layout and the fonts are in */
 (function(){const go=()=>requestAnimationFrame(()=>document.documentElement.classList.add("ready"));
-  const f=document.fonts&&document.fonts.ready;if(f)Promise.race([f,new Promise(r=>setTimeout(r,600))]).then(go);else go();})();
+  const f=document.fonts&&document.fonts.ready;if(f)Promise.race([f,new Promise(r=>setTimeout(r,350))]).then(go);else go();})();
 </script>
 <script>
 (function(){
