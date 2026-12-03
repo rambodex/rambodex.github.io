@@ -611,16 +611,35 @@ html.nospr .silbox::after{content:"?";font:700 110px/1 var(--pixel);color:var(--
 /* calmer "entry registered" flash */
 .reg{animation:regpop .35s ease-out,regout .6s ease 2.6s forwards!important}
 @keyframes regpop{0%{transform:scale(.92);opacity:0}100%{transform:scale(1);opacity:1}}
-/* desktop: two columns on the menu */
+/* desktop: clean centred layout (menu) */
 @media (min-width:1000px){
-  html[data-view="menu"] .app{max-width:1060px}
-  html[data-view="menu"] .card.help,html[data-view="menu"] .install,html[data-view="menu"] .archbar{max-width:720px;margin-inline:auto;width:100%}
-  #v-menu{display:grid!important;grid-template-columns:minmax(320px,400px) 1fr;column-gap:18px;align-items:start}
-  #v-menu>*{grid-column:1/-1}
-  #v-menu>.today{grid-column:1;grid-row:1 / span 3;position:sticky;top:12px}
-  #v-menu>.mtitle,#v-menu>.mlist{grid-column:2}
-  #v-menu>.mtitle{margin-top:0}
-  #v-menu>.about{grid-column:2}
+  .app{max-width:1000px}
+  [id^="v-"]:not(#v-menu){max-width:780px;margin-inline:auto;width:100%;box-sizing:border-box}
+  #v-menu:not([hidden]){display:flex;flex-direction:column;gap:14px}
+  #v-menu>.today{grid-template-columns:auto 1fr auto;align-items:center;column-gap:22px;row-gap:10px;padding:18px 22px}
+  #v-menu>.today h3{grid-column:1;grid-row:1}
+  #v-menu>.today .bars2{grid-column:2;grid-row:1;gap:8px}
+  #v-menu>.today .bars2 button,#v-menu>.today .bars2 i{height:18px}
+  #v-menu>.today .ibtns{grid-column:3;grid-row:1}
+  #v-menu>.today .meta,#v-menu>.today .cdrow,#v-menu>.today .themechip{grid-column:1/-1}
+  #v-menu>.today .meta{font-size:13px}
+  #v-menu>.mtitle{margin:10px 0 0}
+  #v-menu .mlist{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;border:0;background:none;overflow:visible;border-radius:0}
+  #v-menu .mlist .mcard{border:2px solid var(--line)!important;border-radius:14px;background:var(--panel);padding:16px 14px 16px 16px;align-items:center;min-height:112px;transition:transform .12s ease,border-color .12s ease}
+  #v-menu .mlist .mcard:hover{transform:translateY(-2px);border-color:var(--red)!important;background:var(--panel)}
+  #v-menu .mlist .mtxt small{display:block;margin-top:2px;font:500 13px/1.4 var(--body);color:var(--muted)}
+  #v-menu .mlist .mic{width:50px!important;height:50px!important;border-radius:11px}
+  #v-menu .mlist .mtxt b{font-size:17px!important}
+  #v-menu .mlist .mstat{margin-top:4px;font-size:11px}
+  #v-menu .mlist .mcard:first-child{grid-column:1/-1;min-height:0;padding:20px 22px;background:color-mix(in srgb,var(--red) 9%,var(--panel))}
+  #v-menu .mlist .mcard:first-child .mic{width:58px!important;height:58px!important}
+  #v-menu .mlist .mcard:first-child .mtxt b{font-size:21px!important}
+  #v-menu .mlist .mcard:first-child .mtxt small{font-size:14px}
+  #v-menu>.about{margin-top:12px;padding:22px 24px}
+  #v-menu>.about .en,#v-menu>.about .de{display:grid;grid-template-columns:1fr 1.25fr;column-gap:36px;align-items:start}
+  :root[lang=de] #v-menu>.about .en,:root:not([lang=de]) #v-menu>.about .de{display:none}
+  #v-menu>.about .faq details:first-child{border-top:0}
+  html[data-view="menu"] .install,html[data-view="menu"] .archbar{width:100%}
 }
 /* install hint */
 .install{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--panel)}
@@ -740,22 +759,20 @@ html.nospr .silbox::after{content:"?";font:700 110px/1 var(--pixel);color:var(--
     
       <section class="about" aria-labelledby="aboutT">
       <div class="en">
-        <h2 id="aboutT">About Rambodex</h2>
-        <p>Rambodex is a free daily Pokémon quiz. Every day at midnight there are new puzzles, the same for everyone. Guess the Pokémon of the day in 7 modes and 3 difficulties, in English or German. No account, no ads.</p>
-        <details><summary>How do I play?</summary><p>Pick a mode and type a Pokémon. Every guess shows how close you are: types, generation, evolution stage, height, weight and more turn green when they match. Solve the daily puzzle to grow your streak, then keep playing with “New Pokémon”.</p></details>
+        <div class="intro2"><h2 id="aboutT">About Rambodex</h2><p>Rambodex is a free daily Pokémon quiz. Every day at midnight there are new puzzles, the same for everyone. Guess the Pokémon of the day in 7 modes and 3 difficulties, in English or German. No account, no ads.</p></div>
+        <div class="faq"><details><summary>How do I play?</summary><p>Pick a mode and type a Pokémon. Every guess shows how close you are: types, generation, evolution stage, height, weight and more turn green when they match. Solve the daily puzzle to grow your streak, then keep playing with “New Pokémon”.</p></details>
         <details><summary>Which modes are there?</summary><ul><li><b>Classic</b>: guess from types, generation, stage, height and weight.</li><li><b>Who's That Pokémon?</b>: name the silhouette.</li><li><b>Higher or Lower</b>: whose base stat total is higher?</li><li><b>Pokédex Entry</b>: read the Pokédex text.</li><li><b>Stat Guess</b>: six base stats, one Pokémon.</li><li><b>Ability Guess</b>: guess from its abilities.</li><li><b>Dex Number</b>: guess the National Pokédex number.</li></ul></details>
         <details><summary>When do new puzzles come out?</summary><p>Every day at midnight, your local time. Missed a day? Play it in the archive.</p></details>
         <details><summary>Is my progress saved?</summary><p>Yes, on your device. Use “Move progress to another device” in Settings to take it with you.</p></details>
-        <details><summary>Is Rambodex official?</summary><p>No. Rambodex is an unofficial, non-commercial fan project and is not affiliated with Nintendo, Game Freak or The Pokémon Company.</p></details>
+        <details><summary>Is Rambodex official?</summary><p>No. Rambodex is an unofficial, non-commercial fan project and is not affiliated with Nintendo, Game Freak or The Pokémon Company.</p></details></div>
       </div>
       <div class="de">
-        <h2>Über Rambodex</h2>
-        <p>Rambodex ist ein kostenloses tägliches Pokémon-Rätsel. Jeden Tag um Mitternacht gibt es neue Rätsel, für alle gleich. Errate das Pokémon des Tages in 7 Modi und 3 Schwierigkeitsstufen, auf Deutsch oder Englisch. Ohne Konto, ohne Werbung.</p>
-        <details><summary>Wie spiele ich?</summary><p>Wähl einen Modus und gib ein Pokémon ein. Jeder Tipp zeigt, wie nah du dran bist: Typen, Generation, Entwicklungsstufe, Größe, Gewicht und mehr werden grün, wenn sie passen. Löse das Tagesrätsel für deine Serie und spiel danach mit „Neues Pokémon“ weiter.</p></details>
+        <div class="intro2"><h2>Über Rambodex</h2><p>Rambodex ist ein kostenloses tägliches Pokémon-Rätsel. Jeden Tag um Mitternacht gibt es neue Rätsel, für alle gleich. Errate das Pokémon des Tages in 7 Modi und 3 Schwierigkeitsstufen, auf Deutsch oder Englisch. Ohne Konto, ohne Werbung.</p></div>
+        <div class="faq"><details><summary>Wie spiele ich?</summary><p>Wähl einen Modus und gib ein Pokémon ein. Jeder Tipp zeigt, wie nah du dran bist: Typen, Generation, Entwicklungsstufe, Größe, Gewicht und mehr werden grün, wenn sie passen. Löse das Tagesrätsel für deine Serie und spiel danach mit „Neues Pokémon“ weiter.</p></details>
         <details><summary>Welche Modi gibt es?</summary><ul><li><b>Klassisch</b>: rate anhand von Typen, Generation, Stufe, Größe und Gewicht.</li><li><b>Wer ist das Pokémon?</b>: erkenne die Silhouette.</li><li><b>Höher oder Tiefer</b>: wessen Basiswert-Summe ist höher?</li><li><b>Pokédex-Eintrag</b>: lies den Pokédex-Text.</li><li><b>Statuswerte</b>: sechs Basiswerte, ein Pokémon.</li><li><b>Fähigkeiten</b>: rate anhand der Fähigkeiten.</li><li><b>Pokédex-Nummer</b>: errate die nationale Pokédex-Nummer.</li></ul></details>
         <details><summary>Wann kommen neue Rätsel?</summary><p>Jeden Tag um Mitternacht, nach deiner Ortszeit. Einen Tag verpasst? Spiel ihn im Archiv nach.</p></details>
         <details><summary>Wird mein Fortschritt gespeichert?</summary><p>Ja, auf deinem Gerät. Mit „Fortschritt auf anderes Gerät übertragen“ in den Einstellungen nimmst du ihn mit.</p></details>
-        <details><summary>Ist Rambodex offiziell?</summary><p>Nein. Rambodex ist ein inoffizielles, nicht-kommerzielles Fanprojekt und nicht mit Nintendo, Game Freak oder The Pokémon Company verbunden.</p></details>
+        <details><summary>Ist Rambodex offiziell?</summary><p>Nein. Rambodex ist ein inoffizielles, nicht-kommerzielles Fanprojekt und nicht mit Nintendo, Game Freak oder The Pokémon Company verbunden.</p></details></div>
       </div>
     </section>
   </section>
