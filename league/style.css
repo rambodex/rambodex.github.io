@@ -36,6 +36,11 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .sec h2{font-size:22px}
 .note{font-size:14px;margin-top:10px;max-width:65ch}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.look{margin-top:22px}
+.styles{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.styles button{background:var(--deep);border:2px solid transparent;border-radius:12px;padding:6px 2px 7px;font-weight:700;font-size:14px;display:grid;justify-items:center;gap:3px;align-content:end}
+.styles .mon{width:min(100%,58px);aspect-ratio:1}
+.styles [aria-pressed=true]{background:#fff;color:var(--ink);border-color:var(--gold)}
 .tr{position:relative;background:var(--deep);border-radius:14px;overflow:hidden;text-align:left;display:grid;border:2px solid transparent}
 .tr .top{display:block;position:relative;aspect-ratio:1.25;background:color-mix(in oklab,var(--t),#fff 12%);overflow:hidden}
 .tr .px{position:absolute;left:50%;top:7%;width:104%;aspect-ratio:1;translate:-50% 0}

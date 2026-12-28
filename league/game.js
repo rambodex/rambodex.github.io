@@ -18,11 +18,15 @@ const STAT = ['HP', 'Attack', 'Defense', 'Sp. Atk', 'Sp. Def', 'Speed'];
 const mon = n => DEX[n - 1];
 const bst = n => mon(n).slice(2).reduce((a, b) => a + b, 0);
 const region = n => Object.keys(REGIONS).find(r => n >= REGIONS[r].from && n <= REGIONS[r].to);
+// Sprite styles. A game only has the Pokémon known at the time, so newer ones use the next style that has them.
+const STYLES = [['g1', 'Gen 1', 151], ['g2', 'Gen 2', 251], ['g3', 'Gen 3', 386], ['g4', 'Gen 4', 493], ['g5', 'Gen 5', 493], ['3d', '3D', 493]];
+const styleFor = (n, want = save.style) => STYLES.slice(Math.max(0, STYLES.findIndex(x => x[0] === want))).find(x => x[2] >= n)[0];
+const sheet = (n, want) => { const st = styleFor(n, want); return (st === '3d' ? '' : st + '/') + region(n) + '.webp'; };
 const goalOf = (r, kind, i) => kind === 'league' ? TEAMS[r][i][2].reduce((a, n) => a + bst(n), 0) : BOSSES[r][i][1];
 
 // ---------- saved progress, on this device ----------
 const KEY = 'rdx-league'; // the rdx prefix puts it into Rambodex's save codes and "delete everything"
-let save = {region: 'kanto', sound: true, rec: {}};
+let save = {region: 'kanto', sound: true, style: '3d', rec: {}};
 try { save = {...save, ...JSON.parse(localStorage.getItem(KEY) || '{}')}; } catch {}
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} };
 const recKey = (r, kind, i) => `${r}.${kind}.${i}`;
@@ -32,10 +36,10 @@ const rec = (r, kind, i) => save.rec[recKey(r, kind, i)] || {tries: 0, wins: 0, 
 const app = document.getElementById('app'), live = document.getElementById('live');
 const $ = (s, el = app) => el.querySelector(s);
 const cell = (i, cols, rows) => `${i % cols * 100 / (cols - 1)}% ${Math.floor(i / cols) * 100 / (rows - 1)}%`;
-const monStyle = n => { const r = region(n); return `background-image:url(${r}.webp);background-size:1200% 1300%;background-position:${cell(n - REGIONS[r].from, 12, 13)}`; };
+const monStyle = (n, want) => { const r = region(n); return `${styleFor(n, want) === '3d' ? '' : 'image-rendering:pixelated;'}background-image:url(${sheet(n, want)});background-size:1200% 1300%;background-position:${cell(n - REGIONS[r].from, 12, 13)}`; };
 const trainer = (r, i) => `<span class="px" style="background-position:${cell(REGIONS[r].row * 13 + i, 13, 4)}"></span>`;
 const prize = (r, i) => i < 8 ? `<span class="badge" style="background-image:url(badges.webp);background-size:800% 400%;background-position:${cell(REGIONS[r].row * 8 + i, 8, 4)}"></span>` : '<span class="medal"></span>';
-const bossArt = i => `<span class="boss" style="background-image:url(bosses.webp);background-size:400% 300%;background-position:${cell(i, 4, 3)}"></span>`;
+const bossArt = ([name, , i]) => DEX.some(d => d[1] === name) && styleFor(DEX.find(d => d[1] === name)[0]) !== '3d' ? `<span class="boss" style="${monStyle(DEX.find(d => d[1] === name)[0])}"></span>` : `<span class="boss" style="background-image:url(bosses.webp);background-size:400% 300%;background-position:${cell(i, 4, 3)}"></span>`;
 const poss = n => n + '’s';
 const ICON = {
   back: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -68,6 +72,7 @@ function home() {
   document.documentElement.style.setProperty('--c', R.color);
   const won = T.map((_, i) => rec(r, 'league', i).wins > 0), n = won.filter(Boolean).length;
   const next = won.indexOf(false), h = next < 0 ? 12 : next, [name, type] = T[h];
+  const face = {kanto: 25, johto: 249, hoenn: 384, sinnoh: 448}[r], styles = STYLES.filter(x => x[2] >= R.to), now = styleFor(R.to);
   const role = i => i < 8 ? `Gym ${i + 1}` : i < 12 ? 'Elite Four' : 'Champion';
   app.innerHTML = `<div class="home">
   <header class="bar"><a class="icon" id="home" href="../" aria-label="Rambodex start page">${ICON.back}</a><h1>Pokémon League</h1>${soundBtn()}</header>
@@ -78,12 +83,14 @@ function home() {
       <h2>${name}</h2><p>Goal <b>${goalOf(r, 'league', h)}</b></p>
       <button class="btn" id="play" data-kind="league" data-i="${h}">${next < 0 ? 'Rematch' : 'Battle'}</button></div></section>
     <p class="note">Six Pokémon spin. Keep one, and the rest spin again. When your six base stat totals add up to the goal, you win. Only ${R.name} Pokémon appear${R.legends ? ', legendaries included' : ', without legendaries'}.</p>
+    <div class="sec look"><h2>Sprites</h2></div>
+    <div class="styles" role="group" aria-label="Sprite generation" style="--n:${styles.length}">${styles.map(([id, label]) => `<button id="s-${id}" data-style="${id}" aria-pressed="${id === now}"><span class="mon" style="${monStyle(face, id)}"></span>${label}</button>`).join('')}</div>
   </div><div>
     <div class="sec"><h2>${R.name} League</h2><p>${n} of 13 beaten</p></div>
     <div class="grid">${T.map(([nm, ty], i) => `<button class="tr${won[i] ? ' won' : ''}" id="t${i}" data-kind="league" data-i="${i}" style="--t:${TYPE[ty]}" aria-label="${nm}, goal ${goalOf(r, 'league', i)}${won[i] ? ', beaten' : ''}"><span class="top">${trainer(r, i)}${prize(r, i)}</span><span class="nm">${nm}<b>${goalOf(r, 'league', i)}</b></span></button>`).join('')}</div>
   </div><div>
     <div class="sec"><h2>Beat the total</h2></div>
-    <div class="bosses">${BOSSES[r].map(([nm, g, a], i) => `<button class="bs${rec(r, 'boss', i).wins ? ' won' : ''}" id="b${i}" data-kind="boss" data-i="${i}"><span class="top">${bossArt(a)}</span><span class="nm">${nm}<b>${g}</b></span></button>`).join('')}</div>
+    <div class="bosses">${BOSSES[r].map(([nm, g, a], i) => `<button class="bs${rec(r, 'boss', i).wins ? ' won' : ''}" id="b${i}" data-kind="boss" data-i="${i}"><span class="top">${bossArt([nm, g, a])}</span><span class="nm">${nm}<b>${g}</b></span></button>`).join('')}</div>
     <p class="note">Every card is one stat: HP, Attack, Defense and so on. Build one Pokémon from six and beat the boss’s total. Any ${R.name} Pokémon can appear here.</p>
   </div></div>
   <footer><p>Progress is saved on this device. Fan-made game, not affiliated with Nintendo, Creatures, GAME FREAK or The Pokémon Company. <a href="../quiz/#legal">Legal notice</a> · <a href="../quiz/#privacy">Privacy</a></p><button id="reset">Reset my progress</button></footer></div>`;
@@ -105,7 +112,7 @@ function start(kind, i) {
   fight();
   // wait for the picture sheet, so nothing spins empty
   const im = new Image(); let gone = false; const go = () => { if (!gone && game) { gone = true; spin(); } };
-  im.onload = im.onerror = go; im.src = r + '.webp';
+  im.onload = im.onerror = go; im.src = sheet(REGIONS[r].to);
 }
 
 function fight() {
@@ -113,7 +120,7 @@ function fight() {
   document.documentElement.style.setProperty('--c', league ? TYPE[foe[1]] : REGIONS[g.r].color);
   app.innerHTML = `<div class="fight">
   <header class="bar"><button class="icon" id="back" aria-label="Back to all trainers">${ICON.back}</button><p id="round"></p>${soundBtn()}</header>
-  <section class="foe">${league ? trainer(g.r, g.i) : bossArt(foe[2])}<section><h2>${league ? poss(foe[0]) + ' team' : foe[0]}<small>Try ${g.tries}</small></h2>
+  <section class="foe">${league ? trainer(g.r, g.i) : bossArt(foe)}<section><h2>${league ? poss(foe[0]) + ' team' : foe[0]}<small>Try ${g.tries}</small></h2>
   ${league ? `<div class="minis">${foe[2].map(n => `<span class="mon" role="img" aria-label="${mon(n)[1]}" style="${monStyle(n)}"></span>`).join('')}</div>` : '<p>Beat its total with one stat from each Pokémon.</p>'}</section></section>
   <div class="arena"><div class="cards">${g.cards.map((c, k) => `<button class="card" id="c${k}" data-card="${k}">${league ? '' : `<span class="slot">${STAT[k]}</span>`}<span class="art"><span class="mon"></span></span><span class="nm"></span></button>`).join('')}</div></div>
   <section class="score"><div class="nums"><p><span>You</span><b class="big" id="you"></b></p><p><span>${league ? 'Goal' : 'Beat'}</span><b class="big gold">${g.goal}</b></p></div>
@@ -197,6 +204,7 @@ app.addEventListener('click', e => {
   if (b.dataset.card) return keep(+b.dataset.card);
   if (b.dataset.kind) return start(b.dataset.kind, +b.dataset.i);
   if (b.dataset.region) { save.region = b.dataset.region; store(); home(); $('#tab-' + save.region).focus({preventScroll: true}); return; }
+  if (b.dataset.style) { save.style = b.dataset.style; store(); home(); $('#s-' + save.style).focus({preventScroll: true}); return; }
   if (b.id === 'back' || b.id === 'back2') return home();
   if (b.id === 'sound') { save.sound = !save.sound; store(); b.outerHTML = soundBtn(); $('#sound').focus({preventScroll: true}); beep(660); return; }
   if (b.id === 'reset') {
