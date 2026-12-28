@@ -1,0 +1,60 @@
+/* The top bar, the settings and the trainer card: the same on every page. */
+@font-face{font-family:"Pixelify Sans";font-weight:700;font-display:swap;src:url(pixelify-sans-700.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(inter-500.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:700;font-display:swap;src:url(inter-700.woff2) format("woff2")}
+header.rb-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px;padding:8px 10px;margin:0;color:#fff;background:#cf313b;border-radius:16px 16px 6px 6px;box-shadow:inset 0 -4px 0 #98222b,0 2px 0 #0002;view-transition-name:rb-bar}
+.ghost header.rb-bar{view-transition-name:none}
+.rb-bar .brand{margin:0;padding:0;font:700 23px/1 "Pixelify Sans",system-ui,sans-serif;letter-spacing:.06em;min-width:0}
+.rb-bar .brand a{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;min-height:42px}
+.rb-bar .brand small{display:block;margin-top:4px;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.01em;color:#ffe3e3;white-space:nowrap}
+.rb-bar .lens{width:36px;height:36px;flex:none;border-radius:50%;background:radial-gradient(circle at 34% 32%,#d9f0ff 0 13%,#3ea6ef 15% 62%,#1f7fc9 64%);border:3px solid #fff;box-shadow:0 0 0 2px #98222b;transition:background .15s}
+.rb-bar .lens::after{content:none}
+.rb-btns{display:flex;gap:6px;flex:none}
+.rb-btns button{width:44px;height:44px;padding:0;border:0;border-radius:12px;display:grid;place-items:center;color:#fff;background:#8a1c25;cursor:pointer;transition:background-color .15s,transform .12s;touch-action:manipulation}
+.rb-btns button:hover{background:#74141c}.rb-btns button:active{transform:scale(.94)}
+.rb-btns svg,.rb-dlg svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.rb-btns button:focus-visible,.rb-bar .brand a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-width:370px){header.rb-bar{gap:6px;padding-inline:8px}.rb-bar .brand{font-size:19px;letter-spacing:.03em}.rb-bar .brand a{gap:7px}.rb-bar .lens{width:30px;height:30px}.rb-btns{gap:4px}.rb-btns button{width:40px}}
+
+.rb-dlg{color-scheme:light dark;--p:light-dark(#fff,#1d1f23);--f:light-dark(#1d1c1a,#f1f0ec);--m:light-dark(#5f5a52,#aeaca3);--l:light-dark(#ddd8cd,#3a3d43);--t:light-dark(#dfe8d3,#1c2f26);--tl:light-dark(#b9c7a8,#355344);--r:light-dark(#c42a34,#ff8087);
+  width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 24px);margin:auto;padding:0;border:0;border-radius:18px;overflow:auto;overscroll-behavior:contain;background:var(--p);color:var(--f);font:500 16px/1.4 Inter,system-ui,sans-serif;box-shadow:0 18px 50px #0007}
+:root[data-theme=light] .rb-dlg{color-scheme:light}:root[data-theme=dark] .rb-dlg{color-scheme:dark}
+.rb-dlg::backdrop{background:#000a}
+.rb-dlg,.rb-dlg *{box-sizing:border-box}
+.rb-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 9px 13px 18px;background:#cf313b;color:#fff;box-shadow:inset 0 -4px 0 #98222b}
+.rb-top h2{margin:0;font:700 23px/1.1 "Pixelify Sans",system-ui,sans-serif;letter-spacing:.03em;color:#fff}
+.rb-top button{width:44px;height:44px;padding:0;border:0;border-radius:12px;display:grid;place-items:center;background:#8a1c25;color:#fff;cursor:pointer}
+.rb-in{padding:4px 18px 20px}
+.rb-in h3{margin:18px 0 10px;font:700 18px/1.15 "Pixelify Sans",system-ui,sans-serif;letter-spacing:.03em;color:var(--f)}
+.rb-in p{margin:0 0 10px;color:var(--m);font-size:15px}
+.rb-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;font-weight:700}
+.rb-seg{display:flex;gap:3px;padding:3px;border-radius:12px;background:light-dark(#ebe7de,#121315)}
+.rb-seg button{min-width:76px;min-height:42px;padding:4px 12px;border:0;border-radius:9px;background:none;color:var(--f);font:700 15px Inter,system-ui,sans-serif;cursor:pointer}
+.rb-seg [aria-pressed=true]{background:#c42a34;color:#fff}
+.rb-styles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.rb-styles button{display:grid;justify-items:center;gap:2px;padding:5px 0 7px;border:2px solid var(--l);border-radius:12px;background:none;color:var(--f);font:700 13px Inter,system-ui,sans-serif;cursor:pointer}
+.rb-styles i{width:min(100%,58px);aspect-ratio:1;background:url(league/styles.webp) 0 0/600% 100%;image-rendering:pixelated}
+.rb-styles button:last-child i{image-rendering:auto}
+.rb-styles [aria-pressed=true]{border-color:#c42a34;background:light-dark(#fdeced,#3d2023)}
+.rb-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rb-tile{display:grid;align-content:center;justify-items:center;min-height:70px;padding:8px 3px;border:2px solid var(--tl);border-radius:12px;background:var(--t);color:var(--f);font:700 13px/1.15 Inter,system-ui,sans-serif;text-align:center;text-decoration:none}
+.rb-tile b{font-size:20px;line-height:1.25;font-variant-numeric:tabular-nums}
+button.rb-tile,a.rb-tile{cursor:pointer;text-decoration:underline;text-decoration-color:var(--m);text-underline-offset:3px}
+button.rb-tile:hover,a.rb-tile:hover{border-color:var(--f)}
+.rb-reg{display:grid;grid-template-columns:62px 1fr 48px;align-items:center;gap:8px;min-height:38px;font-weight:700;font-size:15px}
+.rb-reg span{display:grid;grid-template-columns:repeat(8,minmax(0,30px));gap:3px}
+.rb-reg i{aspect-ratio:1;background:url(league/badges.webp) 0 0/800% 400%}
+.rb-reg i.no{filter:grayscale(1) brightness(.5);opacity:.3}
+:root[data-theme=dark] .rb-reg i.no{filter:grayscale(1);opacity:.45}
+.rb-reg em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.rb-reg+.rb-tiles{margin-top:10px}
+.rb-go{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:12px;padding:8px 14px;border:0;border-radius:12px;background:#c42a34;color:#fff;font:700 16px Inter,system-ui,sans-serif;text-decoration:none;text-align:center;cursor:pointer}
+.rb-go.alt{background:none;border:2px solid var(--l);color:var(--f)}
+.rb-dlg button:focus-visible,.rb-dlg a:focus-visible{outline:3px solid #2f8fe0;outline-offset:2px}.rb-top button:focus-visible{outline-color:#fff}
+@media(max-width:400px){.rb-in{padding-inline:12px}.rb-tiles{gap:6px}.rb-tile{font-size:12px}.rb-styles{gap:4px}.rb-reg{grid-template-columns:54px 1fr 42px;gap:6px}}
+@media(max-width:359px){.rb-tiles{grid-template-columns:1fr 1fr}.rb-tile{min-height:56px}.rb-styles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.rb-dlg{animation:rbIn .26s cubic-bezier(.2,.8,.25,1)}.rb-dlg::backdrop{animation:rbFade .26s ease}
+.rb-dlg.bye{animation:rbOut .18s ease both}.rb-dlg.bye::backdrop{animation:rbOff .18s ease both}
+@keyframes rbIn{from{opacity:0;transform:translateY(22px) scale(.97)}}@keyframes rbOut{to{opacity:0;transform:translateY(12px) scale(.98)}}
+@keyframes rbFade{from{opacity:0}}@keyframes rbOff{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.rb-dlg,.rb-dlg::backdrop,.rb-btns button{animation:none!important;transition:none!important}}

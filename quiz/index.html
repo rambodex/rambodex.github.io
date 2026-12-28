@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:transparent}html{background:#f1eee8}@media (prefers-color-scheme:dark){html{background:#121315}}html[data-theme=dark]{background:#121315}html[data-theme=light]{background:#f1eee8}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>try{var t=localStorage.getItem("pkdl-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c9303a"><link rel="icon" href="../favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Rambodex"><meta name="description" content="Free daily Pokémon quiz: guess the Pokémon of the day in 7 modes and 3 difficulties, in English and German. Auch auf Deutsch: das tägliche Pokémon-Rätsel. Unofficial fan project."><link rel="canonical" href="https://rambodex.com/quiz/"><meta name="robots" content="index,follow"><meta property="og:type" content="website"><meta property="og:site_name" content="Rambodex"><meta property="og:title" content="Rambodex – Daily Pokémon Quiz"><meta property="og:description" content="Guess the Pokémon of the day in 7 modes and 3 difficulties. Free, no login, no ads. English and German."><meta property="og:url" content="https://rambodex.com/quiz/"><meta property="og:image" content="https://rambodex.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Rambodex, the daily Pokémon quiz"><meta property="og:locale" content="en_GB"><meta property="og:locale:alternate" content="de_DE"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Rambodex – Daily Pokémon Quiz"><meta name="twitter:description" content="Guess the Pokémon of the day in 7 modes and 3 difficulties. Free, no login, no ads."><meta name="twitter:image" content="https://rambodex.com/og.png"></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:transparent}html{background:#f1eee8}@media (prefers-color-scheme:dark){html{background:#121315}}html[data-theme=dark]{background:#121315}html[data-theme=light]{background:#f1eee8}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>try{var t=localStorage.getItem("pkdl-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script><link rel="stylesheet" href="../shell.css"><script src="../shell.js"></script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c9303a"><link rel="icon" href="../favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Rambodex"><meta name="description" content="Free daily Pokémon quiz: guess the Pokémon of the day in 7 modes and 3 difficulties, in English and German. Auch auf Deutsch: das tägliche Pokémon-Rätsel. Unofficial fan project."><link rel="canonical" href="https://rambodex.com/quiz/"><meta name="robots" content="index,follow"><meta property="og:type" content="website"><meta property="og:site_name" content="Rambodex"><meta property="og:title" content="Rambodex – Daily Pokémon Quiz"><meta property="og:description" content="Guess the Pokémon of the day in 7 modes and 3 difficulties. Free, no login, no ads. English and German."><meta property="og:url" content="https://rambodex.com/quiz/"><meta property="og:image" content="https://rambodex.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Rambodex, the daily Pokémon quiz"><meta property="og:locale" content="en_GB"><meta property="og:locale:alternate" content="de_DE"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Rambodex – Daily Pokémon Quiz"><meta name="twitter:description" content="Guess the Pokémon of the day in 7 modes and 3 difficulties. Free, no login, no ads."><meta name="twitter:image" content="https://rambodex.com/og.png"></head><body>
 <title>Rambodex – Daily Pokémon Quiz | Pokémon-Rätsel</title>
 
 <style>
@@ -409,39 +409,16 @@ td.ty{background-image:linear-gradient(to top,var(--tc) 0 4px,transparent 4px)}
 .tiers.open .diffbtn .chev{transform:rotate(180deg)}
 .tiers.open>.cl-h{display:none}
 
-/* ===== final layout: trainer card + today box + compact mode list ===== */
-#helpBtn,#themeBtn,.bar-r .lang,.menubtns{display:none!important}
+/* ===== final layout: today box + compact mode list ===== */
+.menubtns{display:none!important}
+.today .ibtns .diffchip{display:inline-flex;align-items:center;gap:7px}
+.quizset .tiers{display:flex;margin:0 0 6px}.quizset .cbrow{margin:0;min-height:42px}.quizset .reset{min-height:40px}
 #v-menu>.tiers{display:none}
-/* trainer button + card */
-.tbtn{height:40px;padding:0 10px 0 12px;border-radius:12px;border:0;background:#fff;color:var(--lid);font:700 14px var(--display);letter-spacing:.03em;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.18)}
-.tbtn .chev{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--lid);color:#fff;font-size:11px;transition:transform .2s}
-.tbtn:hover{transform:translateY(-1px)}
-.tbtn:active{transform:translateY(1px);box-shadow:inset 0 -1px 0 rgba(0,0,0,.18)}
-.tbtn .tdot{box-shadow:0 0 0 2px rgba(0,0,0,.12)}
-.tbtn[aria-expanded="true"]{background:var(--lid-dark);color:#fff;box-shadow:inset 0 2px 4px rgba(0,0,0,.3)}
-.tbtn[aria-expanded="true"] .chev{transform:rotate(180deg);background:#fff;color:var(--lid)}
 .bar{position:relative}
-.trainer{display:flex;flex-direction:column;gap:12px}
-.trainer h2{margin:0;font:700 20px var(--pixel)}
-.trainer .tstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.trainer .tstats div{background:var(--lcd);color:var(--lcd-fg);border:2px solid var(--lcd-line);border-radius:10px;padding:8px;text-align:center}
-.trainer .tstats b{display:block;font:700 22px var(--pixel)}
-.trainer .tstats span{font:700 10px var(--display);letter-spacing:.1em;text-transform:uppercase}
-.trainer .tiers{display:flex!important;margin:0}
-.trainer .tgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.trainer .tgrid button{padding:12px 10px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);color:var(--fg);font:700 13px var(--display);text-align:left;cursor:pointer;display:flex;align-items:center;gap:8px}
-.trainer .tgrid button b{color:var(--red);font-family:var(--pixel)}
-.trainer .tgrid button:last-child:nth-child(odd){grid-column:1/-1}
-#help .srow{display:flex;align-items:center;justify-content:space-between;font:600 15px var(--body);padding:2px 0}
-#help .srow #themeBtn,#help .srow .lang{display:flex!important}
 #help .icon-btn{background:var(--cell);color:var(--fg)}
 #help .lang{background:var(--cell)}#help .lang button{color:var(--muted)}#help .lang button[aria-pressed="true"]{background:var(--red);color:#fff}
 #help .help-acts{flex-direction:column;align-items:flex-start}
 #help .help-acts .btn{align-self:flex-end}
-.trainer .srow{display:flex;align-items:center;justify-content:space-between;font:600 14px var(--body)}
-.trainer .srow #themeBtn,.trainer .srow .lang{display:flex!important}
-.trainer .icon-btn{background:var(--cell);color:var(--fg)}
-.trainer .lang{background:var(--cell)}.trainer .lang button{color:var(--muted)}.trainer .lang button[aria-pressed="true"]{background:var(--red);color:#fff}
 /* today box */
 .today{display:grid;grid-template-columns:1fr auto;gap:10px 12px;padding:14px;border-radius:12px;background:var(--lcd);color:var(--lcd-fg);border:2px solid var(--lcd-line);box-shadow:inset 0 2px 6px rgba(0,0,0,.18)}
 .today h3{margin:0;font:700 20px var(--pixel);letter-spacing:.04em}
@@ -473,7 +450,6 @@ td.ty{background-image:linear-gradient(to top,var(--tc) 0 4px,transparent 4px)}
 .mlist .mcard:first-child{background:color-mix(in srgb,var(--red) 8%,transparent)}
 .mlist .mcard:first-child .mtxt b::after{content:none;font:700 10px var(--display);letter-spacing:.1em;color:var(--red);vertical-align:middle}
 
-@media (max-width:350px){.tbtn{padding:0 9px;gap:6px;font-size:12px}}
 
 /* close x on panels */
 .card.help{position:relative}
@@ -538,14 +514,6 @@ td.name.hasspr{text-align:center;padding-left:3px;padding-right:3px}
 .archbar button{flex:none;height:34px;padding:0 12px;border-radius:9px;border:0;background:var(--red);color:#fff;font:700 12px var(--display);cursor:pointer}
 html.arch .countdown,html.arch .cdrow,html.arch #v-menu a[href="#hilo"],html.arch .today .ibtns .archbtn{display:none!important}
 
-/* trainer card: badges + Pokédex as tappable boxes */
-.trainer .tstats{grid-template-columns:repeat(4,1fr)!important}
-.trainer .tstats .tbox{position:relative;cursor:pointer;transition:transform .1s,border-color .15s}
-.trainer .tstats .tbox::after{content:"›";position:absolute;top:2px;right:6px;font:700 14px var(--display);opacity:.55}
-.trainer .tstats .tbox:hover{border-color:var(--lcd-fg)}
-.trainer .tstats .tbox:active{transform:translateY(1px)}
-.trainer .tstats .tbox:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-@media (max-width:370px){.trainer .tstats{gap:6px}.trainer .tstats div{padding:8px 4px}.trainer .tstats span{font-size:9px;letter-spacing:.04em}}
 
 /* ===== stream mode + themed days ===== */
 .themechip{grid-column:1/-1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:0;padding:8px 10px;border-radius:9px;background:color-mix(in srgb,var(--lcd-fg) 10%,transparent);font:700 12px var(--display);letter-spacing:.03em}
@@ -678,14 +646,9 @@ html.ready .app{animation:rdxshow .22s ease both}
 </style>
 
 <div class="app">
-  <header class="bar">
-    <h1 class="brand" id="gt"><a class="home" href="../"><span class="lens" aria-hidden="true"></span><span class="leds" aria-hidden="true"><i></i><i></i><i></i></span><span data-i="title">RAMBODEX</span></a></h1>
-    <div class="bar-r">
-      <button class="icon-btn" type="button" id="themeBtn" aria-label="Switch light or dark mode"><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></button>
-      <button class="icon-btn" type="button" id="helpBtn" aria-expanded="false" aria-controls="help" aria-label="How to play">?</button>
-      <div class="lang" role="group" aria-label="Language / Sprache"><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="de" aria-pressed="false">DE</button></div>
-    </div>
-  </header>
+  <header class="bar rb-bar" id="rbBar"><h1 class="brand" id="gt"><a href="../"><span class="lens" aria-hidden="true"></span><span>RAMBODEX</span></a></h1></header>
+  <script>document.getElementById("rbBar").innerHTML=RBX.bar("quiz");</script>
+  <div hidden><button type="button" id="themeBtn"></button><div class="lang"><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="de" aria-pressed="false">DE</button></div></div>
   <section class="card help" id="help" aria-labelledby="helpT" hidden>
     <h2 id="helpT" data-i="helpT">How to play</h2>
     <label class="cbrow"><input type="checkbox" id="hintToggle"><span id="hintLblTxt">Show the hint button</span></label>
@@ -1253,15 +1216,13 @@ window.RDX_ARCH=d;document.documentElement.classList.add("arch");})();
   cbT.addEventListener("change",()=>{if(cbT.checked)root.dataset.cb="";else delete root.dataset.cb;try{localStorage.setItem("pkdl-cb",cbT.checked?"1":"0");}catch(e){}});
   const sndT=document.getElementById("soundToggle");sndT.checked=SOUND;
   sndT.addEventListener("change",()=>{SOUND=sndT.checked;try{localStorage.setItem("rdx-sound",SOUND?"1":"0");}catch(e){}if(SOUND)beep(SNDS.good);});
-  const helpEl=document.getElementById("help"),helpBtn=document.getElementById("helpBtn");
-  function setHelp(open){helpEl.hidden=!open;helpBtn.setAttribute("aria-expanded",String(open));if(open)window.scrollTo({top:0,behavior:"smooth"});
+  function setHelp(open){if(open)RBX.openSettings();else RBX.close();
     try{localStorage.setItem("pkdl-help","1");}catch(e){}}
-  helpBtn.addEventListener("click",()=>setHelp(helpEl.hidden));
-  document.getElementById("helpClose").addEventListener("click",()=>{setHelp(false);inp.focus();});
+  document.getElementById("helpClose").addEventListener("click",()=>{setHelp(false);});
   window.RDX={RS,themeFor,themeInfo:TH,theme:TH?TH.k:null,tpool:TPOOL&&TPOOL.length?TPOOL:null,beep,fx,pix,tcol,TR,get TIER(){return TIER},get SFX(){return SFX},TIERS,tierName,tierTag,findName,DEX,NBASE,STR,L,dn,ty,norm,shy,cell,num,fit,fitAll,today,dayKey,yKey,renderHints,tickCountdowns,lang:()=>LANG,applyLang,hooks:[],menuStatus:()=>{},timers:[],genHooks:[],inGen,genAll,genLabel,randBase,gsort,gens:()=>GENS,
-    firstHelp:()=>{}};
-  applyLang();helpBtn.setAttribute("aria-label",L("helpLbl"));syncTheme();
-  document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>{helpBtn.setAttribute("aria-label",L("helpLbl"));syncTheme();}));
+    firstHelp:()=>{},syncTheme};
+  applyLang();syncTheme();
+  document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",syncTheme));
   function boot(){ANS=DAILY;daily=true;guessed=[];done=false;hints=0;rows.innerHTML="";armed=false;give.textContent=L("give");tStart=Date.now();tEnd=null;
     msg.className="msg";msg.textContent="";shareNote.textContent="";shareTA.hidden=true;inp.value="";hide();
     let playedToday=stats.last===dayKey;
@@ -1854,7 +1815,7 @@ window.RDX_ARCH=d;document.documentElement.classList.add("arch");})();
 </script>
 
 <script>
-/* final layout: trainer card, today box, compact mode list */
+/* final layout: today box, compact mode list */
 (function(){
 
 const R=window.RDX,$=id=>document.getElementById(id);
@@ -1868,7 +1829,6 @@ function dayRound(m){const k=m==="classic"?"pkdl"+R.SFX:"rdx-"+m+R.SFX+"-day";le
   if(!s)return null;const day=m==="classic"?s.d:s.day;if(day!==R.dayKey||!Array.isArray(s.g))return null;return s.g.length;}
 function results(){["classic","sil","entry","stats","ability","dex"].forEach(m=>{const e=$("ms-"+m);if(!e)return;const ok=e.classList.contains("ok"),miss=e.classList.contains("miss");if(!ok&&!miss)return;
   const n=dayRound(m);if(!n)return;const fire=(e.textContent.match(/ · 🔥 \d+$/)||[""])[0];const txt=(ok?tx("solvedN")(n):tx("missedN")(n))+(ok?fire:"");if(e.textContent!==txt)e.textContent=txt;});}
-function badgeTxt(){return ($("badgeCount")||{}).textContent||"";}
 function collapsibleDiff(){const tiers=document.querySelector(".tiers");if(!tiers||tiers.querySelector(".diffbtn"))return;tiers.classList.add("collapsed");
   const b=document.createElement("button");b.type="button";b.className="diffbtn";b.setAttribute("aria-expanded","false");tiers.prepend(b);
   const paint=()=>{b.innerHTML="";const c=document.createElement("span");c.className="cap";c.textContent=tx("diff");const d=document.createElement("i");d.className="tdot "+R.TIER;
@@ -1877,27 +1837,10 @@ function collapsibleDiff(){const tiers=document.querySelector(".tiers");if(!tier
   paint();R.hooks.push(paint);}
 const onStat=f=>{const mo=new MutationObserver(f);document.querySelectorAll(".mstat,#badgeCount").forEach(e=>mo.observe(e,{childList:true,characterData:true,subtree:true}));};
 
-/* trainer card (header) */
-const br=document.querySelector(".bar-r");const tb=document.createElement("button");tb.type="button";tb.className="tbtn";tb.setAttribute("aria-expanded","false");br.appendChild(tb);
-const card=document.createElement("section");card.className="card help trainer";card.hidden=true;$("help").before(card);
-const h=document.createElement("h2");const st=document.createElement("div");st.className="tstats";
-const mk=()=>{const d=document.createElement("div");const b=document.createElement("b");const s=document.createElement("span");d.append(b,s);st.appendChild(d);return [b,s];};
-const s1=mk(),s2=mk(),s3=mk();
-const tiers=document.querySelector("#v-menu>.tiers");
-const grid=document.createElement("div");grid.className="tgrid";
-const gb=(ic,key,fn)=>{const b=document.createElement("button");b.type="button";const i=document.createElement("b");i.textContent=ic;const l=document.createElement("span");l.dataset.k=key;b.append(i,l);b.addEventListener("click",()=>{setT(false);fn();});grid.appendChild(b);};
-gb("▶","help",()=>$("howBtn").click());gb("⚙","settings",()=>$("helpBtn").click());
-const r1=document.createElement("div");r1.className="srow";const l1=document.createElement("span");l1.dataset.k="theme";r1.append(l1,$("themeBtn"));
-const r2=document.createElement("div");r2.className="srow";const l2=document.createElement("span");l2.dataset.k="lang";r2.append(l2,document.querySelector(".bar-r .lang"));
-card.append(h,st,tiers,grid);$("help").querySelector("h2").after(r1,r2);
-function setT(o){card.hidden=!o;tb.setAttribute("aria-expanded",String(o));if(o){paint();window.scrollTo({top:0,behavior:"smooth"});}}
-tb.addEventListener("click",()=>setT(card.hidden));
-
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!card.hidden)setT(false);});
 /* today box (menu) */
 const menu=$("v-menu");const box=document.createElement("div");box.className="today";$("menuT").before(box);
 const th=document.createElement("h3");const ib=document.createElement("div");ib.className="ibtns";
-const b1=document.createElement("button");b1.type="button";b1.textContent="?";b1.addEventListener("click",()=>$("howBtn").click());ib.append(b1);
+const b1=document.createElement("button");b1.type="button";b1.className="diffchip";b1.addEventListener("click",()=>RBX.openSettings());ib.append(b1);
 const DAILY=[["classic","#d8323b","mClassic"],["sil","#6b4fbb","mSil"],["hilo","#1f9e95","mHilo"],["entry","#a0522d","mEntry"],["stats","#3f8f3d","mStats"],["ability","#c74f86","mAbil"],["dex","#3b7fd4","mDex"]];
 const bars=document.createElement("div");bars.className="bars2";DAILY.forEach(([m,c])=>{const b=document.createElement("button");b.type="button";b.dataset.m=m;b.style.setProperty("--bc",c);b.addEventListener("click",()=>{location.hash=m;});bars.appendChild(b);});
 const meta=document.createElement("div");meta.className="meta";const done=document.createElement("span");const stk=document.createElement("span");meta.append(done,stk);
@@ -1907,12 +1850,9 @@ box.append(th,ib,bars,meta,cdr);
 const list=document.createElement("div");list.className="mlist";const cards=[...menu.querySelectorAll(":scope>.mcard")];cards[0].before(list);cards.forEach(c=>list.appendChild(c));
 /* keep the countdown text in the today box */
 const cd=$("cd-menu");const syncCd=()=>{cdr.innerHTML=cd.innerHTML;};new MutationObserver(syncCd).observe(cd,{childList:true,subtree:true,characterData:true});
-function paint(){const d=today();const bt=badgeTxt();const n=bt.split("/")[0]||"0";
-  tb.textContent="";const dot=document.createElement("i");dot.className="tdot "+R.TIER;const a=document.createElement("span");a.textContent="🔥 "+d.streak;const b=document.createElement("span");b.textContent="🏅 "+n;const ch=document.createElement("span");ch.className="chev";ch.setAttribute("aria-hidden","true");ch.textContent="▼";tb.append(dot,a,b,ch);
-  tb.setAttribute("aria-label",tx("trainer")+" "+a.textContent+" "+b.textContent);
-  h.textContent=tx("trainer");s1[0].textContent=d.streak;s1[1].textContent=tx("streak");s2[0].textContent=d.done+"/7";s2[1].textContent=tx("today");s3[0].textContent=n;s3[1].textContent=tx("badges");
-  document.querySelectorAll(".trainer [data-k],#help [data-k]").forEach(e=>e.textContent=tx(e.dataset.k));
-  th.textContent=tx("today");b1.setAttribute("aria-label",tx("help"));
+function paint(){const d=today();
+  b1.textContent="";const dot=document.createElement("i");dot.className="tdot "+R.TIER;const nm=document.createElement("span");nm.textContent=R.L("t_"+R.TIER);b1.append(dot,nm);
+  th.textContent=tx("today");b1.setAttribute("aria-label",tx("diff")+": "+nm.textContent);
   bars.querySelectorAll("button").forEach(e=>{const on=!!d.dm[e.dataset.m];e.className=on?"on":"";e.setAttribute("aria-label",R.L(DAILY.find(x=>x[0]===e.dataset.m)[2])+(on?" ✓":""));});results();done.textContent=tx("done")(d.done,7);stk.textContent="🔥 "+tx("streak")+": "+d.streak;syncCd();}
 R.hooks.push(paint);onStat(paint);window.addEventListener("hashchange",paint);paint();
 
@@ -1930,9 +1870,9 @@ x.addEventListener("click",()=>c.click());p.prepend(x);}})();
 <script>
 /* closing a panel goes back to where it was opened from (trainer card or settings) */
 (function(){const $=id=>document.getElementById(id);const back=new Map();let pending=null;
-document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest(".tgrid button,.tstats .tbox,#saveBtn,#tutAgain");if(!t)return;pending=t.closest(".tgrid,.tstats")?"trainer":"help";setTimeout(()=>{pending=null;},0);},true);
-const anyOpen=()=>document.querySelector(".card.help:not([hidden]),#tut:not([hidden])");
-const reopen=w=>{if(w==="trainer"){const c=document.querySelector(".trainer");if(c&&c.hidden)document.querySelector(".tbtn").click();}else if($("help").hidden)$("helpBtn").click();};
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-go],#saveBtn,#tutAgain");if(!t)return;pending=t.closest("[data-go]")?"trainer":"help";setTimeout(()=>{pending=null;},0);},true);
+const anyOpen=()=>RBX.open||document.querySelector(".card.help:not([hidden]),#tut:not([hidden])");
+const reopen=w=>w==="trainer"?RBX.openCard():RBX.openSettings();
 ["help","badgePanel","savePanel","statsPanel","genPanel","dexPanel","archPanel","tut"].forEach(id=>{const p=$(id);if(!p)return;let was=p.hidden;
  new MutationObserver(()=>{const h=p.hidden;if(h===was)return;was=h;
   if(!h){if(pending)back.set(id,pending);return;}
@@ -1976,7 +1916,7 @@ const fmtD=(dt,o)=>dt.toLocaleDateString(R.lang()==="de"?"de-DE":"en-GB",o||{wee
 /* --- catching + shiny luck --- */
 let seed=localStorage.getItem("rdx-seed");if(!seed){seed=String(Math.floor(Math.random()*1e9));try{localStorage.setItem("rdx-seed",seed);}catch(e){}}
 const isShiny=(name,ctx)=>{if(!window.RDX_SPRITES)return false;let h=2166136261;for(const c of seed+"|"+name+"|"+ctx){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0;}return h%100===0;};
-function catchP(p,shiny){const c=J("rdx-caught",{});const was=c[p.name];const v=was||{d:R.dayKey};if(shiny)v.s=1;if(!was||(shiny&&!was.s)){c[p.name]=v;W("rdx-caught",c);if(!$("dexPanel").hidden)paintDex();}}
+function catchP(p,shiny){const c=J("rdx-caught",{});const was=c[p.name];const v=was||{d:R.dayKey};if(shiny)v.s=1;if(!was||(shiny&&!was.s)){c[p.name]=v;W("rdx-caught",c);saveN();if(!$("dexPanel").hidden)paintDex();}}
 function onMsg(m){const rv=m.querySelector(":scope>.rv,:scope>.rvwrap>.rv");if(!rv||rv.dataset.done)return;rv.dataset.done="1";if(!m.classList.contains("win"))return;
   const i=+rv.dataset.idx,p=DEX[i];if(!p)return;const view=(m.closest(".play")||{}).id||"";const sh=isShiny(p.name,view+"|"+R.dayKey+"|"+(R.TIER||""));
   if(sh){const sheet=Math.floor(i/200);rv.style.backgroundImage="url(../spr/sh"+sheet+".webp)";rv.classList.add("shiny");
@@ -2000,14 +1940,8 @@ function paintDex(){const c=J("rdx-caught",{});const sp=new Map();Object.keys(c)
   gr.appendChild(frag);document.querySelectorAll("#dexPanel [data-k2],#archPanel [data-k2]").forEach(e=>e.textContent=tx(e.dataset.k2));}
 function setDex(o){$("dexPanel").hidden=!o;if(o){paintDex();window.scrollTo({top:0,behavior:"smooth"});}}
 $("dexClose").addEventListener("click",()=>setDex(false));
-const ts=document.querySelector(".trainer .tstats");
-if(ts){const tbx=(d,fn)=>{d.classList.add("tbox");d.setAttribute("role","button");d.tabIndex=0;
-    const go=()=>{const tb=document.querySelector(".tbtn");if(tb&&tb.getAttribute("aria-expanded")==="true")tb.click();fn();};
-    d.addEventListener("click",go);d.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}});};
-  tbx(ts.children[2],()=>$("badgeBtn").click());
-  const dx=document.createElement("div");const b=document.createElement("b");const l=document.createElement("span");dx.append(b,l);ts.appendChild(dx);tbx(dx,()=>setDex(true));
-  const lab=()=>{const c=J("rdx-caught",{});const sp=new Set();Object.keys(c).forEach(n=>{const p=DEX.find(x=>x.name===n);if(p)sp.add(p.num);});b.textContent=sp.size;l.textContent=tx("dexcol");};lab();R.hooks.push(lab);
-  document.querySelector(".tbtn")&&document.querySelector(".tbtn").addEventListener("click",lab);}
+const saveN=()=>{const sp=new Set();Object.keys(J("rdx-caught",{})).forEach(n=>{const p=DEX.find(x=>x.name===n);if(p)sp.add(p.num);});try{localStorage.setItem("rdx-caught-n",String(sp.size));}catch(e){}};saveN();R.hooks.push(saveN);
+RBX.on.dex=()=>setDex(true);
 
 /* --- archive --- */
 const DM=[["classic","pkdl-stats"],["sil","rdx-sil"],["hilo","rdx-hilo"],["entry","rdx-entry"],["stats","rdx-stats"],["ability","rdx-ability"],["dex","rdx-dex"]];
@@ -2139,11 +2073,11 @@ paint();})();
 <script>
 /* round 9: result card, settings sections, vibration, share as image, install hint */
 (function(){const R=window.RDX;if(!R)return;const $=id=>document.getElementById(id);const DEX=R.DEX;
-const T={en:{img:"📸 Share as image",imgSave:"Save image",imgClose:"Close",imgHint:"Long-press the image to save it, or use the button.",imgQ:"Can you guess it?",
+const T={en:{sQuiz:"Daily quizzes",img:"📸 Share as image",imgSave:"Save image",imgClose:"Close",imgHint:"Long-press the image to save it, or use the button.",imgQ:"Can you guess it?",
   solved:n=>"Solved in "+n+(n===1?" guess":" guesses"),missed:"Not solved",hscore:n=>"Score: "+n,streak:n=>"🔥 "+n+"-day streak",play:"Play free at rambodex.com",
   sGame:"Game",sDisp:"Display",sData:"Your data",vib:"Vibration",
   instT:"Add Rambodex to your home screen",instP:"One tap to your daily puzzles, even offline.",instB:"Install",instIOS:"Tap Share ⬆ then “Add to Home Screen”.",instX:"Close"},
- de:{img:"📸 Als Bild teilen",imgSave:"Bild speichern",imgClose:"Schließen",imgHint:"Bild lange drücken zum Speichern, oder nutze den Button.",imgQ:"Errätst du es?",
+ de:{sQuiz:"Tägliche Rätsel",img:"📸 Als Bild teilen",imgSave:"Bild speichern",imgClose:"Schließen",imgHint:"Bild lange drücken zum Speichern, oder nutze den Button.",imgQ:"Errätst du es?",
   solved:n=>"Gelöst mit "+n+(n===1?" Tipp":" Tipps"),missed:"Nicht gelöst",hscore:n=>n+" Punkte",streak:n=>"🔥 "+n+"-Tage-Serie",play:"Kostenlos spielen auf rambodex.com",
   sGame:"Spiel",sDisp:"Anzeige",sData:"Deine Daten",vib:"Vibration",
   instT:"Rambodex zum Startbildschirm hinzufügen",instP:"Ein Tipp zu deinen Tagesrätseln, auch offline.",instB:"Installieren",instIOS:"Tippe auf Teilen ⬆ und dann „Zum Home-Bildschirm“.",instX:"Schließen"}};
@@ -2162,13 +2096,22 @@ MODES.forEach(([m,,,,shId,msgId])=>{const sh=$(shId||m+"-share"),msg=$(msgId||m+
   const sec=k=>{const d=document.createElement("div");d.className="setsec";const t=document.createElement("h3");lab(t,k);d.appendChild(t);acts.before(d);return d;};
   const row=id=>{const e=$(id);return e?(e.closest("label")||e):null;};
   const g=sec("sGame"),d=sec("sDisp"),x=sec("sData");
-  const srows=[...h.querySelectorAll(".srow")];
-  [row("hintToggle"),row("timerToggle"),row("soundToggle")].forEach(e=>e&&g.appendChild(e));
+  [row("hintToggle"),row("timerToggle")].forEach(e=>e&&g.appendChild(e));
   if("vibrate" in navigator){const l=document.createElement("label");l.className="cbrow";const c=document.createElement("input");c.type="checkbox";c.id="vibToggle";const sp=document.createElement("span");lab(sp,"vib");l.append(c,sp);g.appendChild(l);
     let on=true;try{on=localStorage.getItem("rdx-vib")!=="0";}catch(e){}c.checked=on;c.addEventListener("change",()=>{try{localStorage.setItem("rdx-vib",c.checked?"1":"0");}catch(e){}});}
   if($("tutAgain"))g.appendChild($("tutAgain"));
-  srows.forEach(e=>d.appendChild(e));[row("cbToggle"),row("streamToggle")].forEach(e=>e&&d.appendChild(e));
-  ["saveBtn","resetStats","delAll","delNote"].forEach(id=>{const e=$(id);if(e)x.appendChild(e);});})();
+  [row("cbToggle"),row("streamToggle")].forEach(e=>e&&d.appendChild(e));
+  ["saveBtn","resetStats","delAll","delNote"].forEach(id=>{const e=$(id);if(e)x.appendChild(e);});
+  const part=document.createElement("div");part.className="quizset";const qh=document.createElement("h3");lab(qh,"sQuiz");part.append(qh,document.querySelector("#v-menu>.tiers"),g,d,x);h.appendChild(part);
+  RBX.on.settings=box=>box.appendChild(part);RBX.on.leave=()=>h.appendChild(part);
+  RBX.on.how=()=>$("howBtn").click();RBX.on.badges=()=>{if($("badgePanel").hidden)$("badgeBtn").click();};
+  RBX.on.change=(k,v)=>{if(k==="lang"){document.querySelector(`.lang button[data-l="${v}"]`).click();$("rbBar").innerHTML=RBX.bar("quiz");}
+    if(k==="theme"&&R.syncTheme)R.syncTheme();
+    if(k==="sound"){const c=$("soundToggle");c.checked=v==="1";c.dispatchEvent(new Event("change"));}};
+  document.addEventListener("click",e=>{if(e.target.closest(".tierpill")){e.preventDefault();RBX.openSettings();}});
+  const at=location.hash.slice(1),to={settings:()=>RBX.openSettings(),badges:RBX.on.badges,pokedex:()=>RBX.on.dex()}[at];
+  if(to){history.replaceState(null,"",location.pathname+location.search);setTimeout(to,60);}
+  })();
 
 /* --- vibration on right / wrong (Android) --- */
 const bar=document.querySelector(".bar");const VB={"fx-good":30,"fx-bad":70,"fx-win":[40,50,120],"fx-lose":[160]};

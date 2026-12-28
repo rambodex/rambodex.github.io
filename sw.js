@@ -1,6 +1,6 @@
 // Rambodex offline support. Bump VERSION when files change.
-const VERSION = "rambodex-v62";
-const CORE = ["./", "./quiz/", "./league/", "./count.js", "./league/style.css", "./league/data.js", "./league/game.js", "./league/titan-one.woff2", "./league/rubik.woff2", "./league/trainers.png", "./league/kanto.webp", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./favicon-32.png","./chakra-petch-500.woff2","./chakra-petch-700.woff2","./inter-400.woff2","./inter-500.woff2","./inter-600.woff2","./inter-700.woff2","./pixelify-sans-500.woff2","./pixelify-sans-700.woff2","./spr/s0.webp","./spr/s1.webp","./spr/s2.webp","./spr/s3.webp","./spr/s4.webp","./spr/s5.webp","./spr/s6.webp"];
+const VERSION = "rambodex-v63";
+const CORE = ["./", "./quiz/", "./league/", "./count.js", "./shell.js", "./shell.css", "./league/badges.webp", "./league/styles.webp", "./league/style.css", "./league/data.js", "./league/game.js", "./league/titan-one.woff2", "./league/rubik.woff2", "./league/trainers.png", "./league/kanto.webp", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./favicon-32.png","./chakra-petch-500.woff2","./chakra-petch-700.woff2","./inter-400.woff2","./inter-500.woff2","./inter-600.woff2","./inter-700.woff2","./pixelify-sans-500.woff2","./pixelify-sans-700.woff2","./spr/s0.webp","./spr/s1.webp","./spr/s2.webp","./spr/s3.webp","./spr/s4.webp","./spr/s5.webp","./spr/s6.webp"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

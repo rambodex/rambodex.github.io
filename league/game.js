@@ -36,6 +36,9 @@ const goalOf = (r, kind, i) => kind === 'league' ? TEAMS[r][i][2].reduce((a, n) 
 const KEY = 'rdx-league'; // the rdx prefix puts it into Rambodex's save codes and "delete everything"
 let save = {region: 'kanto', sound: true, style: '3d', rec: {}, shiny: {}};
 try { save = {...save, ...JSON.parse(localStorage.getItem(KEY) || '{}')}; } catch {}
+save.sound = RBX.sound; // one switch for the whole site
+// Daily wins, for the trainer card. A win from before this counter existed is counted when the page opens.
+const countDaily = () => { if (save.daily?.done === 'win' && !save.daily.counted) { save.daily.counted = true; save.days = (save.days || 0) + 1; } };
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} };
 const recKey = (r, kind, i) => `${r}.${kind}.${i}`;
 const rec = (r, kind, i) => save.rec[recKey(r, kind, i)] || {tries: 0, wins: 0, best: 0};
@@ -96,14 +99,11 @@ const TXT = {
   },
 };
 const TYPE_DE = {Rock: 'Gestein', Water: 'Wasser', Electric: 'Elektro', Grass: 'Pflanze', Poison: 'Gift', Psychic: 'Psycho', Fire: 'Feuer', Ground: 'Boden', Ice: 'Eis', Fighting: 'Kampf', Ghost: 'Geist', Dragon: 'Drache', Flying: 'Flug', Bug: 'Käfer', Normal: 'Normal', Steel: 'Stahl', Dark: 'Unlicht'};
-let lang = (navigator.language || '').toLowerCase().startsWith('de') ? 'de' : 'en';
-try { lang = localStorage.getItem('pkdl-lang') || lang; } catch {}
-if (!TXT[lang]) lang = 'en';
+let lang = RBX.lang;
 const t = () => TXT[lang];
 const monName = n => lang === 'de' ? DEX_DE[n - 1] : mon(n)[1];
 const foeName = (r, kind, i) => { if (kind === 'league') return lang === 'de' ? TEAMS_DE[r][i] : TEAMS[r][i][0]; const b = bossRow(r, i); return (b[3] ? t().mega : '') + monName(b[0]); };
 const typeName = ty => lang === 'de' ? TYPE_DE[ty] : ty;
-const langBtns = () => `<div class="lang" role="group" aria-label="${t().langs}"><button id="lang-en" data-lang="en" lang="en" aria-label="English" aria-pressed="${lang === 'en'}">EN</button><button id="lang-de" data-lang="de" lang="de" aria-label="Deutsch" aria-pressed="${lang === 'de'}">DE</button></div>`;
 
 // ---------- drawing helpers ----------
 const app = document.getElementById('app'), live = document.getElementById('live');
@@ -181,11 +181,10 @@ function home() {
   document.documentElement.style.setProperty('--c', R.color);
   const won = T.map((_, i) => rec(r, 'league', i).wins > 0), n = won.filter(Boolean).length;
   const next = won.indexOf(false), h = next < 0 ? 12 : next, type = T[h][1];
-  const face = {kanto: 25, johto: 249, hoenn: 384, sinnoh: 448}[r], styles = STYLES.filter(x => x[2] >= R.to), now = styleFor(R.to);
   const L = t(), name = foeName(r, 'league', h), role = i => i < 8 ? L.gym(i + 1) : i < 12 ? L.elite : L.champ;
   document.documentElement.lang = lang;
   app.innerHTML = `<div class="home">
-  <header class="bar"><a class="icon" id="home" href="../" aria-label="${L.start}">${ICON.back}</a><h1>${L.title}</h1>${langBtns()}${soundBtn()}</header>
+  <header class="rb-bar">${RBX.bar('league')}</header>
   ${dailyCard()}
   <nav class="tabs" aria-label="${L.region}">${Object.keys(REGIONS).map(k => `<button id="tab-${k}" data-region="${k}" aria-pressed="${k === r}">${REGIONS[k].name}</button>`).join('')}</nav>
   <div class="cols"><div>
@@ -193,9 +192,7 @@ function home() {
       <p>${next < 0 ? L.complete(R.name) : role(h) + (type === 'Champion' ? '' : ', ' + typeName(type))}</p>
       <h2>${name}</h2><p>${L.goal} <b>${goalOf(r, 'league', h)}</b></p>
       <button class="btn" id="play" data-kind="league" data-i="${h}">${next < 0 ? L.rematch : L.battle}</button></div></section>
-    <div class="two"><button class="btn alt" id="how">${L.how}</button><button class="btn alt" id="shinies">${ICON.star}${L.shinies} ${Object.keys(save.shiny).length}</button></div>
-    <div class="sec look"><h2>${L.sprites}</h2></div>
-    <div class="styles" role="group" aria-label="${L.sprites}" style="--n:${styles.length}">${styles.map(([id, label]) => `<button id="s-${id}" data-style="${id}" aria-pressed="${id === now}"><span class="mon" style="${monStyle(face, id)}"></span>${label}</button>`).join('')}</div>
+    <div class="two"><button class="btn alt" id="shinies">${ICON.star}${L.shinies} ${Object.keys(save.shiny).length}</button></div>
   </div><div>
     <div class="sec"><h2>${L.league(R.name)}</h2><p>${L.beaten(n)}</p></div>
     <div class="grid">${T.map(([, ty], i) => { const nm = foeName(r, 'league', i), g = goalOf(r, 'league', i); return `<button class="tr${won[i] ? ' won' : ''}" id="t${i}" data-kind="league" data-i="${i}" style="--t:${TYPE[ty]}" aria-label="${nm}, ${L.goal} ${g}${won[i] ? ', ' + L.isBeaten : ''}"><span class="top">${trainer(r, i)}${prize(r, i)}</span><span class="nm">${nm}<b>${g}</b>${bestOf(r, 'league', i)}</span></button>`; }).join('')}</div>
@@ -367,7 +364,7 @@ function keep(k) {
   if (g.cards.every(x => x.kept)) {
     g.done = (g.kind === 'league' ? g.total >= g.goal : g.total > g.goal) ? 'win' : 'lose';
     if (g.daily) {
-      if (g.done === 'win') { g.mine.done = 'win'; g.mine.total = g.total; }
+      if (g.done === 'win') { g.mine.done = 'win'; g.mine.total = g.total; countDaily(); }
       else { g.mine.lost.push(g.total); if (g.mine.lost.length >= HEARTS) g.mine.done = 'lose'; else g.mine.retry = true; }
       store();
     }
@@ -534,18 +531,15 @@ app.addEventListener('click', e => {
   if (b.dataset.card) return keep(+b.dataset.card);
   if (b.dataset.kind) return start(b.dataset.kind, +b.dataset.i);
   if (b.dataset.region) { save.region = b.dataset.region; store(); home(); $('#tab-' + save.region).focus({preventScroll: true}); return; }
-  if (b.dataset.style) { save.style = b.dataset.style; store(); home(); $('#s-' + save.style).focus({preventScroll: true}); return; }
-  if (b.dataset.lang) { lang = b.dataset.lang; try { localStorage.setItem('pkdl-lang', lang); } catch {} home(); $('#lang-' + lang).focus({preventScroll: true}); return; }
   if (b.id === 'share') return openShare();
   if (b.id === 'any') return openPicker();
-  if (b.id === 'how') return openGuide();
   if (b.id === 'shinies') return openShinies();
   if (b.id === 'daily') return startDaily();
   if (b.id === 'other') { home(); return openPicker(); }
   if (b.id === 'back' || b.id === 'back2') return home();
-  if (b.id === 'sound') { save.sound = !save.sound; store(); b.outerHTML = soundBtn(); $('#sound').focus({preventScroll: true}); beep(660); return; }
+  if (b.id === 'sound') { save.sound = !save.sound; RBX.setSound(save.sound); store(); b.outerHTML = soundBtn(); $('#sound').focus({preventScroll: true}); beep(660); return; }
   if (b.id === 'reset') {
-    if (Date.now() - resetArmed < 5000) { save.rec = {}; save.shiny = {}; delete save.daily; store(); resetArmed = 0; home(); window.scrollTo(0, 0); }
+    if (Date.now() - resetArmed < 5000) { save.rec = {}; save.shiny = {}; save.days = 0; delete save.daily; store(); resetArmed = 0; home(); window.scrollTo(0, 0); }
     else { resetArmed = Date.now(); b.textContent = t().resetSure; }
   }
 });
@@ -555,11 +549,24 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape') home();
 });
 
+// The shared bar, settings and trainer card (shell.js) call these.
+Object.assign(RBX.on, {
+  how: openGuide, shinies: openShinies,
+  change: (k, v) => {
+    if (k === 'lang') lang = v;
+    if (k === 'style') { save.style = v; store(); }
+    if (k === 'sound') { save.sound = v === '1'; store(); beep(660); }
+    if (k === 'lang' || k === 'style') home();
+  },
+});
+countDaily(); store();
+
 // ---------- start ----------
 // Wait a moment for the lettering and the trainers, so the first screen appears in one piece.
 Promise.race([Promise.all([need('trainers.png'), document.fonts?.load('20px "Titan One"'), document.fonts?.load('700 16px Rubik')]), new Promise(ok => setTimeout(ok, 1500))]).catch(() => {}).then(() => {
 home();
 if (!calmly()) app.firstElementChild.classList.add('first');
-if (!save.guide && !Object.keys(save.rec).length) openGuide(); // first visit
+if (location.hash === '#shinies') { history.replaceState(null, '', location.pathname + location.search); openShinies(); }
+else if (!save.guide && !Object.keys(save.rec).length) openGuide(); // first visit
 });
 }

@@ -19,8 +19,9 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .bar{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 0 10px}
 
 /* home */
+.home header.rb-bar{margin:max(14px,env(safe-area-inset-top)) -6px 12px;box-shadow:inset 0 -4px 0 #98222b,0 0 0 2px #0003}
 .home{max-width:1160px;margin:auto;padding:0 max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-.home .bar h1{font-size:24px;flex:1}
+
 .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--dark);padding:4px;border-radius:16px}
 .tabs button{min-height:46px;border-radius:12px;font-weight:700}
 .tabs [aria-pressed=true]{background:#fff;color:var(--ink)}
@@ -180,7 +181,7 @@ dialog.box::backdrop{background:#000b}
 .card.shiny{border-color:var(--gold);animation:shine 1s ease-out 2}
 @keyframes shine{50%{box-shadow:0 0 0 5px #fff,0 0 26px 8px var(--gold)}}
 @media(prefers-reduced-motion:reduce){.card.spin .mon{visibility:hidden}} /* no flicker, but it is clear that the card changes */
-.two{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.two{display:grid;gap:9px;margin-top:10px}
 .two .btn{padding-inline:8px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.1}
 .two svg{width:18px;height:18px;fill:var(--gold);flex:none}
 .daily{width:100%;display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;margin-bottom:12px;padding:0 13px 0 6px;min-height:84px;border-radius:18px;border:2px solid var(--gold);background:color-mix(in oklab,var(--t),#0d0b1c 35%);overflow:hidden}

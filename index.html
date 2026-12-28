@@ -7,8 +7,8 @@
 <script>
 // Old links such as rambodex.com/#classic keep working: they go to the quiz.
 if (/^#(classic|sil|entry|stats|ability|dex|hilo|legal|privacy|toggle-goatcounter)$/.test(location.hash)) location.replace('quiz/' + location.search + location.hash);
-try { const t = localStorage.getItem('pkdl-theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch {}
 </script>
+<link rel="stylesheet" href="shell.css"><script src="shell.js"></script>
 <meta name="description" content="Free Pokémon games: daily quizzes in 7 modes, and a challenge against every gym leader from Kanto to Sinnoh. Auch auf Deutsch: das tägliche Pokémon-Rätsel. Unofficial fan project.">
 <link rel="canonical" href="https://rambodex.com/">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c9303a">
@@ -23,15 +23,7 @@ try { const t = localStorage.getItem('pkdl-theme'); if (t === 'dark' || t === 'l
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%}
 body{margin:0;background:var(--bg);color:var(--fg);font:500 16px/1.45 Inter,system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;gap:12px;max-width:1000px;margin-inline:auto;padding:max(14px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
-header{display:flex;align-items:center;gap:10px;background:var(--lid);color:#fff;border-radius:16px 16px 6px 6px;padding:10px 12px;box-shadow:inset 0 -4px 0 var(--lid2)}
 h1,h2{margin:0;font-family:"Pixelify Sans",system-ui,sans-serif;font-weight:700;line-height:1.1}
-h1{font-size:24px;letter-spacing:.06em;flex:1}
-.lens{width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 34% 32%,#d9f0ff 0 13%,#3ea6ef 15% 62%,#1f7fc9 64%);border:3px solid #fff;box-shadow:0 0 0 2px var(--lid2)}
-button{font:700 14px Inter,system-ui,sans-serif;color:#fff;background:#0003;border:0;border-radius:10px;min-width:44px;height:44px;cursor:pointer}
-button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
-.lang{display:flex;gap:3px;padding:3px;background:#0003;border-radius:12px}
-.lang button{background:none;height:38px;border-radius:9px}
-.lang [aria-pressed=true]{background:#fff;color:#a3232b}
 main{flex:1;display:grid;gap:12px;grid-auto-rows:minmax(210px,1fr)}
 .pick{position:relative;overflow:hidden;border-radius:16px;color:#fff;text-decoration:none;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;border:3px solid #0003}
 .pick:hover,.pick:focus-visible{border-color:light-dark(#1d1c1a,#fff);outline:none}
@@ -56,14 +48,12 @@ main{flex:1;display:grid;gap:12px;grid-auto-rows:minmax(210px,1fr)}
 footer{color:var(--muted);font-size:13px;text-align:center}
 footer p{margin:0 0 4px}footer a{color:inherit;display:inline-block;padding:8px 6px}
 :focus-visible{outline:3px solid #1f7fc9;outline-offset:2px}
-@media(max-width:400px){header{gap:7px;padding-inline:9px}h1{font-size:19px;letter-spacing:.02em}.lens{width:30px;height:30px}.lang button{min-width:38px}}
-@media(min-width:760px){main{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(400px,1fr);max-height:620px}h1{font-size:28px}}
+@media(min-width:760px){main{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(400px,1fr);max-height:620px}}
 </style>
 </head>
 <body>
-<header><span class="lens" aria-hidden="true"></span><h1>RAMBODEX</h1>
-<button id="theme" type="button" aria-label="Light or dark"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
-<div class="lang" id="lang" role="group" aria-label="Language / Sprache"><button type="button" data-l="en" lang="en" aria-label="English">EN</button><button type="button" data-l="de" lang="de" aria-label="Deutsch">DE</button></div></header>
+<header class="rb-bar" id="bar"><h1 class="brand"><a href="./"><span class="lens" aria-hidden="true"></span><span>RAMBODEX</span></a></h1></header>
+<script>document.getElementById('bar').innerHTML = RBX.bar();</script>
 <main>
 <a class="pick league" id="goLeague" href="league/"><span class="art" aria-hidden="true"><span class="s" style="--x:-70%;background-position:91.667% 0"></span><span class="s" style="--x:70%;background-position:100% 66.667%"></span><span style="--x:0%;background-position:100% 100%"></span></span>
 <span class="txt"><h2><span id="lT">Pokémon League</span><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg></h2><p id="lP"></p></span></a>
@@ -79,9 +69,8 @@ footer p{margin:0 0 4px}footer a{color:inherit;display:inline-block;padding:8px 
     en: {lT: 'Pokémon League', lP: 'Beat gym leaders and boss Pokémon with random teams.', done: n => `${n} of 52 trainers beaten`, qT: 'Daily quizzes', qP: 'Guess the Pokémon in 7 modes. New every day at midnight.', fan: 'Unofficial fan project. Not affiliated with Nintendo, Game Freak or The Pokémon Company.', lg: 'Legal notice', pr: 'Privacy'},
     de: {lT: 'Pokémon-Liga', lP: 'Besiege Arenaleiter und Boss-Pokémon mit Zufallsteams.', done: n => `${n} von 52 Trainern besiegt`, qT: 'Tägliche Rätsel', qP: 'Errate das Pokémon in 7 Modi. Jeden Tag um Mitternacht neu.', fan: 'Inoffizielles Fanprojekt. Nicht verbunden mit Nintendo, Game Freak oder The Pokémon Company.', lg: 'Impressum', pr: 'Datenschutz'},
   };
-  let lang = (navigator.language || '').toLowerCase().startsWith('de') ? 'de' : 'en', won = 0;
+  let lang = RBX.lang, won = 0;
   try {
-    lang = localStorage.getItem('pkdl-lang') || lang;
     const rec = (JSON.parse(localStorage.getItem('rdx-league') || '{}').rec) || {};
     won = Object.keys(rec).filter(k => k.includes('.league.') && rec[k].wins > 0).length;
   } catch {}
@@ -90,13 +79,8 @@ footer p{margin:0 0 4px}footer a{color:inherit;display:inline-block;padding:8px 
     document.documentElement.lang = lang;
     for (const k of ['lT', 'lP', 'qT', 'qP', 'fan', 'lg', 'pr']) $(k).textContent = t[k];
     if (won) { const b = document.createElement('b'); b.textContent = t.done(won); $('lP').replaceChildren(b); }
-    for (const b of $('lang').children) b.setAttribute('aria-pressed', b.dataset.l === lang);
   };
-  $('lang').onclick = e => { const b = e.target.closest('button'); if (!b) return; lang = b.dataset.l; try { localStorage.setItem('pkdl-lang', lang); } catch {} show(); };
-  $('theme').onclick = () => {
-    const root = document.documentElement, dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
-    root.dataset.theme = dark ? 'light' : 'dark'; try { localStorage.setItem('pkdl-theme', root.dataset.theme); } catch {}
-  };
+  RBX.on.change = (k, v) => { if (k === 'lang') { lang = v; $('bar').innerHTML = RBX.bar(); show(); } };
   show();
   if ('serviceWorker' in navigator && location.hostname === 'rambodex.com') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
