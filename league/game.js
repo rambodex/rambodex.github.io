@@ -210,15 +210,6 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape') home();
 });
 
-// ---------- start, and pick a battle up again after an update ----------
-const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({game}));
-const boot = d => {
-  const g = d?.game;
-  if (g && REGIONS[g.r] && g.cards?.length === 6) {
-    game = g; const open = g.cards.some(c => c.spin); if (open) g.cards.forEach(c => { if (!c.kept) c.spin = true; });
-    fight(); if (open) spin();
-  } else home();
-};
-if (hot?.ready) hot.ready(boot); else boot(hot?.data);
+// ---------- start ----------
+home();
 }
