@@ -34,7 +34,7 @@ const goalOf = (r, kind, i) => kind === 'league' ? TEAMS[r][i][2].reduce((a, n) 
 
 // ---------- saved progress, on this device ----------
 const KEY = 'rdx-league'; // the rdx prefix puts it into Rambodex's save codes and "delete everything"
-let save = {region: 'kanto', sound: true, style: '3d', rec: {}};
+let save = {region: 'kanto', sound: true, style: '3d', rec: {}, shiny: {}};
 try { save = {...save, ...JSON.parse(localStorage.getItem(KEY) || '{}')}; } catch {}
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} };
 const recKey = (r, kind, i) => `${r}.${kind}.${i}`;
@@ -45,6 +45,9 @@ const TXT = {
   en: {
     start: 'Rambodex start page', title: 'Pokémon League', region: 'Region', sound: 'Sound', langs: 'Language',
     gym: n => `Gym ${n}`, elite: 'Elite Four', champ: 'Champion', complete: r => `${r} complete!`, goal: 'Goal', beat: 'Boss', battle: 'Battle', rematch: 'Rematch',
+    best: 'Best', newBest: 'New best score!',
+    daily: 'Daily challenge', dailySub: 'Same cards for everyone. One try a day.', dailyOn: n => `Pick ${n} of 6 is waiting for you.`, dailyDone: (a, b, w) => `${w ? 'Beaten' : 'Not beaten'}: ${a} of ${b}.`, soon: x => `Next one in ${x}.`, play: 'Play', goOn: 'Continue', see: 'Result',
+    shinies: 'Shinies', shTitle: 'Shiny collection', shCount: (n, all) => `${n} of ${all} found`, shNone: 'No shiny yet. Any Pokémon you spin can be one, with a chance of 1 in 4096.', shUnknown: 'not found yet',
     how: 'How to play', gotIt: 'Got it', shiny: 'Shiny',
     guide: (r, leg) => [
       ['Pick your opponent', 'Start with the first gym leader. Every trainer is harder than the last.'],
@@ -68,6 +71,9 @@ const TXT = {
   de: {
     start: 'Rambodex-Startseite', title: 'Pokémon-Liga', region: 'Region', sound: 'Ton', langs: 'Sprache',
     gym: n => `Arena ${n}`, elite: 'Top Vier', champ: 'Champ', complete: r => `${r} geschafft!`, goal: 'Ziel', beat: 'Boss', battle: 'Kämpfen', rematch: 'Nochmal',
+    best: 'Rekord', newBest: 'Neuer Rekord!',
+    daily: 'Tages-Challenge', dailySub: 'Dieselben Karten für alle. Ein Versuch pro Tag.', dailyOn: n => `Wahl ${n} von 6 wartet auf dich.`, dailyDone: (a, b, w) => `${w ? 'Besiegt' : 'Nicht besiegt'}: ${a} von ${b}.`, soon: x => `Die nächste kommt in ${x}.`, play: 'Spielen', goOn: 'Weiter', see: 'Ergebnis',
+    shinies: 'Shinys', shTitle: 'Shiny-Sammlung', shCount: (n, all) => `${n} von ${all} gefunden`, shNone: 'Noch kein Shiny. Jedes Pokémon, das du drehst, kann eins sein, mit einer Chance von 1 zu 4096.', shUnknown: 'noch nicht gefunden',
     how: 'So geht’s', gotIt: 'Alles klar', shiny: 'Shiny',
     guide: (r, leg) => [
       ['Such dir einen Gegner aus', 'Fang mit der ersten Arena an. Jeder Trainer ist schwerer als der davor.'],
@@ -134,7 +140,17 @@ let game = null, timers = [];
 const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 
+const bestOf = (r, kind, i) => { const b = rec(r, kind, i).best; return b ? `<small>${t().best} ${b}</small>` : ''; };
+function dailyCard() {
+  const L = t(), d = daily(), mine = save.daily?.day === d.day ? save.daily : null, mins = Math.ceil((new Date(new Date().setHours(24, 0, 0, 0)) - Date.now()) / 6e4);
+  const sub = !mine ? L.dailySub : mine.done ? L.dailyDone(mine.total, goalOf(d.r, 'league', d.i), mine.done === 'win') + ' ' + L.soon(mins > 60 ? Math.round(mins / 60) + ' h' : mins + ' min') : L.dailyOn(mine.p.length + 1);
+  return `<button class="daily${mine?.done ? ' over' : ''}" id="daily" style="--t:${TYPE[TEAMS[d.r][d.i][1]]}">${trainer(d.r, d.i)}<span><b>${L.daily}</b><i>${foeName(d.r, 'league', d.i)}, ${REGIONS[d.r].name}</i><small>${sub}</small></span><em>${!mine ? L.play : mine.done ? L.see : L.goOn}</em></button>`;
+}
+let homeDay = '';
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !game && homeDay !== today() && !document.querySelector('dialog')) home(); }); // a new day has started
+
 function home() {
+  homeDay = today();
   clearTimers(); game = null;
   const r = save.region, R = REGIONS[r], T = TEAMS[r];
   document.documentElement.style.setProperty('--c', R.color);
@@ -145,21 +161,22 @@ function home() {
   document.documentElement.lang = lang;
   app.innerHTML = `<div class="home">
   <header class="bar"><a class="icon" id="home" href="../" aria-label="${L.start}">${ICON.back}</a><h1>${L.title}</h1>${langBtns()}${soundBtn()}</header>
+  ${dailyCard()}
   <nav class="tabs" aria-label="${L.region}">${Object.keys(REGIONS).map(k => `<button id="tab-${k}" data-region="${k}" aria-pressed="${k === r}">${REGIONS[k].name}</button>`).join('')}</nav>
   <div class="cols"><div>
     <section class="hero">${trainer(r, h)}<div>
       <p>${next < 0 ? L.complete(R.name) : role(h) + (type === 'Champion' ? '' : ', ' + typeName(type))}</p>
       <h2>${name}</h2><p>${L.goal} <b>${goalOf(r, 'league', h)}</b></p>
       <button class="btn" id="play" data-kind="league" data-i="${h}">${next < 0 ? L.rematch : L.battle}</button></div></section>
-    <button class="btn alt how" id="how">${L.how}</button>
+    <div class="two"><button class="btn alt" id="how">${L.how}</button><button class="btn alt" id="shinies">${ICON.star}${L.shinies} ${Object.keys(save.shiny).length}</button></div>
     <div class="sec look"><h2>${L.sprites}</h2></div>
     <div class="styles" role="group" aria-label="${L.sprites}" style="--n:${styles.length}">${styles.map(([id, label]) => `<button id="s-${id}" data-style="${id}" aria-pressed="${id === now}"><span class="mon" style="${monStyle(face, id)}"></span>${label}</button>`).join('')}</div>
   </div><div>
     <div class="sec"><h2>${L.league(R.name)}</h2><p>${L.beaten(n)}</p></div>
-    <div class="grid">${T.map(([, ty], i) => { const nm = foeName(r, 'league', i), g = goalOf(r, 'league', i); return `<button class="tr${won[i] ? ' won' : ''}" id="t${i}" data-kind="league" data-i="${i}" style="--t:${TYPE[ty]}" aria-label="${nm}, ${L.goal} ${g}${won[i] ? ', ' + L.isBeaten : ''}"><span class="top">${trainer(r, i)}${prize(r, i)}</span><span class="nm">${nm}<b>${g}</b></span></button>`; }).join('')}</div>
+    <div class="grid">${T.map(([, ty], i) => { const nm = foeName(r, 'league', i), g = goalOf(r, 'league', i); return `<button class="tr${won[i] ? ' won' : ''}" id="t${i}" data-kind="league" data-i="${i}" style="--t:${TYPE[ty]}" aria-label="${nm}, ${L.goal} ${g}${won[i] ? ', ' + L.isBeaten : ''}"><span class="top">${trainer(r, i)}${prize(r, i)}</span><span class="nm">${nm}<b>${g}</b>${bestOf(r, 'league', i)}</span></button>`; }).join('')}</div>
   </div><div>
     <div class="sec"><h2>${L.total}</h2></div>
-    <div class="bosses">${BOSSES[r].map((b, i) => `<button class="bs${rec(r, 'boss', i).wins ? ' won' : ''}" id="b${i}" data-kind="boss" data-i="${i}"><span class="top">${bossArt(b)}</span><span class="nm">${foeName(r, 'boss', i)}<b>${b[1]}</b></span></button>`).join('')}</div>
+    <div class="bosses">${BOSSES[r].map((b, i) => `<button class="bs${rec(r, 'boss', i).wins ? ' won' : ''}" id="b${i}" data-kind="boss" data-i="${i}"><span class="top">${bossArt(b)}</span><span class="nm">${foeName(r, 'boss', i)}<b>${b[1]}</b>${bestOf(r, 'boss', i)}</span></button>`).join('')}</div>
     <button class="btn any" id="any">${L.any}<small>${L.anySub(R.name, R.to - R.from + 1)}</small></button>
     <p class="note">${L.totalRules(R.name)}</p>
   </div></div>
@@ -175,22 +192,58 @@ const pool = g => {
 const draw = (list, k) => { const a = [...list], out = []; while (k--) out.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]); return out; };
 const value = (g, c, i) => g.kind === 'league' ? bst(c.n) : mon(c.n)[2 + i];
 
+// ---------- daily challenge ----------
+// Everything comes from the date, so all players get the same opponent and the same cards. Changing this code changes the day's cards.
+const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); };
+const seeded = str => {
+  let a = 2166136261; for (const ch of str) a = Math.imul(a ^ ch.charCodeAt(0), 16777619) >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let x = Math.imul(a ^ (a >>> 15), a | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+};
+// The cards of one turn: slot k always gets the k-th card; a Pokémon you already have is replaced by the next spare one.
+const deal = (key, turn, r, kept, open) => {
+  const R = REGIONS[r], a = [], rnd = seeded(key + '/' + turn);
+  for (let n = R.from; n <= R.to; n++) if (R.legends || !LEGENDS.includes(n)) a.push(n);
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  const spare = a.slice(6).filter(n => !kept.includes(n));
+  return open.map(k => kept.includes(a[k]) ? spare.shift() : a[k]);
+};
+let dayCache;
+const daily = (day = today()) => {
+  if (dayCache?.day === day) return dayCache;
+  for (let salt = 0; ; salt++) {
+    const key = `rambodex-league-${day}-${salt}`, rnd = seeded(key), r = Object.keys(REGIONS)[Math.floor(rnd() * 4)], kept = [], open = [0, 1, 2, 3, 4, 5];
+    for (let turn = 1; turn <= 6; turn++) { const c = deal(key, turn, r, kept, open), k = c.reduce((m, n, j) => bst(n) > bst(c[m]) ? j : m, 0); kept.push(c[k]); open.splice(k, 1); }
+    const total = kept.reduce((a, n) => a + bst(n), 0), can = TEAMS[r].map((_, i) => i).filter(i => goalOf(r, 'league', i) <= total).slice(-4);
+    if (can.length === 4) return dayCache = {day, key, r, i: can[Math.floor(rnd() * can.length)]}; // always beatable: keeping the best card each time is enough
+  }
+};
+function startDaily() {
+  clearTimers();
+  const d = daily(), mine = save.daily?.day === d.day ? save.daily : {day: d.day, p: []}, R = REGIONS[d.r];
+  game = {r: d.r, kind: 'league', i: d.i, daily: d, mine, goal: goalOf(d.r, 'league', d.i), total: 0, done: mine.done || null, turn: mine.p.length, tries: 1, seen: !!mine.done, cards: Array.from({length: 6}, () => ({n: R.from, kept: false, spin: true}))};
+  mine.p.forEach(([k, n, shiny]) => { game.cards[k] = {n, kept: true, spin: false, shiny: !!shiny}; game.total += bst(n); });
+  fight();
+  if (!game.done) whenReady(R);
+}
+// wait for the picture sheet, so nothing spins empty
+const whenReady = R => { const g = game, im = new Image(); let gone = false; const go = () => { if (!gone && game === g) { gone = true; spin(); } }; im.onload = im.onerror = go; im.src = sheet(R.to); };
+
 function start(kind, i) {
   clearTimers();
   const r = save.region;
   game = {r, kind, i, goal: goalOf(r, kind, i), total: 0, round: 1, done: null, counted: false, tries: rec(r, kind, i).tries + 1, cards: Array.from({length: 6}, () => ({n: REGIONS[r].from, kept: false, spin: true}))};
   fight();
-  // wait for the picture sheet, so nothing spins empty
-  const im = new Image(); let gone = false; const go = () => { if (!gone && game) { gone = true; spin(); } };
-  im.onload = im.onerror = go; im.src = sheet(REGIONS[r].to);
+  whenReady(REGIONS[r]);
 }
+
+const dayName = day => new Date(day + 'T12:00').toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-US', {day: 'numeric', month: 'short'});
 
 function fight() {
   const g = game, league = g.kind === 'league', foe = league ? TEAMS[g.r][g.i] : bossRow(g.r, g.i);
   document.documentElement.style.setProperty('--c', league ? TYPE[foe[1]] : REGIONS[g.r].color);
   app.innerHTML = `<div class="fight">
   <header class="bar"><button class="icon" id="back" aria-label="${t().back}">${ICON.back}</button><p id="round"></p>${soundBtn()}</header>
-  <section class="foe">${league ? trainer(g.r, g.i) : bossArt(foe)}<section><h2>${league ? t().team(foeName(g.r, g.kind, g.i)) : foeName(g.r, g.kind, g.i)}<small>${t().tries(g.tries)}</small></h2>
+  <section class="foe">${league ? trainer(g.r, g.i) : bossArt(foe)}<section><h2>${league ? t().team(foeName(g.r, g.kind, g.i)) : foeName(g.r, g.kind, g.i)}<small>${g.daily ? dayName(g.daily.day) : t().tries(g.tries)}</small></h2>
   ${league ? `<div class="minis">${foe[2].map(n => `<span class="mon" role="img" aria-label="${monName(n)}" style="${monStyle(n)}"></span>`).join('')}</div>` : `<p>${t().bossRules}</p>`}</section></section>
   <div class="arena"><div class="cards">${g.cards.map((c, k) => `<button class="card" id="c${k}" data-card="${k}">${league ? '' : `<span class="slot">${t().stat[k]}</span>`}<span class="art"><span class="mon"></span><span class="tag">${ICON.star}${t().shiny}</span></span><span class="nm"></span></button>`).join('')}</div></div>
   <section class="score"><div class="nums"><p><span>${t().you}</span><b class="big" id="you"></b></p><p><span>${league ? t().goal : t().beat}</span><b class="big gold">${g.goal}</b></p></div>
@@ -222,17 +275,19 @@ function paint() {
   if (g.done) {
     const d = Math.abs(g.total - g.goal);
     say.textContent = g.done === 'win' ? (d ? (league ? L.overGoal(d) : L.overBoss(d)) : L.exact) : d ? (d <= (league ? 60 : 25) ? L.close : '') + L.short(d) : L.tie;
+    if (g.record) say.innerHTML += ` <b class="rec">${L.newBest}</b>`;
     const acts = $('.acts'), next = g.done === 'win' && league && g.i < 12 ? g.i + 1 : null;
     acts.hidden = false;
-    acts.innerHTML = (next !== null ? `<button class="btn" id="next" data-kind="league" data-i="${next}">${L.next(foeName(g.r, 'league', next))}</button>` : `<button class="btn" id="again" data-kind="${g.kind}" data-i="${g.i}">${L.again}</button>`) + `<button class="btn alt" id="share">${L.share}</button>${g.i >= 1000 ? `<button class="btn alt" id="other">${L.other}</button>` : `<button class="btn alt" id="back2">${L.all}</button>`}`;
-    if (g.done === 'win' && !$('.prize')) { $('.arena').insertAdjacentHTML('beforeend', `<div class="prize">${league ? prize(g.r, g.i) : '<span class="medal"></span>'}<h2>${L.victory}</h2></div>`); later(() => $('.prize')?.remove(), 2600); } // then show the winning team again
+    if (g.daily) acts.innerHTML = `<button class="btn" id="share">${L.share}</button><button class="btn alt" id="back2">${L.all}</button>`;
+    else acts.innerHTML = (next !== null ? `<button class="btn" id="next" data-kind="league" data-i="${next}">${L.next(foeName(g.r, 'league', next))}</button>` : `<button class="btn" id="again" data-kind="${g.kind}" data-i="${g.i}">${L.again}</button>`) + `<button class="btn alt" id="share">${L.share}</button>${g.i >= 1000 ? `<button class="btn alt" id="other">${L.other}</button>` : `<button class="btn alt" id="back2">${L.all}</button>`}`;
+    if (g.done === 'win' && !g.seen && !$('.prize')) { $('.arena').insertAdjacentHTML('beforeend', `<div class="prize">${league ? prize(g.r, g.i) : '<span class="medal"></span>'}<h2>${L.victory}</h2></div>`); later(() => $('.prize')?.remove(), 2600); } // then show the winning team again
   } else if (need <= 0) say.textContent = L.reached;
   else if (left === 6) say.textContent = league ? L.keep1 : L.keepStat;
   else say.textContent = L.need(need, Math.ceil(need / left));
 }
 
 function spin() {
-  const g = game, turn = g.turn = (g.turn || 0) + 1, open = g.cards.map((c, k) => k).filter(k => !g.cards[k].kept), list = pool(g), land = draw(list, open.length);
+  const g = game, turn = g.turn = (g.turn || 0) + 1, open = g.cards.map((c, k) => k).filter(k => !g.cards[k].kept), list = pool(g), land = g.daily ? deal(g.daily.key, turn, g.r, g.cards.filter(c => c.kept).map(c => c.n), open) : draw(list, open.length);
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   open.forEach((k, j) => {
     const c = g.cards[k]; c.spin = true; c.target = land[j]; c.shiny = Math.random() < 1 / SHINY; c.wait = c.shiny;
@@ -243,7 +298,7 @@ function spin() {
       if (game !== g || g.turn !== turn) return;
       const ran = Date.now() - t0;
       if (ran >= stop && !(c.wait && ran < stop + 1500)) {
-        c.spin = false; c.n = c.target; paintCard(k); $('#c' + k).classList.add('land'); if (c.shiny) sparkle(); else beep(300 + j * 40, .05);
+        c.spin = false; c.n = c.target; paintCard(k); $('#c' + k).classList.add('land'); if (c.shiny) { sparkle(); save.shiny[c.n] = (save.shiny[c.n] || 0) + 1; store(); } else beep(300 + j * 40, .05);
         if (!g.cards.some(x => x.spin)) {
           live.textContent = open.map(q => (g.kind === 'boss' ? t().stat[q] + ' ' : '') + monName(g.cards[q].n) + (g.cards[q].shiny ? ' (' + t().shiny + ')' : '')).join(', ');
           if (open.length === 1) later(() => { if (game === g && g.turn === turn) keep(open[0]); }, calm ? 200 : 650);
@@ -261,12 +316,16 @@ function keep(k) {
   const g = game, c = g.cards[k];
   if (g.done || c.kept || c.spin) return; // the others may still be spinning: they start again
   c.kept = true; g.total += value(g, c, k);
-  if (!g.counted) { g.counted = true; const q = rec(g.r, g.kind, g.i); save.rec[recKey(g.r, g.kind, g.i)] = {...q, tries: q.tries + 1}; store(); }
+  if (g.daily) { g.mine.p.push([k, c.n, c.shiny ? 1 : 0]); save.daily = g.mine; store(); }
+  else if (!g.counted) { g.counted = true; const q = rec(g.r, g.kind, g.i); save.rec[recKey(g.r, g.kind, g.i)] = {...q, tries: q.tries + 1}; store(); }
   $('#c' + k).classList.add('new'); beep(660, .08); beep(880, .1, .07);
   if (g.cards.every(x => x.kept)) {
     g.done = (g.kind === 'league' ? g.total >= g.goal : g.total > g.goal) ? 'win' : 'lose';
-    const q = rec(g.r, g.kind, g.i);
-    save.rec[recKey(g.r, g.kind, g.i)] = {...q, wins: q.wins + (g.done === 'win'), best: Math.max(q.best, g.total)}; store();
+    if (g.daily) { g.mine.done = g.done; g.mine.total = g.total; store(); }
+    else {
+      const q = rec(g.r, g.kind, g.i); g.record = q.best > 0 && g.total > q.best;
+      save.rec[recKey(g.r, g.kind, g.i)] = {...q, wins: q.wins + (g.done === 'win'), best: Math.max(q.best, g.total)}; store();
+    }
     tune(g.done === 'win' ? [523, 659, 784, 1047, 784, 1047] : [392, 330, 262]);
     paint(); live.textContent = `${g.done === 'win' ? t().victory : t().lost + '.'} ${g.total} / ${g.goal}`;
   } else { paint(); spin(); }
@@ -295,7 +354,7 @@ function openPicker() {
   const L = t(), r = save.region, {from, to} = REGIONS[r], all = Array.from({length: to - from + 1}, (_, k) => from + k);
   const plain = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const won = n => rec(r, 'boss', bossIndex(r, n)).wins > 0;
-  const d = document.createElement('dialog'); d.id = 'picker'; d.setAttribute('aria-labelledby', 'pickT');
+  const d = document.createElement('dialog'); d.id = 'picker'; d.className = 'box'; d.setAttribute('aria-labelledby', 'pickT');
   d.innerHTML = `<div class="phead"><h2 id="pickT">${L.pickTitle}</h2><button class="icon" id="shutPick" aria-label="${L.close2}">${ICON.close}</button>
   <input id="find" type="search" placeholder="${L.find}" aria-label="${L.find}" autocomplete="off" spellcheck="false" enterkeyhint="search">
   <div class="sorts"><button data-sort="strong">${L.strong}</button><button data-sort="order">${L.order}</button></div></div>
@@ -319,6 +378,25 @@ function openPicker() {
   document.body.append(d); fill(); d.showModal(); $('#shutPick', d).focus({preventScroll: true});
 }
 
+// ---------- shiny collection ----------
+function openShinies() {
+  if (document.getElementById('shinyBox')) return;
+  const L = t(), found = n => save.shiny[n], count = Object.keys(save.shiny).length;
+  let r = save.region; if (count && !Object.keys(save.shiny).some(n => region(+n) === r)) r = region(+Object.keys(save.shiny)[0]);
+  const d = document.createElement('dialog'); d.id = 'shinyBox'; d.className = 'box'; d.setAttribute('aria-labelledby', 'shT');
+  const fill = () => {
+    const {from, to} = REGIONS[r], all = Array.from({length: to - from + 1}, (_, k) => from + k);
+    $('.sorts', d).innerHTML = Object.keys(REGIONS).map(k => `<button data-r="${k}" aria-pressed="${k === r}">${REGIONS[k].name}</button>`).join('');
+    $('.pcount', d).textContent = count ? `${REGIONS[r].name}: ${L.shCount(all.filter(found).length, all.length)}` : L.shNone;
+    $('.plist', d).innerHTML = [...all.filter(found), ...all.filter(n => !found(n))].map(n => `<div class="pk${found(n) ? ' won' : ' no'}"${found(n) ? '' : ` role="img" aria-label="${monName(n)}, ${L.shUnknown}"`}><span class="mon" style="${found(n) ? shinyStyle(n) : monStyle(n)}"></span>${found(n) ? monName(n) + (found(n) > 1 ? ` ×${found(n)}` : '') : '???'}</div>`).join('');
+    $('.plist', d).scrollTop = 0;
+  };
+  d.innerHTML = `<div class="phead"><h2 id="shT">${L.shTitle}<small>${L.shCount(count, DEX.length)}</small></h2><button class="icon" id="shutShinies" aria-label="${L.close2}">${ICON.close}</button><div class="sorts four"></div></div><p class="pcount"></p><div class="plist" tabindex="0"></div>`;
+  d.addEventListener('click', e => { const b = e.target.closest('button'); if (e.target === d || b?.id === 'shutShinies') return d.close(); if (b?.dataset.r) { r = b.dataset.r; fill(); $(`[data-r=${r}]`, d).focus({preventScroll: true}); } });
+  d.addEventListener('close', () => { d.remove(); $('#shinies')?.focus({preventScroll: true}); });
+  document.body.append(d); fill(); d.showModal(); $('#shutShinies', d).focus({preventScroll: true});
+}
+
 // ---------- share picture ----------
 const LINK = 'https://rambodex.com/league/';
 const loadImg = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
@@ -328,7 +406,7 @@ async function picture(g) {
   const league = g.kind === 'league', foe = foeName(g.r, g.kind, g.i), b = league ? null : bossRow(g.r, g.i), L = t();
   const color = league ? TYPE[TEAMS[g.r][g.i][1]] : REGIONS[g.r].color, deep = css(`color-mix(in srgb, ${color}, #0d0b1c 72%)`);
   const flat = b && (b[2] < 0 || (!b[3] && styleFor(b[0]) !== '3d')), sheets = {};
-  const need = [...new Set([...g.cards.map(c => c.shiny ? shinySheet(c.n) : sheet(c.n)), league ? 'trainers.png' : flat ? sheet(b[0]) : 'bosses.webp', ...(league && g.i < 8 ? ['badges.webp'] : [])])];
+  const need = [...new Set([...(g.daily ? [] : g.cards.map(c => c.shiny ? shinySheet(c.n) : sheet(c.n))), league ? 'trainers.png' : flat ? sheet(b[0]) : 'bosses.webp', ...(league && g.i < 8 ? ['badges.webp'] : [])])];
   await Promise.all([...need.map(async u => { sheets[u] = await loadImg(u); }), document.fonts.load('40px "Titan One"'), document.fonts.load('700 30px Rubik')]);
   const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const x = cv.getContext('2d'), box = (X, Y, w, h, rad, fill) => { x.fillStyle = fill; x.beginPath(); x.roundRect(X, Y, w, h, rad); x.fill(); };
@@ -347,7 +425,7 @@ async function picture(g) {
   box(40, 40, 1000, 330, 36, deep);
   if (league) part('trainers.png', 13, 4, REGIONS[g.r].row * 13 + g.i, 62, 62, 300, false);
   else if (flat) monAt(b[0], 72, 65, 280); else part('bosses.webp', 4, 3, b[2], 72, 65, 280, true);
-  text(L.title, 390, 118, 34, 'rgba(255,255,255,.85)', 'left', 600, 'Rubik');
+  text(g.daily ? `${L.daily}, ${dayName(g.daily.day)}` : L.title, 390, 118, 34, 'rgba(255,255,255,.85)', 'left', 600, 'Rubik');
   text(g.done === 'win' ? L.iBeat(foe) : L.almost(foe), 390, 196, 66, '#fff', 'left', g.done === 'win' && league && g.i < 8 ? 500 : 620);
   if (g.done === 'win' && league && g.i < 8) part('badges.webp', 8, 4, REGIONS[g.r].row * 8 + g.i, 905, 66, 112, true);
   text(String(g.total), 390, 330, 104, g.done === 'win' ? '#5ee787' : '#fff', 'left', 330);
@@ -356,6 +434,10 @@ async function picture(g) {
   g.cards.forEach((c, k) => {
     const X = 40 + k % 3 * 340, Y = 400 + Math.floor(k / 3) * 330;
     box(X, Y, 320, 310, 28, '#ffd23e'); box(X + 7, Y + 7, 306, 236, 22, '#fff');
+    if (g.daily) { // no names: friends may still have to play these cards
+      text('?', X + 160, Y + 190, 170, color, 'center'); if (c.shiny) { box(X + 16, Y + 192, 104, 42, 12, '#17132b'); text(L.shiny, X + 68, Y + 222, 26, '#ffd23e', 'center', 96, 'Rubik'); }
+      text(String(value(g, c, k)), X + 160, Y + 292, 42, '#17132b', 'center'); return;
+    }
     if (c.shiny) box(X + 7, Y + 7, 306, 236, 22, '#fff0b8');
     monAt(c.n, X + 52, Y + 17, 216, c.shiny);
     if (c.shiny) { box(X + 16, Y + 192, 104, 42, 12, '#17132b'); text(L.shiny, X + 68, Y + 222, 26, '#ffd23e', 'center', 96, 'Rubik'); }
@@ -372,7 +454,7 @@ async function picture(g) {
 
 async function openShare() {
   const g = game; if (!g?.done || document.getElementById('sheet')) return;
-  const L = t(), foe = foeName(g.r, g.kind, g.i), msg = `${g.done === 'win' ? L.iBeat(foe) + ' ' : ''}${L.can(foe)}`;
+  const L = t(), foe = foeName(g.r, g.kind, g.i), msg = `${g.daily ? `${L.daily}, ${dayName(g.daily.day)}: ` : ''}${g.done === 'win' ? L.iBeat(foe) + ' ' : ''}${L.can(foe)}`;
   const d = document.createElement('dialog'); d.id = 'sheet'; d.setAttribute('aria-label', L.shareTitle);
   d.innerHTML = `<h2>${L.shareTitle}</h2><div class="shot"><p>${L.making}</p></div><div class="sact"></div><p class="snote" role="status"></p><button class="btn alt" id="shutShare">${L.close2}</button>`;
   document.body.append(d); d.showModal();
@@ -407,11 +489,13 @@ app.addEventListener('click', e => {
   if (b.id === 'share') return openShare();
   if (b.id === 'any') return openPicker();
   if (b.id === 'how') return openGuide();
+  if (b.id === 'shinies') return openShinies();
+  if (b.id === 'daily') return startDaily();
   if (b.id === 'other') { home(); return openPicker(); }
   if (b.id === 'back' || b.id === 'back2') return home();
   if (b.id === 'sound') { save.sound = !save.sound; store(); b.outerHTML = soundBtn(); $('#sound').focus({preventScroll: true}); beep(660); return; }
   if (b.id === 'reset') {
-    if (Date.now() - resetArmed < 5000) { save.rec = {}; store(); resetArmed = 0; home(); window.scrollTo(0, 0); }
+    if (Date.now() - resetArmed < 5000) { save.rec = {}; save.shiny = {}; delete save.daily; store(); resetArmed = 0; home(); window.scrollTo(0, 0); }
     else { resetArmed = Date.now(); b.textContent = t().resetSure; }
   }
 });
