@@ -46,7 +46,7 @@ const TXT = {
     start: 'Rambodex start page', title: 'Pokémon League', region: 'Region', sound: 'Sound', langs: 'Language',
     gym: n => `Gym ${n}`, elite: 'Elite Four', champ: 'Champion', complete: r => `${r} complete!`, goal: 'Goal', beat: 'Boss', battle: 'Battle', rematch: 'Rematch',
     best: 'Best', newBest: 'New best score!',
-    daily: 'Daily challenge', dailySub: 'Same cards for everyone. One try a day.', dailyOn: n => `Pick ${n} of 6 is waiting for you.`, dailyDone: (a, b, w) => `${w ? 'Beaten' : 'Not beaten'}: ${a} of ${b}.`, soon: x => `Next one in ${x}.`, play: 'Play', goOn: 'Continue', see: 'Result',
+    daily: 'Daily challenge', dailySub: 'Same cards for everyone. 3 hearts a day.', dailyOn: n => `Pick ${n} of 6 is waiting for you.`, dailyDone: (a, b, w) => w ? `Beaten: ${a} of ${b}.` : `Not beaten. Best try: ${a} of ${b}.`, hearts: n => n === 1 ? '1 heart left' : `${n} hearts left`, sameCards: 'The same cards come again.', onTry: n => ` on try ${n} of 3`, soon: x => `Next one in ${x}.`, play: 'Play', goOn: 'Continue', see: 'Result',
     shinies: 'Shinies', shTitle: 'Shiny collection', shCount: (n, all) => `${n} of ${all} found`, shNone: 'No shiny yet. Any Pokémon you spin can be one, with a chance of 1 in 4096.', shUnknown: 'not found yet',
     how: 'How to play', gotIt: 'Got it', shiny: 'Shiny',
     guide: (r, leg) => [
@@ -72,7 +72,7 @@ const TXT = {
     start: 'Rambodex-Startseite', title: 'Pokémon-Liga', region: 'Region', sound: 'Ton', langs: 'Sprache',
     gym: n => `Arena ${n}`, elite: 'Top Vier', champ: 'Champ', complete: r => `${r} geschafft!`, goal: 'Ziel', beat: 'Boss', battle: 'Kämpfen', rematch: 'Nochmal',
     best: 'Rekord', newBest: 'Neuer Rekord!',
-    daily: 'Tages-Challenge', dailySub: 'Dieselben Karten für alle. Ein Versuch pro Tag.', dailyOn: n => `Wahl ${n} von 6 wartet auf dich.`, dailyDone: (a, b, w) => `${w ? 'Besiegt' : 'Nicht besiegt'}: ${a} von ${b}.`, soon: x => `Die nächste kommt in ${x}.`, play: 'Spielen', goOn: 'Weiter', see: 'Ergebnis',
+    daily: 'Tages-Challenge', dailySub: 'Dieselben Karten für alle. 3 Herzen pro Tag.', dailyOn: n => `Wahl ${n} von 6 wartet auf dich.`, dailyDone: (a, b, w) => w ? `Besiegt: ${a} von ${b}.` : `Nicht besiegt. Bester Versuch: ${a} von ${b}.`, hearts: n => n === 1 ? 'Noch 1 Herz' : `Noch ${n} Herzen`, sameCards: 'Es kommen dieselben Karten.', onTry: n => ` im ${n}. von 3 Versuchen`, soon: x => `Die nächste kommt in ${x}.`, play: 'Spielen', goOn: 'Weiter', see: 'Ergebnis',
     shinies: 'Shinys', shTitle: 'Shiny-Sammlung', shCount: (n, all) => `${n} von ${all} gefunden`, shNone: 'Noch kein Shiny. Jedes Pokémon, das du drehst, kann eins sein, mit einer Chance von 1 zu 4096.', shUnknown: 'noch nicht gefunden',
     how: 'So geht’s', gotIt: 'Alles klar', shiny: 'Shiny',
     guide: (r, leg) => [
@@ -115,6 +115,7 @@ const prize = (r, i) => i < 8 ? `<span class="badge" style="background-image:url
 const bossArt = ([n, , i, mega]) => i < 0 || (!mega && styleFor(n) !== '3d') ? `<span class="boss" style="${monStyle(n)}"></span>` : `<span class="boss" style="background-image:url(bosses.webp);background-size:400% 300%;background-position:${cell(i, 4, 3)}"></span>`;
 const ICON = {
   close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  heart: '<svg viewBox="0 0 24 24"><path d="M12 21C5 15.5 2 12 2 8a5.3 5.3 0 0 1 10-2.4A5.3 5.3 0 0 1 22 8c0 4-3 7.5-10 13z"/></svg>',
   star: '<svg viewBox="0 0 24 24"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/></svg>',
   back: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
   on: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg>',
@@ -142,9 +143,10 @@ const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 
 const bestOf = (r, kind, i) => { const b = rec(r, kind, i).best; return b ? `<small>${t().best} ${b}</small>` : ''; };
 function dailyCard() {
-  const L = t(), d = daily(), mine = save.daily?.key === d.key ? save.daily : null, mins = Math.ceil((new Date(new Date().setHours(24, 0, 0, 0)) - Date.now()) / 6e4);
-  const sub = !mine ? L.dailySub : mine.done ? L.dailyDone(mine.total, goalOf(d.r, 'boss', d.i), mine.done === 'win') + ' ' + L.soon(mins > 60 ? Math.round(mins / 60) + ' h' : mins + ' min') : L.dailyOn(mine.p.length + 1);
-  return `<button class="daily${mine?.done ? ' over' : ''}" id="daily" style="--t:${REGIONS[d.r].color}">${bossArt(bossRow(d.r, d.i))}<span><b>${L.daily}</b><i>${foeName(d.r, 'boss', d.i)}, ${REGIONS[d.r].name}</i><small>${sub}</small></span><em>${!mine ? L.play : mine.done ? L.see : L.goOn}</em></button>`;
+  const L = t(), d = daily(), mine = myDaily(d), left = HEARTS - mine.lost.length, mins = Math.ceil((new Date(new Date().setHours(24, 0, 0, 0)) - Date.now()) / 6e4);
+  const sub = mine.done ? L.dailyDone(mine.done === 'win' ? mine.total : Math.max(...mine.lost), goalOf(d.r, 'boss', d.i), mine.done === 'win') + ' ' + L.soon(mins > 60 ? Math.round(mins / 60) + ' h' : mins + ' min')
+    : mine.p.length && !mine.retry ? L.dailyOn(mine.p.length + 1) : mine.lost.length ? L.sameCards : L.dailySub;
+  return `<button class="daily${mine.done ? ' over' : ''}" id="daily" style="--t:${REGIONS[d.r].color}">${bossArt(bossRow(d.r, d.i))}<span><b>${L.daily}</b><i>${foeName(d.r, 'boss', d.i)}, ${REGIONS[d.r].name}</i>${heartRow(left)}<small>${sub}</small></span><em>${mine.done ? L.see : mine.p.length || mine.lost.length ? L.goOn : L.play}</em></button>`;
 }
 let homeDay = '';
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !game && homeDay !== today() && !document.querySelector('dialog')) home(); }); // a new day has started
@@ -227,9 +229,14 @@ const daily = (day = today()) => {
     if (can.length) return dayCache = {day, key, r, i: can[Math.floor(rnd() * can.length)][0]};
   }
 };
+// Three hearts a day: a lost game costs one, and every try has the same cards.
+const HEARTS = 3;
+const myDaily = d => save.daily?.key === d.key && save.daily.lost ? save.daily : {key: d.key, p: [], lost: []};
+const heartRow = left => `<span class="hearts" role="img" aria-label="${t().hearts(left)}">${Array.from({length: HEARTS}, (_, i) => `<span${i < left ? '' : ' class="gone"'}>${ICON.heart}</span>`).join('')}</span>`;
 function startDaily() {
   clearTimers();
-  const d = daily(), mine = save.daily?.key === d.key ? save.daily : {key: d.key, p: []}, R = REGIONS[d.r];
+  const d = daily(), mine = myDaily(d), R = REGIONS[d.r];
+  if (mine.retry) { mine.p = []; mine.retry = false; }
   game = {r: d.r, kind: 'boss', i: d.i, daily: d, mine, goal: goalOf(d.r, 'boss', d.i), total: 0, done: mine.done || null, turn: mine.p.length, tries: 1, seen: !!mine.done, cards: Array.from({length: 6}, () => ({n: R.from, kept: false, spin: true}))};
   mine.p.forEach(([k, n, shiny]) => { game.cards[k] = {n, kept: true, spin: false, shiny: !!shiny}; game.total += value(game, game.cards[k], k); });
   fight();
@@ -278,7 +285,7 @@ function paint() {
   const g = game, L = t(), league = g.kind === 'league', left = g.cards.filter(c => !c.kept).length;
   g.cards.forEach((_, k) => paintCard(k));
   $('#you').textContent = g.total;
-  $('#round').textContent = g.done ? L.result : L.pick(Math.min(6, 7 - left));
+  $('#round').innerHTML = (g.done ? L.result : L.pick(Math.min(6, 7 - left))) + (g.daily ? heartRow(HEARTS - g.mine.lost.length) : '');
   const tr = $('.track'); tr.firstElementChild.style.width = Math.min(100, g.total / g.goal * 100) + '%';
   tr.className = 'track ' + (g.done || '');
   const need = g.goal - g.total + (g.kind === 'boss' ? 1 : 0), say = $('#say');
@@ -288,7 +295,8 @@ function paint() {
     if (g.record) say.innerHTML += ` <b class="rec">${L.newBest}</b>`;
     const acts = $('.acts'), next = g.done === 'win' && league && g.i < 12 ? g.i + 1 : null;
     acts.hidden = false;
-    if (g.daily) acts.innerHTML = `<button class="btn" id="share">${L.share}</button><button class="btn alt" id="back2">${L.all}</button>`;
+    if (g.daily && !g.mine.done) { say.textContent += ` ${L.hearts(HEARTS - g.mine.lost.length)}.`; acts.innerHTML = `<button class="btn" id="daily">${L.again}</button><button class="btn alt" id="back2">${L.all}</button>`; }
+    else if (g.daily) acts.innerHTML = `<button class="btn" id="share">${L.share}</button><button class="btn alt" id="back2">${L.all}</button>`;
     else acts.innerHTML = (next !== null ? `<button class="btn" id="next" data-kind="league" data-i="${next}">${L.next(foeName(g.r, 'league', next))}</button>` : `<button class="btn" id="again" data-kind="${g.kind}" data-i="${g.i}">${L.again}</button>`) + `<button class="btn alt" id="share">${L.share}</button>${g.i >= 1000 ? `<button class="btn alt" id="other">${L.other}</button>` : `<button class="btn alt" id="back2">${L.all}</button>`}`;
     if (g.done === 'win' && !g.seen && !$('.prize')) { $('.arena').insertAdjacentHTML('beforeend', `<div class="prize">${league ? prize(g.r, g.i) : '<span class="medal"></span>'}<h2>${L.victory}</h2></div>`); later(() => $('.prize')?.remove(), 2600); } // then show the winning team again
   } else if (need <= 0) say.textContent = L.reached;
@@ -331,7 +339,11 @@ function keep(k) {
   $('#c' + k).classList.add('new'); beep(660, .08); beep(880, .1, .07);
   if (g.cards.every(x => x.kept)) {
     g.done = (g.kind === 'league' ? g.total >= g.goal : g.total > g.goal) ? 'win' : 'lose';
-    if (g.daily) { g.mine.done = g.done; g.mine.total = g.total; store(); }
+    if (g.daily) {
+      if (g.done === 'win') { g.mine.done = 'win'; g.mine.total = g.total; }
+      else { g.mine.lost.push(g.total); if (g.mine.lost.length >= HEARTS) g.mine.done = 'lose'; else g.mine.retry = true; }
+      store();
+    }
     else {
       const q = rec(g.r, g.kind, g.i); g.record = q.best > 0 && g.total > q.best;
       save.rec[recKey(g.r, g.kind, g.i)] = {...q, wins: q.wins + (g.done === 'win'), best: Math.max(q.best, g.total)}; store();
@@ -435,7 +447,8 @@ async function picture(g) {
   box(40, 40, 1000, 330, 36, deep);
   if (league) part('trainers.png', 13, 4, REGIONS[g.r].row * 13 + g.i, 62, 62, 300, false);
   else if (flat) monAt(b[0], 72, 65, 280); else part('bosses.webp', 4, 3, b[2], 72, 65, 280, true);
-  text(g.daily ? `${L.daily}, ${dayName(g.daily.day)}` : L.title, 390, 118, 34, 'rgba(255,255,255,.85)', 'left', 600, 'Rubik');
+  text(g.daily ? `${L.daily}, ${dayName(g.daily.day)}` : L.title, 390, 118, 34, 'rgba(255,255,255,.85)', 'left', g.daily ? 430 : 600, 'Rubik');
+  if (g.daily) for (let i = 0; i < HEARTS; i++) { x.save(); x.translate(846 + i * 56, 82); x.scale(2.1, 2.1); x.fillStyle = i < HEARTS - g.mine.lost.length ? '#ff5470' : 'rgba(255,255,255,.22)'; x.fill(new Path2D(ICON.heart.match(/ d="([^"]+)/)[1])); x.restore(); }
   text(g.done === 'win' ? L.iBeat(foe) : L.almost(foe), 390, 196, 66, '#fff', 'left', g.done === 'win' && league && g.i < 8 ? 500 : 620);
   if (g.done === 'win' && league && g.i < 8) part('badges.webp', 8, 4, REGIONS[g.r].row * 8 + g.i, 905, 66, 112, true);
   text(String(g.total), 390, 330, 104, g.done === 'win' ? '#5ee787' : '#fff', 'left', 330);
@@ -464,7 +477,7 @@ async function picture(g) {
 
 async function openShare() {
   const g = game; if (!g?.done || document.getElementById('sheet')) return;
-  const L = t(), foe = foeName(g.r, g.kind, g.i), msg = `${g.daily ? `${L.daily}, ${dayName(g.daily.day)}: ` : ''}${g.done === 'win' ? L.iBeat(foe) + ' ' : ''}${L.can(foe)}`;
+  const L = t(), foe = foeName(g.r, g.kind, g.i), msg = `${g.daily ? `${L.daily}, ${dayName(g.daily.day)}: ` : ''}${g.done === 'win' ? (g.daily ? L.iBeat(foe).replace('!', L.onTry(g.mine.lost.length + 1) + '!') : L.iBeat(foe)) + ' ' : ''}${L.can(foe)}`;
   const d = document.createElement('dialog'); d.id = 'sheet'; d.setAttribute('aria-label', L.shareTitle);
   d.innerHTML = `<h2>${L.shareTitle}</h2><div class="shot"><p>${L.making}</p></div><div class="sact"></div><p class="snote" role="status"></p><button class="btn alt" id="shutShare">${L.close2}</button>`;
   document.body.append(d); d.showModal();

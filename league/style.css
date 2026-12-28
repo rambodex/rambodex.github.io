@@ -198,3 +198,9 @@ dialog.box::backdrop{background:#000b}
 .pk.no{color:#fff9}.pk.no .mon{filter:brightness(0) invert(1);opacity:.24}
 @media(max-width:380px){.daily{grid-template-columns:58px minmax(0,1fr) auto;gap:7px;padding-right:9px}.daily .boss{width:56px;margin-left:1px}.daily span b{font-size:15.5px}.daily i{font-size:14px}.daily small{font-size:12.5px}.daily em{padding:10px 9px;font-size:14px}.two .btn{font-size:15px}.sorts button{font-size:14px}}
 @media(max-height:500px){.sorts.four{grid-row:auto}}
+.hearts{display:inline-flex;gap:3px;vertical-align:-3px}
+.hearts span{display:block;line-height:0}
+.hearts svg{width:19px;height:19px;fill:#ff5470}
+.hearts .gone svg{fill:#ffffff3d}
+.daily .hearts{display:flex;margin:3px 0 2px}.daily .hearts svg{width:16px;height:16px}
+#round .hearts{margin-left:10px}
