@@ -110,3 +110,5 @@ div.rb-tile{border-color:transparent}button.rb-tile{cursor:pointer}button.rb-til
 .rb-toast i{flex:none;width:48px;height:34px;border-radius:8px;background:var(--cb)}
 @keyframes rbDrop{from{opacity:0;transform:translateY(-30px)}}
 @media(prefers-reduced-motion:reduce){.rb-toast,.rb-colors .no{animation:none}}
+.rb-colors [data-color=red]{grid-column:1/-1;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}.rb-colors [data-color=red] i{grid-row:1/3;width:96px;height:52px;margin:0}
+.rb-colors [data-color=red] b{align-self:end}.rb-colors [data-color=red] small{align-self:start}

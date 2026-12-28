@@ -15,9 +15,9 @@ const RBX = (() => {
       hints: 'Hint button', noHints: 'Hint button (not in Ultra Ball)', timer: 'Timer', vib: 'Vibration', cb: 'Colour-blind friendly colours', stream: 'Stream mode: bigger, answers hidden, chat timer',
       move: 'Move to another phone', move1: 'On this phone: copy your save code and send it to yourself.', copy: 'Copy save code', copied: 'Copied. Now send it to yourself.', manual: 'Copy the code above.', move2: 'On the new phone: paste the code here. It replaces the progress there.', paste: 'Paste your save code', load: 'Load save code', sure: 'Tap again to replace the progress on this phone', bad: 'That code doesn’t look right. Copy the whole code and try again.', loaded: 'Progress loaded!',
       del: 'Delete', delQuiz: 'Delete quiz progress', delLeague: 'Delete League progress', delAll: 'Delete everything', delSure: 'Tap again to delete', deleted: 'Deleted.',
-      colors: 'Card color', colorsTxt: 'Reach milestones in the League and the quizzes to unlock colors. Tap one to use it.', unlocked: (a, b) => `${a} of ${b} unlocked`, locked: 'locked', newOne: 'New', newColor: n => `New card color: ${n}`,
+      colors: 'Card color', colorsTxt: 'Reach milestones in the League and the quizzes to unlock colors. Tap one to use it.', unlocked: (a, b) => `${a} of ${b} unlocked`, newOne: 'New', newColor: n => `New card color: ${n}`, newStripes: n => `${n} now has stripes`, regions: 'Regions', special: 'Special',
       all: 'All', won: 'Earned', open: 'Missing', earned: d => `Earned ${d}`, noBadge: 'No badges yet. Solve a quiz to earn your first one.', allBadges: 'You have every badge!',
-      caught: (a, b) => `${a} of ${b} caught`, dexTxt: 'Pokémon you guess in the quizzes or keep in a League battle land here.', gen: 'Gen', found: (a, b) => `${a} of ${b} found`, noShiny: 'No shiny yet. Any Pokémon that spins in the League can be one, with a chance of 1 in 4096.', unknown: 'not found yet',
+      caught: (a, b) => `${a} of ${b} caught`, dexTxt: 'Pokémon you guess in the quizzes or win a League battle with land here.', gen: 'Gen', found: (a, b) => `${a} of ${b} found`, noShiny: 'No shiny yet. Any Pokémon that spins in the League can be one, with a chance of 1 in 4096.', unknown: 'not found yet',
       streak: 'Streak', today: 'Today', badges: 'Badges', dex: 'Pokédex', trainers: 'Trainers', bosses: 'Bosses', wins: 'Daily wins', shinies: 'Shinies', gym: (r, n) => `${r}: ${n} of 8 gym badges`, toLeague: 'Play the League', toQuiz: 'Play the quizzes',
       howLeague: 'Pick a gym leader. Six Pokémon spin, you keep one, and the rest spin again until you have a team of six. Reach the goal to win the badge.', howQuiz: 'Guess the Pokémon of the day in 7 modes. Every guess gives you new clues. New puzzles come at midnight.'},
     de: {home: 'Rambodex-Startseite', card: 'Trainerpass', how: 'So geht’s', settings: 'Einstellungen', close: 'Schließen', league: 'Pokémon-Liga', quiz: 'Tägliche Rätsel',
@@ -26,9 +26,9 @@ const RBX = (() => {
       hints: 'Hinweis-Knopf', noHints: 'Hinweis-Knopf (nicht im Hyperball)', timer: 'Timer', vib: 'Vibration', cb: 'Farbenblind-freundliche Farben', stream: 'Streamer-Modus: größer, Lösung verdeckt, Chat-Timer',
       move: 'Auf ein anderes Handy übertragen', move1: 'Auf diesem Handy: Kopiere deinen Speichercode und schick ihn dir selbst.', copy: 'Speichercode kopieren', copied: 'Kopiert. Schick ihn dir jetzt selbst.', manual: 'Kopiere den Code oben.', move2: 'Auf dem neuen Handy: Füge den Code hier ein. Er ersetzt den Fortschritt dort.', paste: 'Speichercode einfügen', load: 'Speichercode laden', sure: 'Nochmal tippen, um den Fortschritt hier zu ersetzen', bad: 'Der Code scheint nicht zu stimmen. Kopiere den ganzen Code und versuch es nochmal.', loaded: 'Fortschritt geladen!',
       del: 'Löschen', delQuiz: 'Rätsel-Fortschritt löschen', delLeague: 'Liga-Fortschritt löschen', delAll: 'Alles löschen', delSure: 'Nochmal tippen zum Löschen', deleted: 'Gelöscht.',
-      colors: 'Kartenfarbe', colorsTxt: 'Erreiche Meilensteine in der Liga und den Rätseln, um Farben freizuschalten. Tippe auf eine, um sie zu nehmen.', unlocked: (a, b) => `${a} von ${b} freigeschaltet`, locked: 'gesperrt', newOne: 'Neu', newColor: n => `Neue Kartenfarbe: ${n}`,
+      colors: 'Kartenfarbe', colorsTxt: 'Erreiche Meilensteine in der Liga und den Rätseln, um Farben freizuschalten. Tippe auf eine, um sie zu nehmen.', unlocked: (a, b) => `${a} von ${b} freigeschaltet`, newOne: 'Neu', newColor: n => `Neue Kartenfarbe: ${n}`, newStripes: n => `${n} hat jetzt Streifen`, regions: 'Regionen', special: 'Besondere',
       all: 'Alle', won: 'Verdient', open: 'Fehlen', earned: d => `Verdient am ${d}`, noBadge: 'Noch keine Abzeichen. Löse ein Rätsel für dein erstes.', allBadges: 'Du hast alle Abzeichen!',
-      caught: (a, b) => `${a} von ${b} gefangen`, dexTxt: 'Pokémon, die du in den Rätseln errätst oder in einem Liga-Kampf behältst, landen hier.', gen: 'Gen', found: (a, b) => `${a} von ${b} gefunden`, noShiny: 'Noch kein Shiny. Jedes Pokémon, das in der Liga gedreht wird, kann eins sein, mit einer Chance von 1 zu 4096.', unknown: 'noch nicht gefunden',
+      caught: (a, b) => `${a} von ${b} gefangen`, dexTxt: 'Pokémon, die du in den Rätseln errätst oder mit denen du einen Liga-Kampf gewinnst, landen hier.', gen: 'Gen', found: (a, b) => `${a} von ${b} gefunden`, noShiny: 'Noch kein Shiny. Jedes Pokémon, das in der Liga gedreht wird, kann eins sein, mit einer Chance von 1 zu 4096.', unknown: 'noch nicht gefunden',
       streak: 'Serie', today: 'Heute', badges: 'Abzeichen', dex: 'Pokédex', trainers: 'Trainer', bosses: 'Bosse', wins: 'Tagessiege', shinies: 'Shinys', gym: (r, n) => `${r}: ${n} von 8 Orden`, toLeague: 'Zur Liga', toQuiz: 'Zu den Rätseln',
       howLeague: 'Such dir einen Arenaleiter aus. Sechs Pokémon drehen sich, du behältst eins, und der Rest dreht sich neu, bis dein Team aus sechs steht. Erreiche das Ziel und hol dir den Orden.', howQuiz: 'Errate das Pokémon des Tages in 7 Modi. Jeder Tipp gibt dir neue Hinweise. Neue Rätsel gibt es um Mitternacht.'},
   };
@@ -54,26 +54,23 @@ const RBX = (() => {
 
   // ---------- colors of the trainer card ----------
   // Each color opens at a milestone: need(progress) lists [reached, goal] pairs, and all of them have to be full.
+  // An open region color gets stripes ("up") once the region's Pokédex is complete.
   // Everything counts from the saved progress, so milestones from before this feature count too.
   const stripes = (a, b) => `repeating-linear-gradient(115deg,${a} 0 16px,${b} 16px 32px)`;
   const CARDS = [
     {id: 'red', bg: '#cf313b', en: ['Rambodex red', 'Everyone starts with this one.'], de: ['Rambodex-Rot', 'Damit fangen alle an.'], need: () => []},
-    {id: 'kanto', bg: '#4a3fb5', en: ['Kanto indigo', 'Beat all 13 Kanto trainers.'], de: ['Kanto-Indigo', 'Besiege alle 13 Trainer in Kanto.'], need: p => [[p.kanto, 13]]},
-    {id: 'johto', bg: '#8c5a00', en: ['Johto amber', 'Beat all 13 Johto trainers.'], de: ['Johto-Bernstein', 'Besiege alle 13 Trainer in Johto.'], need: p => [[p.johto, 13]]},
-    {id: 'hoenn', bg: '#08714a', en: ['Hoenn emerald', 'Beat all 13 Hoenn trainers.'], de: ['Hoenn-Smaragd', 'Besiege alle 13 Trainer in Hoenn.'], need: p => [[p.hoenn, 13]]},
-    {id: 'sinnoh', bg: '#23679b', en: ['Sinnoh sapphire', 'Beat all 13 Sinnoh trainers.'], de: ['Sinnoh-Saphir', 'Besiege alle 13 Trainer in Sinnoh.'], need: p => [[p.sinnoh, 13]]},
-    {id: 'flame', bg: 'linear-gradient(100deg,#a3240f,#c04a00)', en: ['Flame', 'Reach a 7-day streak in a quiz.'], de: ['Flamme', 'Schaff eine 7-Tage-Serie in einem Rätsel.'], need: p => [[p.streak, 7]]},
-    {id: 'dex', bg: '#7d3aa6', en: ['Collector violet', 'Catch 100 different Pokémon.'], de: ['Sammler-Violett', 'Fang 100 verschiedene Pokémon.'], need: p => [[p.caught, 100]]},
-    {id: 'dex-kanto', bg: stripes('#4a3fb5', '#352c8c'), en: ['Kanto Pokédex', 'Catch all 151 Kanto Pokémon.'], de: ['Kanto-Pokédex', 'Fang alle 151 Pokémon aus Kanto.'], need: p => [[p.dex.kanto, 151]]},
-    {id: 'dex-johto', bg: stripes('#8c5a00', '#6b4400'), en: ['Johto Pokédex', 'Catch all 100 Johto Pokémon.'], de: ['Johto-Pokédex', 'Fang alle 100 Pokémon aus Johto.'], need: p => [[p.dex.johto, 100]]},
-    {id: 'dex-hoenn', bg: stripes('#08714a', '#055237'), en: ['Hoenn Pokédex', 'Catch all 135 Hoenn Pokémon.'], de: ['Hoenn-Pokédex', 'Fang alle 135 Pokémon aus Hoenn.'], need: p => [[p.dex.hoenn, 135]]},
-    {id: 'dex-sinnoh', bg: stripes('#23679b', '#184b73'), en: ['Sinnoh Pokédex', 'Catch all 107 Sinnoh Pokémon.'], de: ['Sinnoh-Pokédex', 'Fang alle 107 Pokémon aus Sinnoh.'], need: p => [[p.dex.sinnoh, 107]]},
-    {id: 'dex-all', bg: 'linear-gradient(100deg,#4a3fb5 0 25%,#8c5a00 25% 50%,#08714a 50% 75%,#23679b 75%)', en: ['Full Pokédex', 'Catch all 493 Pokémon from Kanto to Sinnoh.'], de: ['Voller Pokédex', 'Fang alle 493 Pokémon von Kanto bis Sinnoh.'], need: p => [[p.dex.all, 493]]},
-    {id: 'daily', bg: '#b0276b', en: ['Daily pink', 'Win 5 daily challenges.'], de: ['Tages-Pink', 'Gewinne 5 Tages-Challenges.'], need: p => [[p.daily, 5]]},
-    {id: 'both', bg: 'linear-gradient(100deg,#0b6a75,#1d5f8f)', en: ['All-rounder', 'Beat 8 trainers and solve 10 quizzes.'], de: ['Allrounder', 'Besiege 8 Trainer und löse 10 Rätsel.'], need: p => [[p.trainers, 8], [p.solved, 10]]},
-    {id: 'shiny', bg: 'linear-gradient(100deg,#0c6b73,#6a45b8 50%,#b02f74)', en: ['Shiny', 'Find a shiny Pokémon in the League.'], de: ['Shiny', 'Finde ein Shiny in der Liga.'], need: p => [[p.shiny, 1]]},
-    {id: 'gold', bg: 'linear-gradient(100deg,#f0b81e,#ffe08a 50%,#f0b81e)', ink: '#2b1d00', en: ['Champion gold', 'Beat all 52 trainers.'], de: ['Champ-Gold', 'Besiege alle 52 Trainer.'], need: p => [[p.trainers, 52]]},
-    {id: 'master', bg: 'linear-gradient(100deg,#17132b,#3b2a63 55%,#17132b)', ink: '#ffd23e', en: ['Master', 'Beat all 52 trainers and earn 25 quiz badges.'], de: ['Meister', 'Besiege alle 52 Trainer und verdiene 25 Rätsel-Abzeichen.'], need: p => [[p.trainers, 52], [p.badges, 25]]},
+    {id: 'kanto', group: 'regions', bg: '#4a3fb5', en: ['Kanto indigo', 'Beat all 13 Kanto trainers.'], de: ['Kanto-Indigo', 'Besiege alle 13 Trainer in Kanto.'], need: p => [[p.kanto, 13]],
+      up: {bg: stripes('#4a3fb5', '#352c8c'), en: ['For stripes: catch all 151 Kanto Pokémon.', 'Striped: Kanto Pokédex complete.'], de: ['Für Streifen: Fang alle 151 Pokémon aus Kanto.', 'Gestreift: Kanto-Pokédex komplett.'], need: p => [[p.dex.kanto, 151]]}},
+    {id: 'johto', group: 'regions', bg: '#8c5a00', en: ['Johto amber', 'Beat all 13 Johto trainers.'], de: ['Johto-Bernstein', 'Besiege alle 13 Trainer in Johto.'], need: p => [[p.johto, 13]],
+      up: {bg: stripes('#8c5a00', '#6b4400'), en: ['For stripes: catch all 100 Johto Pokémon.', 'Striped: Johto Pokédex complete.'], de: ['Für Streifen: Fang alle 100 Pokémon aus Johto.', 'Gestreift: Johto-Pokédex komplett.'], need: p => [[p.dex.johto, 100]]}},
+    {id: 'hoenn', group: 'regions', bg: '#08714a', en: ['Hoenn emerald', 'Beat all 13 Hoenn trainers.'], de: ['Hoenn-Smaragd', 'Besiege alle 13 Trainer in Hoenn.'], need: p => [[p.hoenn, 13]],
+      up: {bg: stripes('#08714a', '#055237'), en: ['For stripes: catch all 135 Hoenn Pokémon.', 'Striped: Hoenn Pokédex complete.'], de: ['Für Streifen: Fang alle 135 Pokémon aus Hoenn.', 'Gestreift: Hoenn-Pokédex komplett.'], need: p => [[p.dex.hoenn, 135]]}},
+    {id: 'sinnoh', group: 'regions', bg: '#23679b', en: ['Sinnoh sapphire', 'Beat all 13 Sinnoh trainers.'], de: ['Sinnoh-Saphir', 'Besiege alle 13 Trainer in Sinnoh.'], need: p => [[p.sinnoh, 13]],
+      up: {bg: stripes('#23679b', '#184b73'), en: ['For stripes: catch all 107 Sinnoh Pokémon.', 'Striped: Sinnoh Pokédex complete.'], de: ['Für Streifen: Fang alle 107 Pokémon aus Sinnoh.', 'Gestreift: Sinnoh-Pokédex komplett.'], need: p => [[p.dex.sinnoh, 107]]}},
+    {id: 'flame', group: 'special', bg: 'linear-gradient(100deg,#a3240f,#c04a00)', en: ['Quiz flame', 'Reach a 7-day streak in a quiz.'], de: ['Rätsel-Flamme', 'Schaff eine 7-Tage-Serie in einem Rätsel.'], need: p => [[p.streak, 7]]},
+    {id: 'shiny', group: 'special', bg: 'linear-gradient(100deg,#0c6b73,#6a45b8 50%,#b02f74)', en: ['Shiny', 'Find a shiny Pokémon in the League.'], de: ['Shiny', 'Finde ein Shiny in der Liga.'], need: p => [[p.shiny, 1]]},
+    {id: 'collector', group: 'special', bg: 'linear-gradient(100deg,#4a3fb5 0 25%,#8c5a00 25% 50%,#08714a 50% 75%,#23679b 75%)', en: ['Collector', 'Catch all 493 Pokémon from Kanto to Sinnoh.'], de: ['Sammler', 'Fang alle 493 Pokémon von Kanto bis Sinnoh.'], need: p => [[p.dex.all, 493]]},
+    {id: 'master', group: 'special', bg: 'linear-gradient(100deg,#17132b,#3b2a63 55%,#17132b)', ink: '#ffd23e', en: ['Master', 'Beat all 52 trainers and earn 25 quiz badges.'], de: ['Meister', 'Besiege alle 52 Trainer und verdiene 25 Rätsel-Abzeichen.'], need: p => [[p.trainers, 52], [p.badges, 25]]},
   ];
   // Read past the quiz archive, which keeps its own scores: localStorage[key] is always the real progress.
   const raw = (k, d) => { try { return JSON.parse(localStorage[k]) ?? d; } catch { return d; } };
@@ -93,30 +90,34 @@ const RBX = (() => {
     return c;
   };
   const progress = () => {
-    const dex = dexCount();
-    const l = leagueStats(), modes = ['pkdl-stats', 'rdx-sil', 'rdx-entry', 'rdx-stats', 'rdx-ability', 'rdx-dex'], ends = ['', '-poke', '-ultra'];
-    const all = modes.flatMap(k => ends.map(e => raw(k + e, {}))), hilo = ends.map(e => raw('rdx-hilo' + e, {})), caught = Object.keys(raw('rdx-caught', {})).length;
-    return {dex, ...Object.fromEntries(l.regions.map(x => [x.r, x.won.size])), trainers: l.trainers, daily: l.wins, shiny: l.shinies, badges: Object.keys(raw('rdx-badges', {})).length, caught: caught && (+get('rdx-caught-n') || caught),
-      solved: all.reduce((a, s) => a + (s.wins || 0), 0), streak: Math.max(0, ...all.map(s => Math.max(s.best || 0, s.streak || 0)), ...hilo.map(s => s.streak || 0))}; // "best" of Higher or Lower is a score, not a streak
+    const l = leagueStats(), ends = ['', '-poke', '-ultra'];
+    const quiz = ['pkdl-stats', 'rdx-sil', 'rdx-entry', 'rdx-stats', 'rdx-ability', 'rdx-dex'].flatMap(k => ends.map(e => raw(k + e, {}))), hilo = ends.map(e => raw('rdx-hilo' + e, {}));
+    return {dex: dexCount(), ...Object.fromEntries(l.regions.map(x => [x.r, x.won.size])), trainers: l.trainers, shiny: l.shinies, badges: Object.keys(raw('rdx-badges', {})).length,
+      streak: Math.max(0, ...quiz.map(s => Math.max(s.best || 0, s.streak || 0)), ...hilo.map(s => s.streak || 0))}; // "best" of Higher or Lower is a score, not a streak
   };
+  // got: what the player has reached, "kanto+" stands for the stripes of the Kanto color
   const colorState = () => {
-    const p = progress(), {on: want, seen = ['red']} = raw('rdx-card', {}), list = CARDS.map(c => { const need = c.need(p); return {...c, need, open: need.every(([a, b]) => a >= b)}; });
-    return {list, now: list.find(c => c.id === want && c.open) || list[0], fresh: list.filter(c => c.open && !seen.includes(c.id))};
+    const p = progress(), {on: want, seen = ['red']} = raw('rdx-card', {}), full = need => need.every(([a, b]) => a >= b);
+    const list = CARDS.map(c => {
+      const need = c.need(p), open = full(need), next = open && c.up ? c.up.need(p) : need, up = open && !!c.up && full(next);
+      return {...c, open, up, left: full(next) ? [] : next, bg: up ? c.up.bg : c.bg, text: open && c.up ? c.up[lang][+up] : c[lang][1], isNew: open && (!seen.includes(c.id) || up && !seen.includes(c.id + '+'))};
+    });
+    return {list, now: list.find(c => c.id === want && c.open) || list[0], fresh: list.some(c => c.isNew), got: list.flatMap(c => [...(c.open ? [c.id] : []), ...(c.up ? [c.id + '+'] : [])])};
   };
   const paintColor = (el, c) => { el.style.setProperty('--cb', c.bg); el.style.setProperty('--ci', c.ink || '#fff'); };
   let known = null;
   // Colors the button in the bar and marks news. With "live", a color that was reached just now is announced.
   function refresh(live) {
     if (!window.RBX_DEX && Object.keys(raw('rdx-caught', {})).length) fetchList('RBX_DEX').then(() => refresh(live), () => {});
-    const {list, now, fresh} = colorState(), open = list.filter(c => c.open).map(c => c.id);
-    document.querySelectorAll('#rbCard').forEach(b => { paintColor(b, now); b.classList.toggle('news', fresh.length > 0); });
-    const just = live && known ? list.filter(c => c.open && !known.includes(c.id)) : [];
-    known = open;
-    if (just.length) toast(just.at(-1));
+    const {list, now, fresh, got} = colorState();
+    document.querySelectorAll('#rbCard').forEach(b => { paintColor(b, now); b.classList.toggle('news', fresh); });
+    const just = live && known ? got.filter(x => !known.includes(x)).at(-1) : null;
+    known = got;
+    if (just) toast(list.find(c => c.id === just.replace('+', '')), just.endsWith('+'));
   }
-  function toast(c) {
+  function toast(c, striped) {
     document.querySelector('.rb-toast')?.remove();
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'rb-toast'; b.setAttribute('role', 'status'); b.innerHTML = `<i></i><span>${t().newColor(c[lang][0])}</span>`;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'rb-toast'; b.setAttribute('role', 'status'); b.innerHTML = `<i></i><span>${striped ? t().newStripes(c[lang][0]) : t().newColor(c[lang][0])}</span>`;
     paintColor(b, c); b.onclick = () => { b.remove(); show('card'); show('colors'); };
     document.body.append(b); setTimeout(() => b.remove(), 6000);
   }
@@ -271,7 +272,7 @@ const RBX = (() => {
   VIEWS.card = box => {
     const L = t(), q = quizStats(), s = leagueStats(), tile = (n, x) => `<div class="rb-tile"><b>${n}</b>${x}</div>`, open = (view, n) => `<button type="button" class="rb-tile" data-view="${view}"><b>${n}</b><span>${L[view]}${ICON.go}</span></button>`;
     const inLeague = here.startsWith('league/'), c = colorState();
-    box.innerHTML = `<button type="button" class="rb-nav rb-color" data-view="colors"><i></i><span>${L.colors}: ${c.now[lang][0]}<small>${L.unlocked(c.list.filter(x => x.open).length, c.list.length)}</small></span>${c.fresh.length ? `<em>${L.newOne}</em>` : ''}${ICON.go}</button><h3>${L.league}</h3>${s.regions.map((x, row) => {
+    box.innerHTML = `<button type="button" class="rb-nav rb-color" data-view="colors"><i></i><span>${L.colors}: ${c.now[lang][0]}<small>${L.unlocked(c.list.filter(x => x.group && x.open).length, c.list.length - 1)}</small></span>${c.fresh ? `<em>${L.newOne}</em>` : ''}${ICON.go}</button><h3>${L.league}</h3>${s.regions.map((x, row) => {
       const n = [...x.won].filter(i => i < 8).length, inner = `${x.name}<span role="img" aria-label="${L.gym(x.name, n)}">${Array.from({length: 8}, (_, i) => `<i${x.won.has(i) ? '' : ' class="no"'} style="background-position:${i * 100 / 7}% ${row * 100 / 3}%"></i>`).join('')}</span><em>${x.won.size}/13</em>${ICON.go}`;
       return on.region ? `<button type="button" class="rb-reg" data-reg="${x.r}">${inner}</button>` : `<a class="rb-reg" href="${up}league/#${x.r}">${inner}</a>`;
     }).join('')}
@@ -283,9 +284,11 @@ const RBX = (() => {
   };
 
   VIEWS.colors = box => load('RBX_DEX', box, () => {
-    const L = t(), {list, now, fresh} = colorState(), isNew = new Set(fresh.map(c => c.id));
-    box.innerHTML = `<p style="margin-top:14px">${L.colorsTxt}</p><div class="rb-colors">${list.map(c => `<button type="button" data-color="${c.id}" aria-pressed="${c === now}"${c.open ? '' : ' aria-disabled="true"'} style="--cb:${c.bg};--ci:${c.ink || '#fff'}"><i>${c.open ? ICON.card : ICON.lock}${isNew.has(c.id) ? `<em>${L.newOne}</em>` : ''}</i><b>${c[lang][0]}</b><small>${c[lang][1]}</small>${c.open ? '' : `<span class="rb-part"><span>${c.need.map(([a, b]) => `<u><s style="width:${Math.min(100, a / b * 100)}%"></s></u>`).join('')}</span>${c.need.map(([a, b]) => `${Math.min(a, b)}/${b}`).join(' + ')}</span>`}</button>`).join('')}</div>`;
-    const keep = id => { set('rdx-card', JSON.stringify({on: id, seen: list.filter(c => c.open).map(c => c.id)})); refresh(); };
+    const L = t(), {list, now, got} = colorState();
+    const tile = c => `<button type="button" data-color="${c.id}" aria-pressed="${c === now}"${c.open ? '' : ' aria-disabled="true"'} style="--cb:${c.bg};--ci:${c.ink || '#fff'}"><i>${c.open ? ICON.card : ICON.lock}${c.isNew ? `<em>${L.newOne}</em>` : ''}</i><b>${c[lang][0]}</b><small>${c.text}</small>${c.left.length ? `<span class="rb-part"><span>${c.left.map(([a, b]) => `<u><s style="width:${Math.min(100, a / b * 100)}%"></s></u>`).join('')}</span>${c.left.map(([a, b]) => `${Math.min(a, b)}/${b}`).join(' + ')}</span>` : ''}</button>`;
+    const group = g => `<div class="rb-colors">${list.filter(c => c.group === g).map(tile).join('')}</div>`;
+    box.innerHTML = `<p style="margin-top:14px">${L.colorsTxt}</p>${group()}<h3>${L.regions}</h3>${group('regions')}<h3>${L.special}</h3>${group('special')}`;
+    const keep = id => { set('rdx-card', JSON.stringify({on: id, seen: got})); refresh(); };
     keep(now.id);
     box.onclick = e => {
       const b = e.target.closest('[data-color]'); if (!b) return;
@@ -344,7 +347,7 @@ const RBX = (() => {
   // ---------- help on the start page ----------
   VIEWS.how = box => { const L = t(); box.innerHTML = `<h3>${L.league}</h3><p>${L.howLeague}</p><a class="rb-go" href="${up}league/">${L.toLeague}</a><h3>${L.quiz}</h3><p>${L.howQuiz}</p><a class="rb-go" href="${up}quiz/">${L.toQuiz}</a>`; };
 
-  // A Pokémon kept in the League also counts as caught. Says if it is a new one.
+  // The team of a won League battle also counts as caught. Says if it is a new one.
   const add = (name, n) => {
     const got = raw('rdx-caught', {}), nums = caughtNums(); if (got[name] || nums?.has(n)) return false;
     got[name] = {d: day(0), l: 1}; set('rdx-caught', JSON.stringify(got)); return true;

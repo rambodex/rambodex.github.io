@@ -56,7 +56,7 @@ const TXT = {
     guide: (r, leg) => [
       ['Pick your opponent', 'Start with the first gym leader. Every trainer is harder than the last.'],
       ['Keep one Pokémon', `Six Pokémon spin. Tap one to keep it, and the rest spin again until you have six. The ${r} League has only ${r} Pokémon, ${leg ? 'legendaries included' : 'without legendaries'}.`],
-      ['Fill your Pokédex', 'Every Pokémon you keep lands in your Pokédex. A small Poké Ball marks the ones you already have.'],
+      ['Fill your Pokédex', 'Win the battle and your six Pokémon land in your Pokédex. A small Poké Ball marks the ones you already have.'],
       ['Reach the goal', 'Each Pokémon adds all its base stats together. You see the number only after you pick, so go for the strongest.'],
       ['Beat the total', 'Here each card counts for one stat, so put a fast Pokémon in Speed. Your total must be higher than the boss’s.'],
       ['Look out for shinies', 'Any Pokémon can be shiny, with a chance of 1 in 4096. The stats stay the same.'],
@@ -84,7 +84,7 @@ const TXT = {
     guide: (r, leg) => [
       ['Such dir einen Gegner aus', 'Fang mit der ersten Arena an. Jeder Trainer ist schwerer als der davor.'],
       ['Behalte ein Pokémon', `Sechs Pokémon drehen sich. Tippe auf eins, um es zu behalten. Der Rest dreht sich neu, bis du sechs hast. In der ${r}-Liga gibt es nur Pokémon aus ${r}, ${leg ? 'auch legendäre' : 'aber keine legendären'}.`],
-      ['Fülle deinen Pokédex', 'Jedes Pokémon, das du behältst, landet in deinem Pokédex. Ein kleiner Pokéball zeigt, welche du schon hast.'],
+      ['Fülle deinen Pokédex', 'Gewinne den Kampf, dann landen deine sechs Pokémon in deinem Pokédex. Ein kleiner Pokéball zeigt, welche du schon hast.'],
       ['Erreiche das Ziel', 'Bei jedem Pokémon zählen alle Basiswerte zusammen. Die Zahl siehst du erst nach deiner Wahl, also nimm das stärkste.'],
       ['Schlage den Gesamtwert', 'Hier zählt jede Karte nur für einen Wert, also nimm ein schnelles Pokémon für Initiative. Du musst über dem Wert des Bosses liegen.'],
       ['Halte Ausschau nach Shinys', 'Jedes Pokémon kann ein Shiny sein, mit einer Chance von 1 zu 4096. Die Werte bleiben gleich.'],
@@ -379,13 +379,12 @@ function keep(k) {
   const g = game, c = g.cards[k];
   if (g.done || c.kept || c.spin) return; // the others may still be spinning: they start again
   c.kept = true; g.total += value(g, c, k);
-  if (RBX.add(mon(c.n)[1].replace('’', "'"), c.n)) g.fresh = (g.fresh || 0) + 1;
-  g.have?.add(c.n);
   if (g.daily) { g.mine.p.push([k, c.n, c.shiny ? 1 : 0]); save.daily = g.mine; store(); }
   else if (!g.counted) { g.counted = true; const q = rec(g.r, g.kind, g.i); save.rec[recKey(g.r, g.kind, g.i)] = {...q, tries: q.tries + 1}; store(); }
   $('#c' + k).classList.add('new'); beep(660, .08); beep(880, .1, .07);
   if (g.cards.every(x => x.kept)) {
     g.done = (g.kind === 'league' ? g.total >= g.goal : g.total > g.goal) ? 'win' : 'lose';
+    if (g.done === 'win') g.cards.forEach(x => { if (RBX.add(mon(x.n)[1].replace('’', "'"), x.n)) g.fresh = (g.fresh || 0) + 1; g.have?.add(x.n); }); // only a win puts the team into the Pokédex
     if (g.daily) {
       if (g.done === 'win') { g.mine.done = 'win'; g.mine.total = g.total; countDaily(); }
       else { g.mine.lost.push(g.total); if (g.mine.lost.length >= HEARTS) g.mine.done = 'lose'; else g.mine.retry = true; }
