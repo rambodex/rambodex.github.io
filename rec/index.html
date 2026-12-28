@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
 <title>Recording view – Rambodex</title>
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -9,6 +10,7 @@
 <!-- For recording with OBS: the League in the shape of the game part of a 1080 x 1920 video (1080 x 1312, under a 1080 x 608 camera).
      The game is laid out once at 540 x 656 and scaled to the window, so it looks the same on every monitor. Its styles are under html.rec in league/style.css. -->
 <style>
+:root{color-scheme:only dark}
 html,body{margin:0;height:100%;background:#0d0b14;overflow:hidden}
 iframe{position:fixed;left:50%;top:50%;width:540px;height:656px;margin:-328px 0 0 -270px;border:0;transform:scale(var(--k,1))}
 aside{position:fixed;left:24px;bottom:24px;width:240px;color:#cfcbe0;font:16px/1.45 system-ui,sans-serif}
