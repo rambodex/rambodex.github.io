@@ -1628,7 +1628,7 @@ window.RDX_ARCH=d;document.documentElement.classList.add("arch");})();
       const n=Object.keys(got).filter(k=>k!=="hunter"&&k!=="master").length;if(n>=15)unlock("hunter",live);
       if(BADGES.every(b=>b[0]==="master"||b[0]==="shiny"||b[0]==="shiny3"||got[b[0]]))unlock("master",live);}
     function count(){const n=Object.keys(got).filter(k=>BADGES.some(b=>b[0]===k)).length;document.getElementById("badgeCount").textContent=n+"/"+BADGES.length;}
-    R.badge=evt=>check(evt,true);
+    R.badge=evt=>{check(evt,true);RBX.refresh();};
     R.hooks.push(count);
     {let rs=null;try{rs=localStorage.getItem("rdx-badge-reset");}catch(e){}if(!rs)check({},false);}count();
   })();

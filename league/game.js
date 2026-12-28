@@ -50,12 +50,13 @@ const TXT = {
     gym: n => `Gym ${n}`, elite: 'Elite Four', champ: 'Champion', complete: r => `${r} complete!`, goal: 'Goal', beat: 'Boss', battle: 'Battle', rematch: 'Rematch',
     best: 'Best', newBest: 'New best score!',
     daily: 'Daily challenge', dailySub: 'Same cards for everyone. 3 hearts a day.', dailyOn: n => `Pick ${n} of 6 is waiting for you.`, dailyDone: (a, b, w) => w ? `Beaten: ${a} of ${b}.` : `Not beaten. Best try: ${a} of ${b}.`, hearts: n => n === 1 ? '1 heart left' : `${n} hearts left`, sameCards: 'The same cards come again.', onTry: n => ` on try ${n} of 3`, soon: x => `Next one in ${x}.`, play: 'Play', goOn: 'Continue', see: 'Result',
-    shinies: 'Shinies',
+    shinies: 'Shinies', inDex: 'in your Pokédex', newDex: n => `${n} new in your Pokédex.`,
     resume: (n, k) => `Continue: ${n}, ${k} of 6`,
     how: 'How to play', gotIt: 'Got it', shiny: 'Shiny',
     guide: (r, leg) => [
       ['Pick your opponent', 'Start with the first gym leader. Every trainer is harder than the last.'],
       ['Keep one Pokémon', `Six Pokémon spin. Tap one to keep it, and the rest spin again until you have six. The ${r} League has only ${r} Pokémon, ${leg ? 'legendaries included' : 'without legendaries'}.`],
+      ['Fill your Pokédex', 'Every Pokémon you keep lands in your Pokédex. A small Poké Ball marks the ones you already have.'],
       ['Reach the goal', 'Each Pokémon adds all its base stats together. You see the number only after you pick, so go for the strongest.'],
       ['Beat the total', 'Here each card counts for one stat, so put a fast Pokémon in Speed. Your total must be higher than the boss’s.'],
       ['Look out for shinies', 'Any Pokémon can be shiny, with a chance of 1 in 4096. The stats stay the same.'],
@@ -77,12 +78,13 @@ const TXT = {
     gym: n => `Arena ${n}`, elite: 'Top Vier', champ: 'Champ', complete: r => `${r} geschafft!`, goal: 'Ziel', beat: 'Boss', battle: 'Kämpfen', rematch: 'Nochmal',
     best: 'Rekord', newBest: 'Neuer Rekord!',
     daily: 'Tages-Challenge', dailySub: 'Dieselben Karten für alle. 3 Herzen pro Tag.', dailyOn: n => `Wahl ${n} von 6 wartet auf dich.`, dailyDone: (a, b, w) => w ? `Besiegt: ${a} von ${b}.` : `Nicht besiegt. Bester Versuch: ${a} von ${b}.`, hearts: n => n === 1 ? 'Noch 1 Herz' : `Noch ${n} Herzen`, sameCards: 'Es kommen dieselben Karten.', onTry: n => ` im ${n}. von 3 Versuchen`, soon: x => `Die nächste kommt in ${x}.`, play: 'Spielen', goOn: 'Weiter', see: 'Ergebnis',
-    shinies: 'Shinys',
+    shinies: 'Shinys', inDex: 'in deinem Pokédex', newDex: n => `${n} neu in deinem Pokédex.`,
     resume: (n, k) => `Weiter: ${n}, ${k} von 6`,
     how: 'So geht’s', gotIt: 'Alles klar', shiny: 'Shiny',
     guide: (r, leg) => [
       ['Such dir einen Gegner aus', 'Fang mit der ersten Arena an. Jeder Trainer ist schwerer als der davor.'],
       ['Behalte ein Pokémon', `Sechs Pokémon drehen sich. Tippe auf eins, um es zu behalten. Der Rest dreht sich neu, bis du sechs hast. In der ${r}-Liga gibt es nur Pokémon aus ${r}, ${leg ? 'auch legendäre' : 'aber keine legendären'}.`],
+      ['Fülle deinen Pokédex', 'Jedes Pokémon, das du behältst, landet in deinem Pokédex. Ein kleiner Pokéball zeigt, welche du schon hast.'],
       ['Erreiche das Ziel', 'Bei jedem Pokémon zählen alle Basiswerte zusammen. Die Zahl siehst du erst nach deiner Wahl, also nimm das stärkste.'],
       ['Schlage den Gesamtwert', 'Hier zählt jede Karte nur für einen Wert, also nimm ein schnelles Pokémon für Initiative. Du musst über dem Wert des Bosses liegen.'],
       ['Halte Ausschau nach Shinys', 'Jedes Pokémon kann ein Shiny sein, mit einer Chance von 1 zu 4096. Die Werte bleiben gleich.'],
@@ -303,7 +305,7 @@ function fight() {
   <header class="bar"><button class="icon" id="back" aria-label="${t().back}">${ICON.back}</button><p id="round"></p>${soundBtn()}</header>
   <section class="foe">${league ? trainer(g.r, g.i) : bossArt(foe)}<section><h2>${league ? t().team(foeName(g.r, g.kind, g.i)) : foeName(g.r, g.kind, g.i)}<small>${g.daily ? dayName(g.daily.day) : t().tries(g.tries)}</small></h2>
   ${league ? `<div class="minis">${foe[2].map(n => `<span class="mon" role="img" aria-label="${monName(n)}" style="${monStyle(n)}"></span>`).join('')}</div>` : `<p>${t().bossRules}</p>`}</section></section>
-  <div class="arena"><div class="cards">${g.cards.map((c, k) => `<button class="card" id="c${k}" data-card="${k}">${league ? '' : `<span class="slot">${t().stat[k]}</span>`}<span class="art"><span class="mon"></span><span class="tag">${ICON.star}${t().shiny}</span></span><span class="nm"></span></button>`).join('')}</div></div>
+  <div class="arena"><div class="cards">${g.cards.map((c, k) => `<button class="card" id="c${k}" data-card="${k}">${league ? '' : `<span class="slot">${t().stat[k]}</span>`}<span class="art"><span class="mon"></span><span class="tag">${ICON.star}${t().shiny}</span><span class="dexball"></span></span><span class="nm"></span></button>`).join('')}</div></div>
   <section class="score"><div class="nums"><p><span>${t().you}</span><b class="big" id="you"></b></p><p><span>${league ? t().goal : t().beat}</span><b class="big gold">${g.goal}</b></p></div>
   <div class="track"><i></i></div><p class="say" id="say"></p><div class="acts" hidden></div></section></div>`;
   window.scrollTo(0, 0);
@@ -315,10 +317,11 @@ function paintCard(k) {
   el.classList.toggle('spin', c.spin); el.classList.toggle('kept', c.kept);
   const shiny = !!c.shiny && !c.spin;
   el.classList.toggle('shiny', shiny);
+  g.have ||= RBX.nums(); el.classList.toggle('have', !c.spin && !!g.have?.has(c.n)); // the small Poké Ball: already in the Pokédex
   $('.mon', el).style.cssText = shiny ? shinyStyle(c.n) : monStyle(c.n);
   const v = c.kept ? value(g, c, k) : 0;
   $('.nm', el).innerHTML = c.spin ? '&nbsp;' : `<span>${monName(c.n)}</span>${c.kept ? `<b>${v}</b>` : ''}`;
-  el.setAttribute('aria-label', c.spin ? t().spinning : (g.kind === 'boss' ? t().stat[k] + ': ' : '') + monName(c.n) + (shiny ? ', ' + t().shiny : '') + (c.kept ? `, ${t().kept}, ${v}` : ', ' + t().keepThis));
+  el.setAttribute('aria-label', c.spin ? t().spinning : (g.kind === 'boss' ? t().stat[k] + ': ' : '') + monName(c.n) + (shiny ? ', ' + t().shiny : '') + (c.kept ? `, ${t().kept}, ${v}` : ', ' + t().keepThis) + (el.classList.contains('have') ? ', ' + t().inDex : ''));
   el.setAttribute('aria-disabled', c.kept || c.spin || !!g.done);
 }
 
@@ -333,6 +336,7 @@ function paint() {
   if (g.done) {
     const d = Math.abs(g.total - g.goal);
     say.textContent = g.done === 'win' ? (d ? (league ? L.overGoal(d) : L.overBoss(d)) : L.exact) : d ? (d <= (league ? 60 : 25) ? L.close : '') + L.short(d) : L.tie;
+    if (g.fresh) say.innerHTML += `<br><span class="dexnew">${L.newDex(g.fresh)}</span>`;
     if (g.record) say.innerHTML += ` <b class="rec">${L.newBest}</b>`;
     const acts = $('.acts'), next = g.done === 'win' && league && g.i < 12 ? g.i + 1 : null;
     acts.hidden = false;
@@ -357,7 +361,7 @@ function spin() {
       if (game !== g || g.turn !== turn) return;
       const ran = Date.now() - t0;
       if (ran >= stop && !(c.wait && ran < stop + 1500)) {
-        c.spin = false; c.n = c.target; paintCard(k); $('#c' + k).classList.add('land'); if (c.shiny) { sparkle(); save.shiny[c.n] = (save.shiny[c.n] || 0) + 1; store(); } else beep(300 + j * 40, .05);
+        c.spin = false; c.n = c.target; paintCard(k); $('#c' + k).classList.add('land'); if (c.shiny) { sparkle(); save.shiny[c.n] = (save.shiny[c.n] || 0) + 1; store(); RBX.refresh(); } else beep(300 + j * 40, .05);
         if (!g.cards.some(x => x.spin)) {
           live.textContent = open.map(q => (g.kind === 'boss' ? t().stat[q] + ' ' : '') + monName(g.cards[q].n) + (g.cards[q].shiny ? ' (' + t().shiny + ')' : '')).join(', ');
           if (open.length === 1) later(() => { if (game === g && g.turn === turn) keep(open[0]); }, calm ? 200 : 650);
@@ -375,6 +379,8 @@ function keep(k) {
   const g = game, c = g.cards[k];
   if (g.done || c.kept || c.spin) return; // the others may still be spinning: they start again
   c.kept = true; g.total += value(g, c, k);
+  if (RBX.add(mon(c.n)[1].replace('’', "'"), c.n)) g.fresh = (g.fresh || 0) + 1;
+  g.have?.add(c.n);
   if (g.daily) { g.mine.p.push([k, c.n, c.shiny ? 1 : 0]); save.daily = g.mine; store(); }
   else if (!g.counted) { g.counted = true; const q = rec(g.r, g.kind, g.i); save.rec[recKey(g.r, g.kind, g.i)] = {...q, tries: q.tries + 1}; store(); }
   $('#c' + k).classList.add('new'); beep(660, .08); beep(880, .1, .07);
@@ -383,11 +389,11 @@ function keep(k) {
     if (g.daily) {
       if (g.done === 'win') { g.mine.done = 'win'; g.mine.total = g.total; countDaily(); }
       else { g.mine.lost.push(g.total); if (g.mine.lost.length >= HEARTS) g.mine.done = 'lose'; else g.mine.retry = true; }
-      store();
+      store(); RBX.refresh();
     }
     else {
       const q = rec(g.r, g.kind, g.i); g.record = q.best > 0 && g.total > q.best;
-      save.rec[recKey(g.r, g.kind, g.i)] = {...q, wins: q.wins + (g.done === 'win'), best: Math.max(q.best, g.total)}; store();
+      save.rec[recKey(g.r, g.kind, g.i)] = {...q, wins: q.wins + (g.done === 'win'), best: Math.max(q.best, g.total)}; store(); RBX.refresh();
     }
     tune(g.done === 'win' ? [523, 659, 784, 1047, 784, 1047] : [392, 330, 262]);
     paint(); live.textContent = `${g.done === 'win' ? t().victory : t().lost + '.'} ${g.total} / ${g.goal}`;
@@ -401,7 +407,7 @@ const sparkle = () => [0, .42, .7].forEach((at, e) => [1760, 2217, 2637, 3520, 2
 function openGuide() {
   if (document.getElementById('guide')) return;
   const L = t(), r = save.region, R = REGIONS[r], n = {kanto: 130, johto: 249, hoenn: 376, sinnoh: 445}[r];
-  const pics = [trainer(r, 0), `<span class="mon" style="${monStyle(n)}"></span>`, '<b>+</b>', bossArt(BOSSES[r][1]), `<span class="mon" style="${shinyStyle(n)}"></span>`];
+  const pics = [trainer(r, 0), `<span class="mon" style="${monStyle(n)}"></span>`, '<span class="dexball"></span>', '<b>+</b>', bossArt(BOSSES[r][1]), `<span class="mon" style="${shinyStyle(n)}"></span>`];
   const d = document.createElement('dialog'); d.id = 'guide'; d.setAttribute('aria-labelledby', 'guideT');
   d.innerHTML = `<h2 id="guideT">${L.how}</h2><ol>${L.guide(R.name, R.legends).map(([h, p], i) => `<li><span class="gp" aria-hidden="true">${pics[i]}</span><div><h3>${h}</h3><p>${p}</p></div></li>`).join('')}</ol><button class="btn" id="shutGuide" autofocus>${L.gotIt}</button>`;
   d.addEventListener('click', e => { if (e.target === d || e.target.id === 'shutGuide') shut(d); });

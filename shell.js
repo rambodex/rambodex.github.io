@@ -15,8 +15,9 @@ const RBX = (() => {
       hints: 'Hint button', noHints: 'Hint button (not in Ultra Ball)', timer: 'Timer', vib: 'Vibration', cb: 'Colour-blind friendly colours', stream: 'Stream mode: bigger, answers hidden, chat timer',
       move: 'Move to another phone', move1: 'On this phone: copy your save code and send it to yourself.', copy: 'Copy save code', copied: 'Copied. Now send it to yourself.', manual: 'Copy the code above.', move2: 'On the new phone: paste the code here. It replaces the progress there.', paste: 'Paste your save code', load: 'Load save code', sure: 'Tap again to replace the progress on this phone', bad: 'That code doesn’t look right. Copy the whole code and try again.', loaded: 'Progress loaded!',
       del: 'Delete', delQuiz: 'Delete quiz progress', delLeague: 'Delete League progress', delAll: 'Delete everything', delSure: 'Tap again to delete', deleted: 'Deleted.',
+      colors: 'Card color', colorsTxt: 'Reach milestones in the League and the quizzes to unlock colors. Tap one to use it.', unlocked: (a, b) => `${a} of ${b} unlocked`, locked: 'locked', newOne: 'New', newColor: n => `New card color: ${n}`,
       all: 'All', won: 'Earned', open: 'Missing', earned: d => `Earned ${d}`, noBadge: 'No badges yet. Solve a quiz to earn your first one.', allBadges: 'You have every badge!',
-      caught: (a, b) => `${a} of ${b} caught`, dexTxt: 'Pokémon you guess in the quizzes land here.', gen: 'Gen', found: (a, b) => `${a} of ${b} found`, noShiny: 'No shiny yet. Any Pokémon that spins in the League can be one, with a chance of 1 in 4096.', unknown: 'not found yet',
+      caught: (a, b) => `${a} of ${b} caught`, dexTxt: 'Pokémon you guess in the quizzes or keep in a League battle land here.', gen: 'Gen', found: (a, b) => `${a} of ${b} found`, noShiny: 'No shiny yet. Any Pokémon that spins in the League can be one, with a chance of 1 in 4096.', unknown: 'not found yet',
       streak: 'Streak', today: 'Today', badges: 'Badges', dex: 'Pokédex', trainers: 'Trainers', bosses: 'Bosses', wins: 'Daily wins', shinies: 'Shinies', gym: (r, n) => `${r}: ${n} of 8 gym badges`, toLeague: 'Play the League', toQuiz: 'Play the quizzes',
       howLeague: 'Pick a gym leader. Six Pokémon spin, you keep one, and the rest spin again until you have a team of six. Reach the goal to win the badge.', howQuiz: 'Guess the Pokémon of the day in 7 modes. Every guess gives you new clues. New puzzles come at midnight.'},
     de: {home: 'Rambodex-Startseite', card: 'Trainerpass', how: 'So geht’s', settings: 'Einstellungen', close: 'Schließen', league: 'Pokémon-Liga', quiz: 'Tägliche Rätsel',
@@ -25,8 +26,9 @@ const RBX = (() => {
       hints: 'Hinweis-Knopf', noHints: 'Hinweis-Knopf (nicht im Hyperball)', timer: 'Timer', vib: 'Vibration', cb: 'Farbenblind-freundliche Farben', stream: 'Streamer-Modus: größer, Lösung verdeckt, Chat-Timer',
       move: 'Auf ein anderes Handy übertragen', move1: 'Auf diesem Handy: Kopiere deinen Speichercode und schick ihn dir selbst.', copy: 'Speichercode kopieren', copied: 'Kopiert. Schick ihn dir jetzt selbst.', manual: 'Kopiere den Code oben.', move2: 'Auf dem neuen Handy: Füge den Code hier ein. Er ersetzt den Fortschritt dort.', paste: 'Speichercode einfügen', load: 'Speichercode laden', sure: 'Nochmal tippen, um den Fortschritt hier zu ersetzen', bad: 'Der Code scheint nicht zu stimmen. Kopiere den ganzen Code und versuch es nochmal.', loaded: 'Fortschritt geladen!',
       del: 'Löschen', delQuiz: 'Rätsel-Fortschritt löschen', delLeague: 'Liga-Fortschritt löschen', delAll: 'Alles löschen', delSure: 'Nochmal tippen zum Löschen', deleted: 'Gelöscht.',
+      colors: 'Kartenfarbe', colorsTxt: 'Erreiche Meilensteine in der Liga und den Rätseln, um Farben freizuschalten. Tippe auf eine, um sie zu nehmen.', unlocked: (a, b) => `${a} von ${b} freigeschaltet`, locked: 'gesperrt', newOne: 'Neu', newColor: n => `Neue Kartenfarbe: ${n}`,
       all: 'Alle', won: 'Verdient', open: 'Fehlen', earned: d => `Verdient am ${d}`, noBadge: 'Noch keine Abzeichen. Löse ein Rätsel für dein erstes.', allBadges: 'Du hast alle Abzeichen!',
-      caught: (a, b) => `${a} von ${b} gefangen`, dexTxt: 'Pokémon, die du in den Rätseln errätst, landen hier.', gen: 'Gen', found: (a, b) => `${a} von ${b} gefunden`, noShiny: 'Noch kein Shiny. Jedes Pokémon, das in der Liga gedreht wird, kann eins sein, mit einer Chance von 1 zu 4096.', unknown: 'noch nicht gefunden',
+      caught: (a, b) => `${a} von ${b} gefangen`, dexTxt: 'Pokémon, die du in den Rätseln errätst oder in einem Liga-Kampf behältst, landen hier.', gen: 'Gen', found: (a, b) => `${a} von ${b} gefunden`, noShiny: 'Noch kein Shiny. Jedes Pokémon, das in der Liga gedreht wird, kann eins sein, mit einer Chance von 1 zu 4096.', unknown: 'noch nicht gefunden',
       streak: 'Serie', today: 'Heute', badges: 'Abzeichen', dex: 'Pokédex', trainers: 'Trainer', bosses: 'Bosse', wins: 'Tagessiege', shinies: 'Shinys', gym: (r, n) => `${r}: ${n} von 8 Orden`, toLeague: 'Zur Liga', toQuiz: 'Zu den Rätseln',
       howLeague: 'Such dir einen Arenaleiter aus. Sechs Pokémon drehen sich, du behältst eins, und der Rest dreht sich neu, bis dein Team aus sechs steht. Erreiche das Ziel und hol dir den Orden.', howQuiz: 'Errate das Pokémon des Tages in 7 Modi. Jeder Tipp gibt dir neue Hinweise. Neue Rätsel gibt es um Mitternacht.'},
   };
@@ -43,16 +45,86 @@ const RBX = (() => {
     card: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H3.5c0 3.5 1.5 5 4 5M17 6h3.500c0 3.500-1.500 5-4 5M12 14v4M8 20.500h8"/></svg>',
     set: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.200"/><path d="M12 2.800l1 2.800 2.300 1 2.700-1.300 1.700 1.700L18.400 9.700l1 2.300 2.800 1v0l-2.800 1-1 2.300 1.300 2.700-1.700 1.700-2.700-1.300-2.300 1-1 2.800-1-2.800-2.300-1-2.700 1.300-1.700-1.700 1.300-2.700-1-2.300-2.800-1 2.800-1 1-2.300L4.300 7 6 5.300l2.700 1.300 2.300-1z"/></svg>',
     star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></svg>',
     how: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8.500a4 4 0 1 1 5.800 3.600c-1.300.7-1.800 1.300-1.800 2.900M12 19.500v.1" stroke-width="2.800"/></svg>',
     back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     go: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
     close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   };
 
+  // ---------- colors of the trainer card ----------
+  // Each color opens at a milestone: need(progress) lists [reached, goal] pairs, and all of them have to be full.
+  // Everything counts from the saved progress, so milestones from before this feature count too.
+  const stripes = (a, b) => `repeating-linear-gradient(115deg,${a} 0 16px,${b} 16px 32px)`;
+  const CARDS = [
+    {id: 'red', bg: '#cf313b', en: ['Rambodex red', 'Everyone starts with this one.'], de: ['Rambodex-Rot', 'Damit fangen alle an.'], need: () => []},
+    {id: 'kanto', bg: '#4a3fb5', en: ['Kanto indigo', 'Beat all 13 Kanto trainers.'], de: ['Kanto-Indigo', 'Besiege alle 13 Trainer in Kanto.'], need: p => [[p.kanto, 13]]},
+    {id: 'johto', bg: '#8c5a00', en: ['Johto amber', 'Beat all 13 Johto trainers.'], de: ['Johto-Bernstein', 'Besiege alle 13 Trainer in Johto.'], need: p => [[p.johto, 13]]},
+    {id: 'hoenn', bg: '#08714a', en: ['Hoenn emerald', 'Beat all 13 Hoenn trainers.'], de: ['Hoenn-Smaragd', 'Besiege alle 13 Trainer in Hoenn.'], need: p => [[p.hoenn, 13]]},
+    {id: 'sinnoh', bg: '#23679b', en: ['Sinnoh sapphire', 'Beat all 13 Sinnoh trainers.'], de: ['Sinnoh-Saphir', 'Besiege alle 13 Trainer in Sinnoh.'], need: p => [[p.sinnoh, 13]]},
+    {id: 'flame', bg: 'linear-gradient(100deg,#a3240f,#c04a00)', en: ['Flame', 'Reach a 7-day streak in a quiz.'], de: ['Flamme', 'Schaff eine 7-Tage-Serie in einem Rätsel.'], need: p => [[p.streak, 7]]},
+    {id: 'dex', bg: '#7d3aa6', en: ['Collector violet', 'Catch 100 different Pokémon.'], de: ['Sammler-Violett', 'Fang 100 verschiedene Pokémon.'], need: p => [[p.caught, 100]]},
+    {id: 'dex-kanto', bg: stripes('#4a3fb5', '#352c8c'), en: ['Kanto Pokédex', 'Catch all 151 Kanto Pokémon.'], de: ['Kanto-Pokédex', 'Fang alle 151 Pokémon aus Kanto.'], need: p => [[p.dex.kanto, 151]]},
+    {id: 'dex-johto', bg: stripes('#8c5a00', '#6b4400'), en: ['Johto Pokédex', 'Catch all 100 Johto Pokémon.'], de: ['Johto-Pokédex', 'Fang alle 100 Pokémon aus Johto.'], need: p => [[p.dex.johto, 100]]},
+    {id: 'dex-hoenn', bg: stripes('#08714a', '#055237'), en: ['Hoenn Pokédex', 'Catch all 135 Hoenn Pokémon.'], de: ['Hoenn-Pokédex', 'Fang alle 135 Pokémon aus Hoenn.'], need: p => [[p.dex.hoenn, 135]]},
+    {id: 'dex-sinnoh', bg: stripes('#23679b', '#184b73'), en: ['Sinnoh Pokédex', 'Catch all 107 Sinnoh Pokémon.'], de: ['Sinnoh-Pokédex', 'Fang alle 107 Pokémon aus Sinnoh.'], need: p => [[p.dex.sinnoh, 107]]},
+    {id: 'dex-all', bg: 'linear-gradient(100deg,#4a3fb5 0 25%,#8c5a00 25% 50%,#08714a 50% 75%,#23679b 75%)', en: ['Full Pokédex', 'Catch all 493 Pokémon from Kanto to Sinnoh.'], de: ['Voller Pokédex', 'Fang alle 493 Pokémon von Kanto bis Sinnoh.'], need: p => [[p.dex.all, 493]]},
+    {id: 'daily', bg: '#b0276b', en: ['Daily pink', 'Win 5 daily challenges.'], de: ['Tages-Pink', 'Gewinne 5 Tages-Challenges.'], need: p => [[p.daily, 5]]},
+    {id: 'both', bg: 'linear-gradient(100deg,#0b6a75,#1d5f8f)', en: ['All-rounder', 'Beat 8 trainers and solve 10 quizzes.'], de: ['Allrounder', 'Besiege 8 Trainer und löse 10 Rätsel.'], need: p => [[p.trainers, 8], [p.solved, 10]]},
+    {id: 'shiny', bg: 'linear-gradient(100deg,#0c6b73,#6a45b8 50%,#b02f74)', en: ['Shiny', 'Find a shiny Pokémon in the League.'], de: ['Shiny', 'Finde ein Shiny in der Liga.'], need: p => [[p.shiny, 1]]},
+    {id: 'gold', bg: 'linear-gradient(100deg,#f0b81e,#ffe08a 50%,#f0b81e)', ink: '#2b1d00', en: ['Champion gold', 'Beat all 52 trainers.'], de: ['Champ-Gold', 'Besiege alle 52 Trainer.'], need: p => [[p.trainers, 52]]},
+    {id: 'master', bg: 'linear-gradient(100deg,#17132b,#3b2a63 55%,#17132b)', ink: '#ffd23e', en: ['Master', 'Beat all 52 trainers and earn 25 quiz badges.'], de: ['Meister', 'Besiege alle 52 Trainer und verdiene 25 Rätsel-Abzeichen.'], need: p => [[p.trainers, 52], [p.badges, 25]]},
+  ];
+  // Read past the quiz archive, which keeps its own scores: localStorage[key] is always the real progress.
+  const raw = (k, d) => { try { return JSON.parse(localStorage[k]) ?? d; } catch { return d; } };
+  // The numbers of all caught Pokémon; a form such as Alolan Raichu counts for its Pokémon. Without dex.js the list is not known yet: null.
+  const caughtNums = () => {
+    const got = raw('rdx-caught', {}), D = window.RBX_DEX, nums = new Set();
+    if (!Object.keys(got).length) return nums;
+    if (!D) return null;
+    D.en.forEach((n, i) => { if (got[n]) nums.add(i + 1); }); D.forms.forEach(([n, num]) => { if (got[n]) nums.add(+num); });
+    return nums;
+  };
+  // How many are caught in each region. The last count is kept for the moment before dex.js has loaded.
+  const dexCount = () => {
+    const nums = caughtNums(); if (!nums) return {all: 0, kanto: 0, johto: 0, hoenn: 0, sinnoh: 0, ...raw('rdx-dexn', {})};
+    const c = Object.fromEntries(Object.entries(REG).map(([r, [a, b]]) => [r, [...nums].filter(n => n >= a && n <= b).length])); c.all = c.kanto + c.johto + c.hoenn + c.sinnoh;
+    if (nums.size) { set('rdx-dexn', JSON.stringify(c)); set('rdx-caught-n', String(nums.size)); }
+    return c;
+  };
+  const progress = () => {
+    const dex = dexCount();
+    const l = leagueStats(), modes = ['pkdl-stats', 'rdx-sil', 'rdx-entry', 'rdx-stats', 'rdx-ability', 'rdx-dex'], ends = ['', '-poke', '-ultra'];
+    const all = modes.flatMap(k => ends.map(e => raw(k + e, {}))), hilo = ends.map(e => raw('rdx-hilo' + e, {})), caught = Object.keys(raw('rdx-caught', {})).length;
+    return {dex, ...Object.fromEntries(l.regions.map(x => [x.r, x.won.size])), trainers: l.trainers, daily: l.wins, shiny: l.shinies, badges: Object.keys(raw('rdx-badges', {})).length, caught: caught && (+get('rdx-caught-n') || caught),
+      solved: all.reduce((a, s) => a + (s.wins || 0), 0), streak: Math.max(0, ...all.map(s => Math.max(s.best || 0, s.streak || 0)), ...hilo.map(s => s.streak || 0))}; // "best" of Higher or Lower is a score, not a streak
+  };
+  const colorState = () => {
+    const p = progress(), {on: want, seen = ['red']} = raw('rdx-card', {}), list = CARDS.map(c => { const need = c.need(p); return {...c, need, open: need.every(([a, b]) => a >= b)}; });
+    return {list, now: list.find(c => c.id === want && c.open) || list[0], fresh: list.filter(c => c.open && !seen.includes(c.id))};
+  };
+  const paintColor = (el, c) => { el.style.setProperty('--cb', c.bg); el.style.setProperty('--ci', c.ink || '#fff'); };
+  let known = null;
+  // Colors the button in the bar and marks news. With "live", a color that was reached just now is announced.
+  function refresh(live) {
+    if (!window.RBX_DEX && Object.keys(raw('rdx-caught', {})).length) fetchList('RBX_DEX').then(() => refresh(live), () => {});
+    const {list, now, fresh} = colorState(), open = list.filter(c => c.open).map(c => c.id);
+    document.querySelectorAll('#rbCard').forEach(b => { paintColor(b, now); b.classList.toggle('news', fresh.length > 0); });
+    const just = live && known ? list.filter(c => c.open && !known.includes(c.id)) : [];
+    known = open;
+    if (just.length) toast(just.at(-1));
+  }
+  function toast(c) {
+    document.querySelector('.rb-toast')?.remove();
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'rb-toast'; b.setAttribute('role', 'status'); b.innerHTML = `<i></i><span>${t().newColor(c[lang][0])}</span>`;
+    paintColor(b, c); b.onclick = () => { b.remove(); show('card'); show('colors'); };
+    document.body.append(b); setTimeout(() => b.remove(), 6000);
+  }
+
   // ---------- the bar ----------
   const buttons = () => `<div class="rb-btns"><button type="button" id="rbCard" aria-label="${t().card}">${ICON.card}</button><button type="button" id="how" aria-label="${t().how}">${ICON.how}</button><button type="button" id="rbSet" aria-label="${t().settings}">${ICON.set}</button></div>`;
   const brand = sub => `<h1 class="brand"><a href="${up || './'}" aria-label="${t().home}"><span class="lens" aria-hidden="true"></span><span>RAMBODEX${sub ? `<small>${t()[sub]}</small>` : ''}</span></a></h1>`;
-  const bar = sub => brand(sub) + buttons();
+  const bar = sub => { queueMicrotask(() => refresh()); return brand(sub) + buttons(); };
   document.addEventListener('click', e => {
     const b = e.target.closest?.('.rb-btns button'); if (!b) return;
     if (b.id === 'rbCard') show('card'); else if (b.id === 'rbSet') show('settings'); else if (on.how) on.how(); else show('how');
@@ -80,18 +152,18 @@ const RBX = (() => {
   function back() { if (stack.length < 2) return shut(); stack.pop(); paint('prev'); }
   function paint(move) {
     const d = win, me = stack.at(-1), L = t(), deep = stack.length > 1;
-    d.id = 'rb-' + me.id;
+    d.id = 'rb-' + me.id; d.classList.toggle('own', stack[0].id === 'card'); paintColor(d, colorState().now);
     d.innerHTML = `<div class="rb-top">${deep ? `<button type="button" class="rb-back" aria-label="${L.back}">${ICON.back}</button>` : ''}<h2 id="rbT">${L[me.id]}</h2><button type="button" class="rb-x" aria-label="${L.close}">${ICON.close}</button></div><div class="rb-in${move ? ' ' + move : ''}"></div>`;
     const box = d.querySelector('.rb-in'); VIEWS[me.id](box);
     if (move) { d.querySelector(move === 'prev' && !deep ? '.rb-x' : '.rb-back').focus({preventScroll: true}); d.scrollTop = move === 'prev' ? me.at || 0 : 0; }
   }
   // Lists that only some players open are loaded when they are needed.
   const files = {};
+  const fetchList = name => files[name] ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = root + (name === 'RBX_DEX' ? 'dex.js' : 'badges.js'); s.onload = ok; s.onerror = () => { s.remove(); delete files[name]; no(); }; document.head.append(s); });
   const load = (name, box, then) => {
     if (window[name]) return then();
     const me = stack.at(-1); box.innerHTML = `<p class="rb-wait">${t().loading}</p>`;
-    files[name] ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = root + (name === 'RBX_DEX' ? 'dex.js' : 'badges.js'); s.onload = ok; s.onerror = () => { s.remove(); delete files[name]; no(); }; document.head.append(s); });
-    files[name].then(() => { if (win && stack.at(-1) === me) then(); }, () => { if (win && stack.at(-1) === me) box.innerHTML = `<p class="rb-wait">${t().failed}</p>`; });
+    fetchList(name).then(() => { if (win && stack.at(-1) === me) then(); }, () => { if (win && stack.at(-1) === me) box.innerHTML = `<p class="rb-wait">${t().failed}</p>`; });
   };
   const nav = (view, sub) => `<button type="button" class="rb-nav" data-view="${view}"><span>${t()[view]}<small>${sub}</small></span>${ICON.go}</button>`;
 
@@ -137,7 +209,7 @@ const RBX = (() => {
   };
 
   // ---------- your data ----------
-  const OPTIONS = /^(pkdl-(lang|theme|cb|help)|rdx-(sound|timer|vib|tier|stream|tut|gens|inst-off|days|seed|dseed|hints-\w+))$/;
+  const OPTIONS = /^(pkdl-(lang|theme|cb|help)|rdx-(sound|timer|vib|tier|stream|tut|gens|inst-off|card|days|seed|dseed|hints-\w+))$/;
   const keys = () => Object.keys(localStorage).filter(k => /^(pkdl|rdx)/.test(k));
   const b64 = u => { let s = ''; u.forEach(c => { s += String.fromCharCode(c); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
   const unb64 = x => Uint8Array.from(atob(x.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - x.length % 4) % 4)), c => c.charCodeAt(0));
@@ -198,8 +270,8 @@ const RBX = (() => {
   };
   VIEWS.card = box => {
     const L = t(), q = quizStats(), s = leagueStats(), tile = (n, x) => `<div class="rb-tile"><b>${n}</b>${x}</div>`, open = (view, n) => `<button type="button" class="rb-tile" data-view="${view}"><b>${n}</b><span>${L[view]}${ICON.go}</span></button>`;
-    const inLeague = here.startsWith('league/');
-    box.innerHTML = `<h3>${L.league}</h3>${s.regions.map((x, row) => {
+    const inLeague = here.startsWith('league/'), c = colorState();
+    box.innerHTML = `<button type="button" class="rb-nav rb-color" data-view="colors"><i></i><span>${L.colors}: ${c.now[lang][0]}<small>${L.unlocked(c.list.filter(x => x.open).length, c.list.length)}</small></span>${c.fresh.length ? `<em>${L.newOne}</em>` : ''}${ICON.go}</button><h3>${L.league}</h3>${s.regions.map((x, row) => {
       const n = [...x.won].filter(i => i < 8).length, inner = `${x.name}<span role="img" aria-label="${L.gym(x.name, n)}">${Array.from({length: 8}, (_, i) => `<i${x.won.has(i) ? '' : ' class="no"'} style="background-position:${i * 100 / 7}% ${row * 100 / 3}%"></i>`).join('')}</span><em>${x.won.size}/13</em>${ICON.go}`;
       return on.region ? `<button type="button" class="rb-reg" data-reg="${x.r}">${inner}</button>` : `<a class="rb-reg" href="${up}league/#${x.r}">${inner}</a>`;
     }).join('')}
@@ -209,6 +281,19 @@ const RBX = (() => {
       ${here.startsWith('quiz/') ? '' : `<a class="rb-go" href="${up}quiz/">${L.toQuiz}</a>`}`;
     box.onclick = e => { const b = e.target.closest('[data-reg]'); if (b) { shut(); on.region(b.dataset.reg); } };
   };
+
+  VIEWS.colors = box => load('RBX_DEX', box, () => {
+    const L = t(), {list, now, fresh} = colorState(), isNew = new Set(fresh.map(c => c.id));
+    box.innerHTML = `<p style="margin-top:14px">${L.colorsTxt}</p><div class="rb-colors">${list.map(c => `<button type="button" data-color="${c.id}" aria-pressed="${c === now}"${c.open ? '' : ' aria-disabled="true"'} style="--cb:${c.bg};--ci:${c.ink || '#fff'}"><i>${c.open ? ICON.card : ICON.lock}${isNew.has(c.id) ? `<em>${L.newOne}</em>` : ''}</i><b>${c[lang][0]}</b><small>${c[lang][1]}</small>${c.open ? '' : `<span class="rb-part"><span>${c.need.map(([a, b]) => `<u><s style="width:${Math.min(100, a / b * 100)}%"></s></u>`).join('')}</span>${c.need.map(([a, b]) => `${Math.min(a, b)}/${b}`).join(' + ')}</span>`}</button>`).join('')}</div>`;
+    const keep = id => { set('rdx-card', JSON.stringify({on: id, seen: list.filter(c => c.open).map(c => c.id)})); refresh(); };
+    keep(now.id);
+    box.onclick = e => {
+      const b = e.target.closest('[data-color]'); if (!b) return;
+      const c = list.find(x => x.id === b.dataset.color);
+      if (!c.open) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return; }
+      keep(c.id); paintColor(win, c); box.querySelectorAll('[data-color]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    };
+  });
 
   // ---------- badges, Pokédex, shinies ----------
   const tabs = (list, now, label) => `<div class="rb-tabs" role="group" aria-label="${label}">${list.map(([v, x]) => `<button type="button" data-tab="${v}" aria-pressed="${String(v) === String(now)}">${x}</button>`).join('')}</div>`;
@@ -259,5 +344,10 @@ const RBX = (() => {
   // ---------- help on the start page ----------
   VIEWS.how = box => { const L = t(); box.innerHTML = `<h3>${L.league}</h3><p>${L.howLeague}</p><a class="rb-go" href="${up}league/">${L.toLeague}</a><h3>${L.quiz}</h3><p>${L.howQuiz}</p><a class="rb-go" href="${up}quiz/">${L.toQuiz}</a>`; };
 
-  return {on, bar, show, close: shut, get open() { return win && !win.classList.contains('bye') ? stack.at(-1).id : ''; }, get lang() { return lang; }, get sound() { return get('rdx-sound') !== '0'; }, setSound: v => set('rdx-sound', v ? '1' : '0')};
+  // A Pokémon kept in the League also counts as caught. Says if it is a new one.
+  const add = (name, n) => {
+    const got = raw('rdx-caught', {}), nums = caughtNums(); if (got[name] || nums?.has(n)) return false;
+    got[name] = {d: day(0), l: 1}; set('rdx-caught', JSON.stringify(got)); return true;
+  };
+  return {on, bar, show, add, nums: caughtNums, refresh: () => refresh(true), close: shut, get open() { return win && !win.classList.contains('bye') ? stack.at(-1).id : ''; }, get lang() { return lang; }, get sound() { return get('rdx-sound') !== '0'; }, setSound: v => set('rdx-sound', v ? '1' : '0')};
 })();
