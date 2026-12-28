@@ -50,7 +50,8 @@ const TXT = {
     gym: n => `Gym ${n}`, elite: 'Elite Four', champ: 'Champion', complete: r => `${r} complete!`, goal: 'Goal', beat: 'Boss', battle: 'Battle', rematch: 'Rematch',
     best: 'Best', newBest: 'New best score!',
     daily: 'Daily challenge', dailySub: 'Same cards for everyone. 3 hearts a day.', dailyOn: n => `Pick ${n} of 6 is waiting for you.`, dailyDone: (a, b, w) => w ? `Beaten: ${a} of ${b}.` : `Not beaten. Best try: ${a} of ${b}.`, hearts: n => n === 1 ? '1 heart left' : `${n} hearts left`, sameCards: 'The same cards come again.', onTry: n => ` on try ${n} of 3`, soon: x => `Next one in ${x}.`, play: 'Play', goOn: 'Continue', see: 'Result',
-    shinies: 'Shinies', shTitle: 'Shiny collection', shCount: (n, all) => `${n} of ${all} found`, shNone: 'No shiny yet. Any Pokémon you spin can be one, with a chance of 1 in 4096.', shUnknown: 'not found yet',
+    shinies: 'Shinies',
+    resume: (n, k) => `Continue: ${n}, ${k} of 6`,
     how: 'How to play', gotIt: 'Got it', shiny: 'Shiny',
     guide: (r, leg) => [
       ['Pick your opponent', 'Start with the first gym leader. Every trainer is harder than the last.'],
@@ -76,7 +77,8 @@ const TXT = {
     gym: n => `Arena ${n}`, elite: 'Top Vier', champ: 'Champ', complete: r => `${r} geschafft!`, goal: 'Ziel', beat: 'Boss', battle: 'Kämpfen', rematch: 'Nochmal',
     best: 'Rekord', newBest: 'Neuer Rekord!',
     daily: 'Tages-Challenge', dailySub: 'Dieselben Karten für alle. 3 Herzen pro Tag.', dailyOn: n => `Wahl ${n} von 6 wartet auf dich.`, dailyDone: (a, b, w) => w ? `Besiegt: ${a} von ${b}.` : `Nicht besiegt. Bester Versuch: ${a} von ${b}.`, hearts: n => n === 1 ? 'Noch 1 Herz' : `Noch ${n} Herzen`, sameCards: 'Es kommen dieselben Karten.', onTry: n => ` im ${n}. von 3 Versuchen`, soon: x => `Die nächste kommt in ${x}.`, play: 'Spielen', goOn: 'Weiter', see: 'Ergebnis',
-    shinies: 'Shinys', shTitle: 'Shiny-Sammlung', shCount: (n, all) => `${n} von ${all} gefunden`, shNone: 'Noch kein Shiny. Jedes Pokémon, das du drehst, kann eins sein, mit einer Chance von 1 zu 4096.', shUnknown: 'noch nicht gefunden',
+    shinies: 'Shinys',
+    resume: (n, k) => `Weiter: ${n}, ${k} von 6`,
     how: 'So geht’s', gotIt: 'Alles klar', shiny: 'Shiny',
     guide: (r, leg) => [
       ['Such dir einen Gegner aus', 'Fang mit der ersten Arena an. Jeder Trainer ist schwerer als der davor.'],
@@ -144,7 +146,7 @@ function ghost() {
 }
 const enter = () => { fadeIn(app); if (!calmly()) app.firstElementChild.classList.add('enter'); };
 const shut = d => { if (calmly()) return d.close(); if (d.classList.contains('bye')) return; d.classList.add('bye'); setTimeout(() => d.close(), 170); };
-document.addEventListener('cancel', e => { if (e.target.matches?.('dialog')) { e.preventDefault(); shut(e.target); } }, true);
+document.addEventListener('cancel', e => { if (e.target.matches?.('dialog:not(.rb-dlg)')) { e.preventDefault(); shut(e.target); } }, true);
 
 // ---------- sound ----------
 let ac;
@@ -176,6 +178,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && !g
 
 function home() {
   homeDay = today(); const back = !!game; ghost();
+  if (game && !game.daily) paused = !game.done && game.total ? game : null;
   clearTimers(); game = null;
   const r = save.region, R = REGIONS[r], T = TEAMS[r];
   document.documentElement.style.setProperty('--c', R.color);
@@ -185,6 +188,7 @@ function home() {
   document.documentElement.lang = lang;
   app.innerHTML = `<div class="home">
   <header class="rb-bar">${RBX.bar('league')}</header>
+  ${paused ? `<button class="btn resume" id="resume">${L.resume(foeName(paused.r, paused.kind, paused.i), paused.cards.filter(c => c.kept).length + 1)}</button>` : ''}
   ${dailyCard()}
   <nav class="tabs" aria-label="${L.region}">${Object.keys(REGIONS).map(k => `<button id="tab-${k}" data-region="${k}" aria-pressed="${k === r}">${REGIONS[k].name}</button>`).join('')}</nav>
   <div class="cols"><div>
@@ -268,7 +272,7 @@ function startDaily() {
 const whenReady = R => { const g = game, u = sheet(R.to); if (!loaded.has(u)) $('.cards').classList.add('hold'); need(u).then(() => { if (game === g) { $('.cards').classList.remove('hold'); spin(); } }); };
 
 function start(kind, i) {
-  clearTimers();
+  clearTimers(); paused = null;
   const r = save.region;
   game = {r, kind, i, goal: goalOf(r, kind, i), total: 0, round: 1, done: null, counted: false, tries: rec(r, kind, i).tries + 1, cards: Array.from({length: 6}, () => ({n: REGIONS[r].from, kept: false, spin: true}))};
   fight();
@@ -277,7 +281,20 @@ function start(kind, i) {
 
 const dayName = day => new Date(day + 'T12:00').toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-US', {day: 'numeric', month: 'short'});
 
+// Leaving a battle goes back in the browser's history, so the back button of a phone does the same.
+let paused = null, afterwards = null, leaving = false; // leaving: a second tap must not go back twice
+function leave(then) { if (leaving) return; afterwards = then || null; if (history.state?.fight) { leaving = true; history.back(); } else left(); }
+function left() { if (game) home(); const f = afterwards; afterwards = null; f?.(); }
+addEventListener('popstate', () => { leaving = false; if (!history.state?.fight) { document.querySelectorAll('dialog').forEach(d => d.close()); left(); } });
+// An unfinished battle goes on where it was; only cards that were still spinning spin again.
+function resume() {
+  clearTimers(); game = paused; paused = null; const g = game, mid = g.cards.some(c => c.spin), open = g.cards.findIndex(c => !c.kept);
+  g.turn = (g.turn || 0) + 1; fight();
+  if (mid) whenReady(REGIONS[g.r]); else if (g.cards.filter(c => !c.kept).length === 1) later(() => { if (game === g) keep(open); }, 650);
+}
+
 function fight() {
+  if (!history.state?.fight) history.pushState({fight: 1}, '');
   if ($('.home')) homeY = scrollY;
   ghost();
   const g = game, league = g.kind === 'league', foe = league ? TEAMS[g.r][g.i] : bossRow(g.r, g.i);
@@ -424,25 +441,6 @@ function openPicker() {
   document.body.append(d); fill(); d.showModal(); $('#shutPick', d).focus({preventScroll: true});
 }
 
-// ---------- shiny collection ----------
-function openShinies() {
-  if (document.getElementById('shinyBox')) return;
-  const L = t(), found = n => save.shiny[n], count = Object.keys(save.shiny).length;
-  let r = save.region; if (count && !Object.keys(save.shiny).some(n => region(+n) === r)) r = region(+Object.keys(save.shiny)[0]);
-  const d = document.createElement('dialog'); d.id = 'shinyBox'; d.className = 'box'; d.setAttribute('aria-labelledby', 'shT');
-  const fill = () => {
-    const {from, to} = REGIONS[r], all = Array.from({length: to - from + 1}, (_, k) => from + k);
-    $('.sorts', d).innerHTML = Object.keys(REGIONS).map(k => `<button data-r="${k}" aria-pressed="${k === r}">${REGIONS[k].name}</button>`).join('');
-    $('.pcount', d).textContent = count ? `${REGIONS[r].name}: ${L.shCount(all.filter(found).length, all.length)}` : L.shNone;
-    $('.plist', d).innerHTML = [...all.filter(found), ...all.filter(n => !found(n))].map(n => `<div class="pk${found(n) ? ' won' : ' no'}"${found(n) ? '' : ` role="img" aria-label="${monName(n)}, ${L.shUnknown}"`}><span class="mon" style="${found(n) ? shinyStyle(n) : monStyle(n)}"></span>${found(n) ? monName(n) + (found(n) > 1 ? ` ×${found(n)}` : '') : '???'}</div>`).join('');
-    fadeIn(d); $('.plist', d).scrollTop = 0;
-  };
-  d.innerHTML = `<div class="phead"><h2 id="shT">${L.shTitle}<small>${L.shCount(count, DEX.length)}</small></h2><button class="icon" id="shutShinies" aria-label="${L.close2}">${ICON.close}</button><div class="sorts four"></div></div><p class="pcount"></p><div class="plist" tabindex="0"></div>`;
-  d.addEventListener('click', e => { const b = e.target.closest('button'); if (e.target === d || b?.id === 'shutShinies') return shut(d); if (b?.dataset.r) { r = b.dataset.r; fill(); $(`[data-r=${r}]`, d).focus({preventScroll: true}); } });
-  d.addEventListener('close', () => { d.remove(); $('#shinies')?.focus({preventScroll: true}); });
-  document.body.append(d); fill(); d.showModal(); $('#shutShinies', d).focus({preventScroll: true});
-}
-
 // ---------- share picture ----------
 const LINK = 'https://rambodex.com/league/';
 const loadImg = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
@@ -533,25 +531,27 @@ app.addEventListener('click', e => {
   if (b.dataset.region) { save.region = b.dataset.region; store(); home(); $('#tab-' + save.region).focus({preventScroll: true}); return; }
   if (b.id === 'share') return openShare();
   if (b.id === 'any') return openPicker();
-  if (b.id === 'shinies') return openShinies();
+  if (b.id === 'shinies') return RBX.show('shinies');
   if (b.id === 'daily') return startDaily();
-  if (b.id === 'other') { home(); return openPicker(); }
-  if (b.id === 'back' || b.id === 'back2') return home();
+  if (b.id === 'other') return leave(openPicker);
+  if (b.id === 'resume') return resume();
+  if (b.id === 'back' || b.id === 'back2') return leave();
   if (b.id === 'sound') { save.sound = !save.sound; RBX.setSound(save.sound); store(); b.outerHTML = soundBtn(); $('#sound').focus({preventScroll: true}); beep(660); return; }
   if (b.id === 'reset') {
-    if (Date.now() - resetArmed < 5000) { save.rec = {}; save.shiny = {}; save.days = 0; delete save.daily; store(); resetArmed = 0; home(); window.scrollTo(0, 0); }
+    if (Date.now() - resetArmed < 5000) { save.rec = {}; save.shiny = {}; save.days = 0; paused = null; delete save.daily; store(); resetArmed = 0; home(); window.scrollTo(0, 0); }
     else { resetArmed = Date.now(); b.textContent = t().resetSure; }
   }
 });
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || !game || document.getElementById('sheet')) return;
   if (e.key >= '1' && e.key <= '6') keep(+e.key - 1);
-  if (e.key === 'Escape') home();
+  if (e.key === 'Escape') leave();
 });
 
 // The shared bar, settings and trainer card (shell.js) call these.
 Object.assign(RBX.on, {
-  how: openGuide, shinies: openShinies,
+  how: openGuide,
+  region: r => { save.region = r; store(); home(); window.scrollTo(0, 0); },
   change: (k, v) => {
     if (k === 'lang') lang = v;
     if (k === 'style') { save.style = v; store(); }
@@ -562,11 +562,12 @@ Object.assign(RBX.on, {
 countDaily(); store();
 
 // ---------- start ----------
+if (location.hash.slice(1) in REGIONS) { save.region = location.hash.slice(1); store(); }
+if (location.hash || history.state) history.replaceState(null, '', location.pathname + location.search);
 // Wait a moment for the lettering and the trainers, so the first screen appears in one piece.
 Promise.race([Promise.all([need('trainers.png'), document.fonts?.load('20px "Titan One"'), document.fonts?.load('700 16px Rubik')]), new Promise(ok => setTimeout(ok, 1500))]).catch(() => {}).then(() => {
 home();
 if (!calmly()) app.firstElementChild.classList.add('first');
-if (location.hash === '#shinies') { history.replaceState(null, '', location.pathname + location.search); openShinies(); }
-else if (!save.guide && !Object.keys(save.rec).length) openGuide(); // first visit
+if (!save.guide && !Object.keys(save.rec).length) openGuide(); // first visit
 });
 }
