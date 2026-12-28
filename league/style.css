@@ -125,3 +125,22 @@ footer button{min-height:44px;text-decoration:underline}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 a.icon,footer a{color:#fff}
+.lang{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--dark)}
+.lang button{min-width:38px;height:38px;border-radius:9px;font-weight:700;font-size:14px}
+.lang [aria-pressed=true]{background:#fff;color:var(--ink)}
+.tiktok{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding:13px 16px;border-radius:14px;background:#0d0b14;color:#fff;text-decoration:none;box-shadow:-3px 0 0 #25f4ee,3px 0 0 #fe2c55}
+.tiktok b{display:block;font:400 19px/1.15 "Titan One",Rubik,sans-serif}
+.tiktok svg{width:26px;height:26px;fill:#fff;flex:none}
+.acts{flex-wrap:wrap}.acts .btn:first-child{flex:1 0 100%}
+@media(min-width:620px){.acts .btn:first-child{flex:1}}
+#sheet{border:0;border-radius:20px;padding:16px;width:min(440px,calc(100vw - 20px));max-height:calc(100dvh - 16px);background:var(--dark);color:#fff;overflow:auto}
+#sheet::backdrop{background:#000b}
+#sheet h2{font-size:23px;margin-bottom:10px}
+#sheet img{display:block;margin:auto;max-width:100%;max-height:52dvh;border-radius:12px}
+.shot{display:grid;place-items:center;min-height:160px}
+.sact{display:grid;gap:9px;margin-top:12px}
+#sheet .btn{font-size:17px;width:100%}#sheet .btn.alt{background:var(--deep)}
+.snote{min-height:22px;margin:9px 0;font-size:14px;text-align:center}
+@media(max-width:420px){.home .bar{gap:7px}.home .bar h1{font-size:18px}}
+@media(max-height:700px) and (max-width:619px){.acts .btn{min-height:42px;padding-block:7px}.score{padding-block:9px}.nums .big{font-size:32px}}
+@media(max-height:700px) and (max-width:619px){.fight:has(.acts:not([hidden])){grid-template-rows:auto minmax(0,1fr) auto}.fight:has(.acts:not([hidden])) .foe{display:none}.acts .btn{font-size:15px;padding-inline:6px}}

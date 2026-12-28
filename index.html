@@ -51,6 +51,9 @@ main{flex:1;display:grid;gap:12px;grid-auto-rows:minmax(210px,1fr)}
 .quiz .art i.c{filter:none}
 .quiz .art em{font:700 clamp(56px,17vw,104px)/1 "Pixelify Sans",sans-serif;color:#d8323b}
 .quiz .txt{background:light-dark(#1f2b1c,#0d1712)}
+.tiktok{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-inline:3px;padding:11px 16px;border-radius:14px;background:#0d0b14;color:#fff;text-decoration:none;box-shadow:-3px 0 0 #25f4ee,3px 0 0 #fe2c55}
+.tiktok b{display:block;font:700 20px/1.15 "Pixelify Sans",sans-serif}
+.tiktok svg{width:24px;height:24px;fill:#fff;flex:none}
 footer{color:var(--muted);font-size:13px;text-align:center}
 footer p{margin:0 0 4px}footer a{color:inherit;display:inline-block;padding:8px 6px}
 :focus-visible{outline:3px solid #1f7fc9;outline-offset:2px}
@@ -68,13 +71,14 @@ footer p{margin:0 0 4px}footer a{color:inherit;display:inline-block;padding:8px 
 <a class="pick quiz" id="goQuiz" href="quiz/"><span class="art" aria-hidden="true"><i style="background-position:0 16.667%" class="c"></i><em>?</em><i style="background-position:27.273% 58.333%"></i></span>
 <span class="txt"><h2><span id="qT">Daily quizzes</span><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg></h2><p id="qP"></p></span></a>
 </main>
+<a class="tiktok" id="tt" href="https://www.tiktok.com/@rambochacco" target="_blank" rel="noopener"><span><b id="ttT"></b><span id="ttP"></span></span><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg></a>
 <footer><p id="fan"></p><a href="quiz/#legal" id="lg"></a><a href="quiz/#privacy" id="pr"></a></footer>
 <script>
 {
   const $ = id => document.getElementById(id);
   const TXT = {
-    en: {lT: 'Pokémon League', lP: 'Beat gym leaders and boss Pokémon with random teams.', done: n => `${n} of 52 trainers beaten`, qT: 'Daily quizzes', qP: 'Guess the Pokémon in 7 modes. New every day at midnight.', fan: 'Unofficial fan project. Not affiliated with Nintendo, Game Freak or The Pokémon Company.', lg: 'Legal notice', pr: 'Privacy'},
-    de: {lT: 'Pokémon-Liga', lP: 'Besiege Arenaleiter und Boss-Pokémon mit Zufallsteams. Spiel auf Englisch.', done: n => `${n} von 52 Trainern besiegt`, qT: 'Tägliche Rätsel', qP: 'Errate das Pokémon in 7 Modi. Jeden Tag um Mitternacht neu.', fan: 'Inoffizielles Fanprojekt. Nicht verbunden mit Nintendo, Game Freak oder The Pokémon Company.', lg: 'Impressum', pr: 'Datenschutz'},
+    en: {lT: 'Pokémon League', lP: 'Beat gym leaders and boss Pokémon with random teams.', done: n => `${n} of 52 trainers beaten`, qT: 'Daily quizzes', qP: 'Guess the Pokémon in 7 modes. New every day at midnight.', fan: 'Unofficial fan project. Not affiliated with Nintendo, Game Freak or The Pokémon Company.', ttT: 'Watch me try this every day', ttP: '@rambochacco on TikTok', lg: 'Legal notice', pr: 'Privacy'},
+    de: {lT: 'Pokémon-Liga', lP: 'Besiege Arenaleiter und Boss-Pokémon mit Zufallsteams.', done: n => `${n} von 52 Trainern besiegt`, qT: 'Tägliche Rätsel', qP: 'Errate das Pokémon in 7 Modi. Jeden Tag um Mitternacht neu.', fan: 'Inoffizielles Fanprojekt. Nicht verbunden mit Nintendo, Game Freak oder The Pokémon Company.', ttT: 'Schau mir jeden Tag dabei zu', ttP: '@rambochacco auf TikTok', lg: 'Impressum', pr: 'Datenschutz'},
   };
   let lang = (navigator.language || '').toLowerCase().startsWith('de') ? 'de' : 'en', won = 0;
   try {
@@ -85,7 +89,7 @@ footer p{margin:0 0 4px}footer a{color:inherit;display:inline-block;padding:8px 
   const show = () => {
     const t = TXT[lang] || TXT.en;
     document.documentElement.lang = lang;
-    for (const k of ['lT', 'lP', 'qT', 'qP', 'fan', 'lg', 'pr']) $(k).textContent = t[k];
+    for (const k of ['lT', 'lP', 'qT', 'qP', 'fan', 'ttT', 'ttP', 'lg', 'pr']) $(k).textContent = t[k];
     if (won) { const b = document.createElement('b'); b.textContent = t.done(won); $('lP').replaceChildren(b); }
     for (const b of $('lang').children) b.setAttribute('aria-pressed', b.dataset.l === lang);
   };
