@@ -41,7 +41,7 @@ main{flex:1;display:grid;gap:12px;grid-auto-rows:minmax(210px,1fr)}
 .league{background:repeating-linear-gradient(#fff0 0 12px,#ffffff14 12px 24px),#3950b8}
 .art{flex:1;position:relative;display:flex;justify-content:center;align-items:flex-end;min-height:110px}
 .art span{position:absolute;bottom:-2px;aspect-ratio:1;height:min(98%,250px);background:url(league/trainers.png) 0 0/1300% 400%;image-rendering:pixelated;left:50%;translate:calc(-50% + var(--x))}
-.art span.s{height:min(88%,200px)}
+.art span.s{height:min(98%,250px)}
 .quiz{background:var(--lcd)}
 .quiz .art{gap:clamp(4px,3vw,26px);align-items:center;padding:12px}
 .quiz .art i{height:min(100%,170px);aspect-ratio:1;background:url(league/kanto.webp) 0 0/1200% 1300%;filter:brightness(0) opacity(.86)}
@@ -59,7 +59,7 @@ footer p{margin:0 0 4px}footer a{color:inherit;display:inline-block;padding:8px 
 <button id="theme" type="button" aria-label="Light or dark"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
 <button id="lang" type="button">DE</button></header>
 <main>
-<a class="pick league" id="goLeague" href="league/"><span class="art" aria-hidden="true"><span class="s" style="--x:-74%;background-position:0 0"></span><span class="s" style="--x:74%;background-position:8.333% 0"></span><span style="--x:0%;background-position:100% 100%"></span></span>
+<a class="pick league" id="goLeague" href="league/"><span class="art" aria-hidden="true"><span class="s" style="--x:-70%;background-position:91.667% 0"></span><span class="s" style="--x:70%;background-position:100% 66.667%"></span><span style="--x:0%;background-position:100% 100%"></span></span>
 <span class="txt"><h2><span id="lT">Pokémon League</span><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg></h2><p id="lP"></p></span></a>
 <a class="pick quiz" id="goQuiz" href="quiz/"><span class="art" aria-hidden="true"><i style="background-position:0 16.667%" class="c"></i><em>?</em><i style="background-position:27.273% 58.333%"></i></span>
 <span class="txt"><h2><span id="qT">Daily quizzes</span><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg></h2><p id="qP"></p></span></a>
