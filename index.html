@@ -42,9 +42,9 @@ main{flex:1;display:grid;gap:12px;grid-auto-rows:minmax(210px,1fr)}
 .txt p{margin:3px 0 0}
 .txt b{color:#ffd23e}
 .league{background:repeating-linear-gradient(#fff0 0 12px,#ffffff14 12px 24px),#3950b8}
-.art{flex:1;position:relative;display:flex;justify-content:center;align-items:flex-end;min-height:110px}
-.art span{position:absolute;bottom:-2px;aspect-ratio:1;height:min(98%,250px);background:url(league/trainers.png) 0 0/1300% 400%;image-rendering:pixelated;left:50%;translate:calc(-50% + var(--x))}
-.art span.s{height:min(98%,250px)}
+.art{flex:1;position:relative;display:flex;justify-content:center;align-items:flex-end;min-height:110px;container-type:size}
+.art span{position:absolute;bottom:-2px;aspect-ratio:1;height:min(98%,250px,42cqw);background:url(league/trainers.png) 0 0/1300% 400%;image-rendering:pixelated;left:50%;translate:calc(-50% + var(--x))}
+.art span.s{height:min(98%,250px,42cqw)}
 .quiz{background:var(--lcd)}
 .quiz .art{gap:clamp(4px,3vw,26px);align-items:center;padding:12px}
 .quiz .art i{height:min(100%,170px);aspect-ratio:1;background:url(league/kanto.webp) 0 0/1200% 1300%;filter:brightness(0) opacity(.86)}
