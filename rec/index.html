@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Recording view – Rambodex</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../favicon-32.png" sizes="32x32">
+<!-- For recording with OBS: the League in the shape of the game part of a 1080 x 1920 video (1080 x 1312, under a 1080 x 608 camera).
+     The game is laid out once at 540 x 656 and scaled to the window, so it looks the same on every monitor. Its styles are under html.rec in league/style.css. -->
+<style>
+html,body{margin:0;height:100%;background:#0d0b14;overflow:hidden}
+iframe{position:fixed;left:50%;top:50%;width:540px;height:656px;margin:-328px 0 0 -270px;border:0;transform:scale(var(--k,1))}
+aside{position:fixed;left:24px;bottom:24px;width:240px;color:#cfcbe0;font:16px/1.45 system-ui,sans-serif}
+button{min-height:48px;padding:8px 18px;border:0;border-radius:12px;background:#ffd23e;color:#17132b;font:700 17px system-ui,sans-serif;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+p{margin:0 0 12px}
+.tight aside,.full aside{display:none}
+</style>
+</head>
+<body>
+<iframe id="game" src="../league/?rec" title="Pokémon League" allow="autoplay; fullscreen"></iframe>
+<aside><p id="tip"></p><button id="full" type="button"></button></aside>
+<script>
+{
+  const root = document.documentElement, $ = id => document.getElementById(id);
+  let de = (navigator.language || '').toLowerCase().startsWith('de'); try { de = (localStorage.getItem('pkdl-lang') || (de ? 'de' : 'en')) === 'de'; } catch {}
+  $('tip').textContent = de ? 'Nimm im Vollbild auf, dann passt das Spiel genau ins Video.' : 'Record in full screen, then the game fits the video exactly.';
+  $('full').textContent = de ? 'Vollbild' : 'Full screen';
+  const fit = () => {
+    const k = Math.min(innerWidth / 540, innerHeight / 656), full = !!document.fullscreenElement || innerHeight >= screen.height - 1;
+    root.style.setProperty('--k', k);
+    root.classList.toggle('full', full); root.classList.toggle('tight', (innerWidth - 540 * k) / 2 < 280);
+  };
+  $('full').onclick = () => root.requestFullscreen?.().then(() => $('game').focus()).catch(() => {});
+  addEventListener('resize', fit); document.addEventListener('fullscreenchange', fit); fit();
+}
+</script>
+</body>
+</html>
