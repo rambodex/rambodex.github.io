@@ -262,3 +262,8 @@ dialog.bye{animation:dlgout .18s ease both}dialog.bye::backdrop{animation:out .1
 .rec .acts .btn{flex:1 1 auto;min-height:42px;padding:6px 8px;font-size:16px}
 .rec .card.kept .nm b{position:absolute;right:0;bottom:31px;padding:4px 7px 3px 9px;border-radius:12px 0 0 0;background:var(--gold);font-size:26px}
 .rec .say{text-wrap:balance}
+/* The address stays on top the whole time, so viewers of anyone's video know where to play. */
+.rec body{padding-top:34px}
+.rec body::before{content:"rambodex.com";position:fixed;z-index:5;inset:0 0 auto;height:34px;display:grid;place-items:center;background:#17132b;color:#ffd23e;font:400 23px/1 "Titan One",sans-serif;letter-spacing:.02em}
+.rec .fight{height:622px;padding-top:8px;gap:6px}
+.rec dialog{margin-top:40px!important;max-height:446px!important}
