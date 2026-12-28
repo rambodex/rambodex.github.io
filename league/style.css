@@ -85,9 +85,10 @@ footer button{min-height:44px;text-decoration:underline}
 .foe .boss{width:92px;aspect-ratio:1;flex:none}
 .foe section{flex:1}
 .foe h2{font-size:21px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.foe h2 small{font:700 14px Rubik,sans-serif;white-space:nowrap}
+.foe h2 small{flex:none;font:700 14px Rubik,sans-serif;white-space:nowrap}
 .minis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;margin-top:6px;max-width:330px}
 .minis .mon{aspect-ratio:1}
+@media(max-width:345px){.foe .px{width:74px}.foe .boss{width:58px}.foe h2{font-size:18px;overflow-wrap:anywhere}.foe h2 small{font-size:12px}}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:9px}
 .card{position:relative;background:#fff;color:var(--ink);border-radius:16px;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto;border:3px solid var(--line);box-shadow:0 4px 0 #0005}
 .card .art{display:grid;place-items:center;overflow:hidden;background:var(--art);container-type:size}
