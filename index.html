@@ -51,6 +51,8 @@ main{flex:1;display:grid;gap:12px;grid-auto-rows:minmax(210px,1fr)}
 .quiz .art i.c{filter:none}
 .quiz .art em{font:700 clamp(56px,17vw,104px)/1 "Pixelify Sans",sans-serif;color:#d8323b}
 .quiz .txt{background:light-dark(#1f2b1c,#0d1712)}
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.32s}}
+.pick{transition:transform .15s ease}.pick:active{transform:scale(.98)}
 footer{color:var(--muted);font-size:13px;text-align:center}
 footer p{margin:0 0 4px}footer a{color:inherit;display:inline-block;padding:8px 6px}
 :focus-visible{outline:3px solid #1f7fc9;outline-offset:2px}
@@ -68,6 +70,7 @@ footer p{margin:0 0 4px}footer a{color:inherit;display:inline-block;padding:8px 
 <a class="pick quiz" id="goQuiz" href="quiz/"><span class="art" aria-hidden="true"><i style="background-position:0 16.667%" class="c"></i><em>?</em><i style="background-position:27.273% 58.333%"></i></span>
 <span class="txt"><h2><span id="qT">Daily quizzes</span><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg></h2><p id="qP"></p></span></a>
 </main>
+<script type="speculationrules">{"prefetch":[{"urls":["league/","quiz/"],"eagerness":"moderate"}]}</script>
 <footer><p id="fan"></p><a href="quiz/#legal" id="lg"></a><a href="quiz/#privacy" id="pr"></a></footer>
 <script>
 {

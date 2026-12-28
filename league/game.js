@@ -123,6 +123,29 @@ const ICON = {
 };
 const soundBtn = () => `<button class="icon" id="sound" aria-pressed="${save.sound}" aria-label="${t().sound}">${save.sound ? ICON.on : ICON.off}</button>`;
 
+// ---------- smooth changes ----------
+const calmly = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+const sheets = new Map(), loaded = new Set();
+const need = url => { if (!sheets.has(url)) sheets.set(url, new Promise(ok => { const im = new Image(); im.onload = im.onerror = () => { loaded.add(url); ok(); }; im.src = url; })); return sheets.get(url); };
+// Pictures that are still loading stay invisible and then fade in, instead of popping up.
+const fadeIn = root => root.querySelectorAll('.mon,.boss,.px,.badge').forEach(el => {
+  const url = el.classList.contains('px') ? 'trainers.png' : (el.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/) || [])[1];
+  if (!url || loaded.has(url)) return;
+  el.classList.add('wait'); need(url).then(() => el.classList.remove('wait'));
+});
+// A still copy of the old screen fades out over the new one.
+function ghost() {
+  document.querySelector('.ghost')?.remove();
+  if (calmly() || document.hidden || !app.querySelector('.home,.fight')) return;
+  const g = document.createElement('div'), copy = app.firstElementChild.cloneNode(true);
+  copy.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); copy.style.marginTop = -scrollY + 'px';
+  g.className = 'ghost'; g.inert = true; g.setAttribute('aria-hidden', 'true'); g.style.setProperty('--c', getComputedStyle(document.documentElement).getPropertyValue('--c')); g.append(copy);
+  document.body.append(g); g.addEventListener('animationend', e => { if (e.target === g) g.remove(); }); setTimeout(() => g.remove(), 900);
+}
+const enter = () => { fadeIn(app); if (!calmly()) app.firstElementChild.classList.add('enter'); };
+const shut = d => { if (calmly()) return d.close(); if (d.classList.contains('bye')) return; d.classList.add('bye'); setTimeout(() => d.close(), 170); };
+document.addEventListener('cancel', e => { if (e.target.matches?.('dialog')) { e.preventDefault(); shut(e.target); } }, true);
+
 // ---------- sound ----------
 let ac;
 const beep = (f, t = .06, when = 0, type = 'square', vol = .04) => {
@@ -148,11 +171,11 @@ function dailyCard() {
     : mine.p.length && !mine.retry ? L.dailyOn(mine.p.length + 1) : mine.lost.length ? L.sameCards : L.dailySub;
   return `<button class="daily${mine.done ? ' over' : ''}" id="daily" style="--t:${REGIONS[d.r].color}">${bossArt(bossRow(d.r, d.i))}<span><b>${L.daily}</b><i>${foeName(d.r, 'boss', d.i)}, ${REGIONS[d.r].name}</i>${heartRow(left)}<small>${sub}</small></span><em>${mine.done ? L.see : mine.p.length || mine.lost.length ? L.goOn : L.play}</em></button>`;
 }
-let homeDay = '';
+let homeDay = '', homeY = 0; // where the player was in the list
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !game && homeDay !== today() && !document.querySelector('dialog')) home(); }); // a new day has started
 
 function home() {
-  homeDay = today();
+  homeDay = today(); const back = !!game; ghost();
   clearTimers(); game = null;
   const r = save.region, R = REGIONS[r], T = TEAMS[r];
   document.documentElement.style.setProperty('--c', R.color);
@@ -183,6 +206,8 @@ function home() {
     <p class="note">${L.totalRules(R.name)}</p>
   </div></div>
   <footer><p>${L.saved} <a href="../quiz/#legal">${L.legal}</a> · <a href="../quiz/#privacy">${L.privacy}</a></p><button id="reset">${L.reset}</button></footer></div>`;
+  if (back) { enter(); window.scrollTo(0, homeY); } else fadeIn(app);
+  need(sheet(R.to)); setTimeout(() => need(sheet(REGIONS[daily().r].to)), 1500); // so battles start at once
 }
 
 // ---------- battle ----------
@@ -243,7 +268,7 @@ function startDaily() {
   if (!game.done) whenReady(R);
 }
 // wait for the picture sheet, so nothing spins empty
-const whenReady = R => { const g = game, im = new Image(); let gone = false; const go = () => { if (!gone && game === g) { gone = true; spin(); } }; im.onload = im.onerror = go; im.src = sheet(R.to); };
+const whenReady = R => { const g = game, u = sheet(R.to); if (!loaded.has(u)) $('.cards').classList.add('hold'); need(u).then(() => { if (game === g) { $('.cards').classList.remove('hold'); spin(); } }); };
 
 function start(kind, i) {
   clearTimers();
@@ -256,6 +281,8 @@ function start(kind, i) {
 const dayName = day => new Date(day + 'T12:00').toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-US', {day: 'numeric', month: 'short'});
 
 function fight() {
+  if ($('.home')) homeY = scrollY;
+  ghost();
   const g = game, league = g.kind === 'league', foe = league ? TEAMS[g.r][g.i] : bossRow(g.r, g.i);
   document.documentElement.style.setProperty('--c', league ? TYPE[foe[1]] : REGIONS[g.r].color);
   app.innerHTML = `<div class="fight">
@@ -266,13 +293,13 @@ function fight() {
   <section class="score"><div class="nums"><p><span>${t().you}</span><b class="big" id="you"></b></p><p><span>${league ? t().goal : t().beat}</span><b class="big gold">${g.goal}</b></p></div>
   <div class="track"><i></i></div><p class="say" id="say"></p><div class="acts" hidden></div></section></div>`;
   window.scrollTo(0, 0);
-  paint();
+  enter(); paint();
 }
 
 function paintCard(k) {
   const g = game, c = g.cards[k], el = $('#c' + k);
   el.classList.toggle('spin', c.spin); el.classList.toggle('kept', c.kept);
-  const shiny = c.shiny && !c.spin;
+  const shiny = !!c.shiny && !c.spin;
   el.classList.toggle('shiny', shiny);
   $('.mon', el).style.cssText = shiny ? shinyStyle(c.n) : monStyle(c.n);
   const v = c.kept ? value(g, c, k) : 0;
@@ -363,9 +390,9 @@ function openGuide() {
   const pics = [trainer(r, 0), `<span class="mon" style="${monStyle(n)}"></span>`, '<b>+</b>', bossArt(BOSSES[r][1]), `<span class="mon" style="${shinyStyle(n)}"></span>`];
   const d = document.createElement('dialog'); d.id = 'guide'; d.setAttribute('aria-labelledby', 'guideT');
   d.innerHTML = `<h2 id="guideT">${L.how}</h2><ol>${L.guide(R.name, R.legends).map(([h, p], i) => `<li><span class="gp" aria-hidden="true">${pics[i]}</span><div><h3>${h}</h3><p>${p}</p></div></li>`).join('')}</ol><button class="btn" id="shutGuide" autofocus>${L.gotIt}</button>`;
-  d.addEventListener('click', e => { if (e.target === d || e.target.id === 'shutGuide') d.close(); });
+  d.addEventListener('click', e => { if (e.target === d || e.target.id === 'shutGuide') shut(d); });
   d.addEventListener('close', () => { d.remove(); save.guide = true; store(); $('#how')?.focus({preventScroll: true}); });
-  document.body.append(d); d.showModal(); $('ol', d).scrollTop = 0;
+  document.body.append(d); fadeIn(d); d.showModal(); $('ol', d).scrollTop = 0;
 }
 
 // ---------- choose any Pokémon ----------
@@ -387,13 +414,13 @@ function openPicker() {
     if (pickSort === 'strong') hit.sort((a, b) => bst(b) - bst(a) || a - b);
     list.innerHTML = hit.map(n => `<button class="pk${won(n) ? ' won' : ''}" data-n="${n}"${won(n) ? ` aria-label="${monName(n)}, ${L.isBeaten}"` : ''}><span class="mon" style="${monStyle(n)}"></span>${monName(n)}</button>`).join('') || `<p>${L.none}</p>`;
     d.querySelectorAll('[data-sort]').forEach(b => b.setAttribute('aria-pressed', b.dataset.sort === pickSort));
-    list.scrollTop = 0;
+    fadeIn(list); list.scrollTop = 0;
   };
   d.addEventListener('click', e => {
     const b = e.target.closest('button');
-    if (e.target === d || b?.id === 'shutPick') return d.close();
+    if (e.target === d || b?.id === 'shutPick') return shut(d);
     if (b?.dataset.sort) { pickSort = b.dataset.sort; fill(); }
-    if (b?.dataset.n) { d.close(); start('boss', bossIndex(r, +b.dataset.n)); }
+    if (b?.dataset.n) { shut(d); start('boss', bossIndex(r, +b.dataset.n)); }
   });
   d.addEventListener('close', () => { d.remove(); $('#any')?.focus({preventScroll: true}); });
   find.addEventListener('input', fill);
@@ -411,10 +438,10 @@ function openShinies() {
     $('.sorts', d).innerHTML = Object.keys(REGIONS).map(k => `<button data-r="${k}" aria-pressed="${k === r}">${REGIONS[k].name}</button>`).join('');
     $('.pcount', d).textContent = count ? `${REGIONS[r].name}: ${L.shCount(all.filter(found).length, all.length)}` : L.shNone;
     $('.plist', d).innerHTML = [...all.filter(found), ...all.filter(n => !found(n))].map(n => `<div class="pk${found(n) ? ' won' : ' no'}"${found(n) ? '' : ` role="img" aria-label="${monName(n)}, ${L.shUnknown}"`}><span class="mon" style="${found(n) ? shinyStyle(n) : monStyle(n)}"></span>${found(n) ? monName(n) + (found(n) > 1 ? ` ×${found(n)}` : '') : '???'}</div>`).join('');
-    $('.plist', d).scrollTop = 0;
+    fadeIn(d); $('.plist', d).scrollTop = 0;
   };
   d.innerHTML = `<div class="phead"><h2 id="shT">${L.shTitle}<small>${L.shCount(count, DEX.length)}</small></h2><button class="icon" id="shutShinies" aria-label="${L.close2}">${ICON.close}</button><div class="sorts four"></div></div><p class="pcount"></p><div class="plist" tabindex="0"></div>`;
-  d.addEventListener('click', e => { const b = e.target.closest('button'); if (e.target === d || b?.id === 'shutShinies') return d.close(); if (b?.dataset.r) { r = b.dataset.r; fill(); $(`[data-r=${r}]`, d).focus({preventScroll: true}); } });
+  d.addEventListener('click', e => { const b = e.target.closest('button'); if (e.target === d || b?.id === 'shutShinies') return shut(d); if (b?.dataset.r) { r = b.dataset.r; fill(); $(`[data-r=${r}]`, d).focus({preventScroll: true}); } });
   d.addEventListener('close', () => { d.remove(); $('#shinies')?.focus({preventScroll: true}); });
   document.body.append(d); fill(); d.showModal(); $('#shutShinies', d).focus({preventScroll: true});
 }
@@ -482,7 +509,7 @@ async function openShare() {
   d.innerHTML = `<h2>${L.shareTitle}</h2><div class="shot"><p>${L.making}</p></div><div class="sact"></div><p class="snote" role="status"></p><button class="btn alt" id="shutShare">${L.close2}</button>`;
   document.body.append(d); d.showModal();
   let url = ''; d.addEventListener('close', () => { if (url) URL.revokeObjectURL(url); d.remove(); $('#share')?.focus({preventScroll: true}); });
-  $('#shutShare', d).onclick = () => d.close(); d.onclick = e => { if (e.target === d) d.close(); };
+  $('#shutShare', d).onclick = () => shut(d); d.onclick = e => { if (e.target === d) shut(d); };
   const acts = $('.sact', d), note = $('.snote', d);
   const button = (label, cls, fn) => { const b = document.createElement('button'); b.className = 'btn ' + cls; b.textContent = label; b.onclick = fn; acts.append(b); };
   const copy = () => navigator.clipboard.writeText(`${msg} ${LINK}`).then(() => { note.textContent = L.copied; }, () => { note.textContent = L.copyFail; });
@@ -529,6 +556,10 @@ addEventListener('keydown', e => {
 });
 
 // ---------- start ----------
+// Wait a moment for the lettering and the trainers, so the first screen appears in one piece.
+Promise.race([Promise.all([need('trainers.png'), document.fonts?.load('20px "Titan One"'), document.fonts?.load('700 16px Rubik')]), new Promise(ok => setTimeout(ok, 1500))]).catch(() => {}).then(() => {
 home();
+if (!calmly()) app.firstElementChild.classList.add('first');
 if (!save.guide && !Object.keys(save.rec).length) openGuide(); // first visit
+});
 }
