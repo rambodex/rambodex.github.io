@@ -10,6 +10,8 @@ const RBX = (() => {
   const on = {};
   const TXT = {
     en: {home: 'Rambodex start page', card: 'Trainer card', how: 'How to play', settings: 'Settings', close: 'Close', league: 'Pokémon League', total: 'Beat the total', quiz: 'Daily quizzes',
+      tasks: 'Today’s tasks', tasksTxt: 'Three small tasks a day, one for each game. New ones come at midnight.', taskDone: 'Task done!', taskOpen: n => `${n} of 3 done`, tasksDone: 'All 3 tasks done!', taskRow: n => `All tasks done ${n} days in a row`, taskBest: n => n === 1 ? 'All tasks done on 1 day so far' : `All tasks done on ${n} days so far`,
+      task: {type: x => `Win a battle with a ${x} Pokémon on your team.`, two: 'Beat 2 trainers.', region: x => `Beat a trainer in ${x}.`, daily: 'Play today’s daily challenge.', foe: x => `Beat ${x}.`, stat: x => `Finish a battle with 100 or more on your ${x} card.`, mode: x => `Solve “${x}”.`, any: 'Solve any 2 quizzes.', run: 'Get 5 in a row in “Higher or Lower”.'},
       lang: 'Language', look: 'Look', light: 'Light', dark: 'Dark', sound: 'Sound', on: 'On', off: 'Off', sprites: 'Pokémon sprites in the League', spritesTxt: 'Pokémon that are too new for a style use the next one that has them.', samsung: '<b>Do the colors look too dark?</b> That is the dark mode of Samsung’s browser. Open the browser’s menu (three dots or lines) and tap “Light sites”, the entry with the sun.', samsungHere: 'Then pick Light or Dark here.', samsungHome: 'Then pick Light or Dark in the Rambodex settings.', gotIt: 'Got it',
       install: 'Install the app', installSub: 'Free, opens in full screen', installed: 'Installed! Open Rambodex from your home screen.', steps: {
         ios: ['Tap Share, the square with the arrow. If you don’t see it, tap the three dots first.', 'Scroll down and tap “Add to Home Screen”.', 'Tap “Add”.'],
@@ -29,6 +31,8 @@ const RBX = (() => {
       howTotal: 'Each card counts for one stat. Build one Pokémon from six and beat the boss’s total. There is a daily challenge with 3 hearts, and you can take on any Pokémon you like.',
       howLeague: 'Pick a gym leader. Six Pokémon spin, you keep one, and the rest spin again until you have a team of six. Reach the goal to win the badge.', howQuiz: 'Guess the Pokémon of the day in 7 modes. Every guess gives you new clues. New puzzles come at midnight.'},
     de: {home: 'Rambodex-Startseite', card: 'Trainerpass', how: 'So geht’s', settings: 'Einstellungen', close: 'Schließen', league: 'Pokémon-Liga', total: 'Schlage den Gesamtwert', quiz: 'Tägliche Rätsel',
+      tasks: 'Aufgaben heute', tasksTxt: 'Drei kleine Aufgaben am Tag, eine für jedes Spiel. Um Mitternacht kommen neue.', taskDone: 'Aufgabe geschafft!', taskOpen: n => `${n} von 3 geschafft`, tasksDone: 'Alle 3 Aufgaben geschafft!', taskRow: n => `Alle Aufgaben geschafft: ${n} Tage in Folge`, taskBest: n => n === 1 ? 'Bisher an 1 Tag alle Aufgaben geschafft' : `Bisher an ${n} Tagen alle Aufgaben geschafft`,
+      task: {type: x => `Gewinne einen Kampf mit einem ${x}-Pokémon im Team.`, two: 'Besiege 2 Trainer.', region: x => `Besiege einen Trainer in ${x}.`, daily: 'Spiel die Challenge des Tages.', foe: x => `Besiege ${x}.`, stat: x => `Beende einen Kampf mit 100 oder mehr auf der Karte „${x}“.`, mode: x => `Löse „${x}“.`, any: 'Löse 2 beliebige Rätsel.', run: 'Schaff 5 in Folge bei „Höher oder Tiefer“.'},
       lang: 'Sprache', look: 'Aussehen', light: 'Hell', dark: 'Dunkel', sound: 'Ton', on: 'An', off: 'Aus', sprites: 'Pokémon-Sprites in der Liga', spritesTxt: 'Pokémon, die für einen Stil zu neu sind, nehmen den nächsten passenden.', samsung: '<b>Sind die Farben zu dunkel?</b> Das macht der Dunkelmodus vom Samsung-Browser. Öffne das Menü vom Browser (drei Punkte oder Striche) und tippe auf „Helle Seiten“, den Eintrag mit der Sonne.', samsungHere: 'Danach kannst du hier Hell oder Dunkel wählen.', samsungHome: 'Danach kannst du in den Rambodex-Einstellungen Hell oder Dunkel wählen.', gotIt: 'Alles klar',
       install: 'App installieren', installSub: 'Gratis, mit Vollbild', installed: 'Installiert! Öffne Rambodex über deinen Startbildschirm.', steps: {
         ios: ['Tippe auf Teilen, das Quadrat mit dem Pfeil. Wenn du es nicht siehst, tippe zuerst auf die drei Punkte.', 'Scrolle nach unten und tippe auf „Zum Home-Bildschirm“.', 'Tippe auf „Hinzufügen“.'],
@@ -66,6 +70,7 @@ const RBX = (() => {
     back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     go: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
     app: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 10.500L12 15l4.500-4.500M4.500 19.500h15"/></svg>',
+    tick: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.700 4.700L19 7.500"/></svg>',
     close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   };
 
@@ -162,7 +167,7 @@ const RBX = (() => {
 
   // ---------- the window ----------
   // One window with a stack of views: a view opened from another one lies on top, and "back" returns to it.
-  const VIEWS = {}, OPENER = {card: 'rbCard', settings: 'rbSet', how: 'how', shinies: 'shinies'};
+  const VIEWS = {}, OPENER = {card: 'rbCard', settings: 'rbSet', tasks: 'tasks', how: 'how', shinies: 'shinies'};
   let win = null, stack = [];
   const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
   function shut() {
@@ -289,7 +294,7 @@ const RBX = (() => {
   };
 
   // ---------- your data ----------
-  const OPTIONS = /^(pkdl-(lang|theme|cb|help)|rdx-(sound|timer|vib|tier|stream|tut|gens|inst-off|inst|tip|card|days|seed|dseed|hints-\w+))$/;
+  const OPTIONS = /^(pkdl-(lang|theme|cb|help)|rdx-(sound|tasks|timer|vib|tier|stream|tut|gens|inst-off|inst|tip|card|days|seed|dseed|hints-\w+))$/;
   const keys = () => Object.keys(localStorage).filter(k => /^(pkdl|rdx)/.test(k));
   const b64 = u => { let s = ''; u.forEach(c => { s += String.fromCharCode(c); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
   const unb64 = x => Uint8Array.from(atob(x.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - x.length % 4) % 4)), c => c.charCodeAt(0));
@@ -425,6 +430,56 @@ const RBX = (() => {
     fill(r); onTab(box, fill);
   });
 
+  // ---------- three tasks a day ----------
+  // One task for each game, the same for everyone, chosen by the date. The games report what happened with RBX.did():
+  // {g: 'l', win, r, ty} for the League, {g: 't', win, foe, v, day} for Beat the total, {g: 'q', m, s} for the quizzes.
+  // Progress is counted from today's reports, so nothing has to be stored for each task.
+  const TYPES = [['W', 'Water', 'Wasser'], ['N', 'Normal', 'Normal'], ['G', 'Grass', 'Pflanzen'], ['Y', 'Flying', 'Flug'], ['B', 'Bug', 'Käfer'], ['D', 'Ground', 'Boden'], ['S', 'Psychic', 'Psycho'], ['F', 'Fire', 'Feuer'], ['P', 'Poison', 'Gift']];
+  const FOES = [[26, 'Raichu'], [93, 'Haunter', 'Alpollo'], [94, 'Gengar'], [105, 'Marowak', 'Knogga'], [123, 'Scyther', 'Sichlor'], [184, 'Azumarill'], [214, 'Heracross', 'Skaraborn'], [215, 'Sneasel', 'Sniebel'], [217, 'Ursaring'], [229, 'Houndoom', 'Hundemon'], [286, 'Breloom', 'Kapilz'], [319, 'Sharpedo', 'Tohaido'], [335, 'Zangoose', 'Sengo'], [359, 'Absol'], [417, 'Pachirisu'], [419, 'Floatzel', 'Bojelin'], [452, 'Drapion', 'Piondragi']];
+  const STATS = [[0, 'HP', 'KP'], [1, 'Attack', 'Angriff'], [5, 'Speed', 'Initiative']];
+  const QUIZ = [['classic', 'Classic', 'Klassisch'], ['sil', 'Who’s That Pokémon?', 'Wer ist das Pokémon?'], ['entry', 'Pokédex Entry', 'Pokédex-Eintrag'], ['stats', 'Stat Guess', 'Statuswerte'], ['dex', 'Dex Number', 'Pokédex-Nummer']];
+  const say = x => lang === 'de' && x[2] || x[1];
+  const tasksNow = () => {
+    const d = new Date(), n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), T = t().task, pick = (list, k) => list[(Math.floor(n / 3) * 7 + k * 5) % list.length];
+    const saved = raw('rdx-tasks', {}), log = saved.day === day(0) ? saved.log || [] : [], count = f => log.filter(f).length;
+    const ty = pick(TYPES, 0), r = pick(Object.keys(NAMES), 1), foe = pick(FOES, 2), st = pick(STATS, 3), q = pick(QUIZ, 4);
+    const won = g => e => e.g === g && e.win;
+    const league = [
+      {text: T.type(say(ty)), have: count(e => won('l')(e) && e.ty.includes(ty[0])), need: 1, href: 'league/'},
+      {text: T.two, have: count(won('l')), need: 2, href: 'league/'},
+      {text: T.region(NAMES[r]), have: count(e => won('l')(e) && e.r === r), need: 1, href: 'league/#' + r}];
+    const total = [
+      {text: T.daily, have: count(e => e.g === 't' && e.day), need: 1, href: 'total/'},
+      {text: T.foe(say(foe)), have: count(e => won('t')(e) && e.foe === foe[0]), need: 1, href: 'total/#beat=' + foe[0]},
+      {text: T.stat(say(st)), have: count(e => e.g === 't' && e.v[st[0]] >= 100), need: 1, href: 'total/'}];
+    const quiz = [
+      {text: T.any, have: count(e => e.g === 'q' && e.m !== 'hilo'), need: 2, href: 'quiz/'},
+      {text: T.run, have: Math.max(0, ...log.filter(e => e.g === 'q' && e.m === 'hilo').map(e => e.s)), need: 5, href: 'quiz/#hilo'},
+      {text: T.mode(say(q)), have: count(e => e.g === 'q' && e.m === q[0]), need: 1, href: 'quiz/#' + q[0]}];
+    const list = [['league', league[n % 3]], ['total', total[(n + 1) % 3]], ['quiz', quiz[(n + 2) % 3]]].map(([game, x]) => ({game, ...x, have: Math.min(x.have, x.need), done: x.have >= x.need}));
+    return {list, done: list.filter(x => x.done).length, saved, log};
+  };
+  function did(e) {
+    const a = tasksNow(), save = {day: day(0), log: [...a.log, e].slice(-60), row: a.saved.row || 0, last: a.saved.last, days: a.saved.days || 0};
+    set('rdx-tasks', JSON.stringify(save));
+    const b = tasksNow(); if (b.done === a.done) return;
+    if (b.done === 3) { save.row = save.last === day(1) ? save.row + 1 : 1; save.last = day(0); save.days++; set('rdx-tasks', JSON.stringify(save)); }
+    const tell = () => {
+      if (document.querySelector('.rb-toast,.cheer')) return setTimeout(tell, 400); // one thing after the other
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'rb-toast task'; x.setAttribute('role', 'status');
+      x.innerHTML = `<i>${ICON.tick}</i><span>${b.done === 3 ? t().tasksDone : t().taskDone}<small>${b.done === 3 ? (save.row > 1 ? t().taskRow(save.row) : t().taskBest(save.days)) : t().taskOpen(b.done)}</small></span>`;
+      x.onclick = () => { x.remove(); show('tasks'); }; document.body.append(x); setTimeout(() => x.remove(), 6000);
+    };
+    setTimeout(tell, 900);
+  }
+  const dots = list => list.map(x => `<i class="rb-dot${x.done ? ' on' : ''}">${x.done ? ICON.tick : ''}</i>`).join('');
+  const tasks = box => { const {list, done} = tasksNow(); box.innerHTML = `<span>${t().tasks}</span><span class="rb-dots" role="img" aria-label="${t().taskOpen(done)}">${dots(list)}</span>${ICON.go}`; };
+  VIEWS.tasks = box => {
+    const L = t(), {list, done, saved} = tasksNow(), row = saved.last === day(0) || saved.last === day(1) ? saved.row : 0;
+    box.innerHTML = `<p style="margin-top:14px">${L.tasksTxt}</p>${list.map(x => `<a class="rb-task${x.done ? ' done' : ''}" href="${up}${x.href}">${dots([x])}<span><small>${L[x.game]}</small>${x.text}</span>${x.need > 1 ? `<b>${x.have}/${x.need}</b>` : ''}${ICON.go}</a>`).join('')}${done === 3 ? `<p class="rb-allset">${L.tasksDone}</p>` : ''}${row > 1 ? `<p>${L.taskRow(row)}</p>` : saved.days ? `<p>${L.taskBest(saved.days)}</p>` : ''}`;
+    box.onclick = e => { if (e.target.closest('a')) shut(); };
+  };
+
   // ---------- help on the start page ----------
   VIEWS.how = box => { const L = t(); box.innerHTML = `<h3>${L.league}</h3><p>${L.howLeague}</p><a class="rb-go" href="${up}league/">${L.toLeague}</a><h3>${L.total}</h3><p>${L.howTotal}</p><a class="rb-go" href="${up}total/">${L.toTotal}</a><h3>${L.quiz}</h3><p>${L.howQuiz}</p><a class="rb-go" href="${up}quiz/">${L.toQuiz}</a>`; };
 
@@ -433,5 +488,5 @@ const RBX = (() => {
     const got = raw('rdx-caught', {}), nums = caughtNums(); if (got[name] || nums?.has(n)) return false;
     got[name] = {d: day(0), l: 1}; set('rdx-caught', JSON.stringify(got)); return true;
   };
-  return {on, bar, tip, install, show, add, nums: caughtNums, refresh: () => refresh(true), close: shut, get open() { return win && !win.classList.contains('bye') ? stack.at(-1).id : ''; }, get lang() { return lang; }, get sound() { return get('rdx-sound') !== '0'; }, setSound: v => set('rdx-sound', v ? '1' : '0')};
+  return {on, bar, tip, tasks, did, install, show, add, nums: caughtNums, refresh: () => refresh(true), close: shut, get open() { return win && !win.classList.contains('bye') ? stack.at(-1).id : ''; }, get lang() { return lang; }, get sound() { return get('rdx-sound') !== '0'; }, setSound: v => set('rdx-sound', v ? '1' : '0')};
 })();

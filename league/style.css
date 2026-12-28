@@ -117,11 +117,7 @@ footer button{min-height:44px;text-decoration:underline}
 .say{min-height:23px;font-weight:700}
 .acts{display:flex;gap:10px;margin-top:10px}
 .acts .btn{flex:1;padding-inline:10px;font-size:17px}
-.prize{position:absolute;inset:0;z-index:3;display:grid;place-content:center;justify-items:center;gap:6px;background:color-mix(in oklab,var(--c),#0d0b1c 70%);animation:in .3s}
-.prize .badge,.prize .medal{width:104px;height:104px;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
-.prize h2{font-size:40px;color:var(--gold);display:block}
 .arena{position:relative;display:grid}
-.arena .prize{inset:auto 10% auto;top:50%;translate:0 -50%;padding:22px 14px;border-radius:22px;border:3px solid var(--gold);text-align:center;pointer-events:none}
 @keyframes pop{from{transform:scale(0) rotate(-40deg)}}
 @keyframes in{from{opacity:0}}
 @media(min-width:620px){
@@ -280,3 +276,43 @@ dialog.bye{animation:dlgout .18s ease both}dialog.bye::backdrop{animation:out .1
 .rec body::before{content:"rambodex.com";position:fixed;z-index:5;inset:0 0 auto;height:34px;display:grid;place-items:center;background:#17132b;color:#ffd23e;font:400 23px/1 "Titan One",sans-serif;letter-spacing:.02em}
 .rec .fight{height:622px;padding-top:8px;gap:6px}
 .rec dialog{margin-top:40px!important;max-height:446px!important}
+
+/* The moment after a win: the badge flies in and lands (0.5 s), then the light, the ring and the sparks */
+.fight{position:relative}
+.cheer{position:absolute;inset:0;z-index:4;display:grid;place-items:center;overflow:hidden;border-radius:18px;background:radial-gradient(circle at 50% 42%,color-mix(in oklab,var(--c),#0d0b1c 45%),#0d0b1cf2 75%);text-align:center;cursor:pointer;animation:in .2s}
+.cheer.bye{opacity:0;transition:opacity .25s}
+.cheer>div{position:relative;display:grid;justify-items:center;gap:8px;padding:0 16px}
+.cheer .fly{position:relative;display:grid;place-items:center;width:170px;height:170px;margin-bottom:14px}
+.cheer .fly>*{grid-area:1/1}
+.cheer .badge,.cheer .award,.cheer .boss{z-index:1;width:150px;height:150px;filter:drop-shadow(0 8px 10px #0008);animation:fly .5s cubic-bezier(.5,0,.8,.4) both,settle .32s .5s ease-out}
+.cheer h2{font-size:46px;color:var(--gold);animation:rise .35s .55s ease-out both}
+.cheer p{max-width:19em;font-weight:700;font-size:19px;line-height:1.3;text-wrap:balance;animation:rise .35s .72s ease-out both}
+.cheer .rays{width:560px;height:560px;margin:-195px;border-radius:50%;background:repeating-conic-gradient(#ffd23e55 0 9deg,#0000 9deg 24deg);-webkit-mask:radial-gradient(circle,#000 16%,#0000 66%);mask:radial-gradient(circle,#000 16%,#0000 66%);animation:in .3s .5s both,turn 16s linear infinite}
+.cheer .ring{width:150px;height:150px;border-radius:50%;border:8px solid #fff;opacity:0;animation:ring .55s .5s ease-out}
+.cheer s{width:11px;height:11px;border-radius:3px;background:var(--h);opacity:0;animation:bit .95s calc(.5s + var(--w)) cubic-bezier(.1,.7,.3,1)}
+.champ .fly{scale:1.12}.champ s{width:14px;height:14px}
+.fight:has(.cheer:not(.bye)) .cheer{pointer-events:auto}
+@keyframes fly{from{transform:translate(-46vw,60vh) scale(3.4) rotate(-300deg);opacity:0}30%{opacity:1}}
+@keyframes settle{0%{transform:scale(.78,1.12)}45%{transform:scale(1.13,.93)}}
+@keyframes ring{from{transform:scale(.5);opacity:.95}to{transform:scale(2.9);opacity:0;border-width:1px}}
+@keyframes bit{from{transform:rotate(var(--a)) translateY(0);opacity:1}70%{opacity:1}to{transform:rotate(var(--a)) translateY(calc(var(--d)*-1)) rotate(200deg) scale(.5);opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes turn{to{transform:rotate(1turn)}}
+.rec .cheer{inset:0 60px 170px 30px}.rec .cheer .fly{width:140px;height:140px}
+@media(max-height:560px){.cheer .fly{scale:.7;margin:-22px}.cheer h2{font-size:34px}}
+@media(prefers-reduced-motion:reduce){.cheer,.cheer *{animation:none!important}.cheer .ring{display:none}}
+
+/* A friend's challenge */
+.nums:has(.rival){grid-template-columns:1fr 1fr 1fr}.nums .rival{text-align:center;color:var(--gold)}.nums .rival b{font:400 26px/1.35 "Titan One",sans-serif}
+.track{position:relative}.track u{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--gold);box-shadow:0 0 0 2px #0008}
+.duel{color:var(--gold)}.say small{font-weight:500;font-size:14px}
+.acts.four{display:grid;grid-template-columns:1fr 1fr}.acts.four[hidden]{display:none}.acts.four .btn{padding:6px 8px;font-size:16px;line-height:1.15;text-wrap:balance}
+.acts .dare{background:#fff;color:var(--ink);box-shadow:0 4px 0 #b9b3ad}
+dialog.vs{border:0;border-radius:20px;padding:18px;width:min(420px,calc(100vw - 20px));max-height:calc(100dvh - 16px);background:var(--dark);color:#fff;overflow:auto;text-align:center}
+.vs::backdrop{background:#000b}.vs h2{font-size:24px;text-wrap:balance}.vs p{line-height:1.4}
+.vs .who{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0;padding:8px 14px;border-radius:16px;background:var(--deep);text-align:left}.vs .who p b{display:block;font:400 21px/1.2 "Titan One",sans-serif}.vs .who>:first-child{flex:none;width:100px;height:100px}
+.vs .fs{font-size:20px}.vs .fs b{color:var(--gold);font:400 30px/1 "Titan One",sans-serif}
+.vs .btn{width:100%;margin-top:10px}.vs .btn.alt{background:var(--deep)}
+.vs textarea{width:100%;margin-top:10px;padding:10px;border:2px solid #fff4;border-radius:12px;background:#fff;color:var(--ink);font:500 15px/1.35 Rubik,sans-serif}
+.rec #dare{display:none}.rec .nums:has(.rival) .rival{display:none}.rec .nums:has(.rival){grid-template-columns:1fr 1fr}.rec .acts.four:not([hidden]){display:flex}.rec .acts.four .btn{flex:1 1 auto}
+@media(max-width:350px){.acts.four .btn{padding-inline:4px;font-size:14px}}

@@ -55,6 +55,7 @@ footer p{margin:0 0 4px}footer a{color:inherit;display:inline-block;padding:8px 
 :focus-visible{outline:3px solid #1f7fc9;outline-offset:2px}
 @media(min-width:760px){.quiz .art{gap:2px}.quiz .art i{height:auto;width:38%;flex:none}.quiz .art em{font-size:56px}.total .art{flex-direction:column;justify-content:center;gap:6px}.total .art i{height:auto;width:min(70%,190px);flex:none}.total .art em{font-size:72px}main{grid-template-columns:1fr 1fr 1fr;grid-auto-rows:minmax(400px,1fr);max-height:620px}}
 #tip:empty,#inst:empty{display:none}
+.tasks{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 14px;border:2px solid light-dark(#cfc8bc,#3a3d44);border-radius:14px;background:light-dark(#fff,#1d1f23);color:var(--fg);font:700 17px/1.25 Inter,system-ui,sans-serif;text-align:left;cursor:pointer;touch-action:manipulation}.tasks:active{transform:scale(.98)}.tasks span{flex:1}.tasks svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .low{display:flex;gap:10px;align-items:stretch;justify-content:center}#inst{flex:1 1 0}#inst .rb-app{height:100%}.low #share{flex:0 0 92px;flex-direction:column;gap:2px;margin:0;padding:6px 4px;font-size:14px;line-height:1.15;text-align:center;background:light-dark(#fff,#1d1f23);color:var(--fg);border:2px solid light-dark(#cfc8bc,#3a3d44)}.low #share svg{width:22px;height:22px}#inst .rb-app{padding-inline:12px}#share svg{fill:currentColor;stroke:currentColor;stroke-width:2}#share circle{stroke:none}#inst .rb-tip{margin:0;--t:var(--lcd);text-align:center}
 </style>
 </head>
@@ -62,6 +63,7 @@ footer p{margin:0 0 4px}footer a{color:inherit;display:inline-block;padding:8px 
 <header class="rb-bar" id="bar"><h1 class="brand"><a href="./"><span class="lens" aria-hidden="true"></span><span>RAMBODEX</span></a></h1></header>
 <script>document.getElementById('bar').innerHTML = RBX.bar();</script>
 <div id="tip"></div>
+<button type="button" class="tasks" id="tasks"></button>
 <main>
 <a class="pick league" id="goLeague" href="league/"><span class="art" aria-hidden="true"><span class="s" style="--x:-70%;background-position:91.667% 0"></span><span class="s" style="--x:70%;background-position:100% 66.667%"></span><span style="--x:0%;background-position:100% 100%"></span></span>
 <span class="txt"><h2><span id="lT">Pokémon League</span><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg></h2><p id="lP"></p></span></a>
@@ -90,13 +92,15 @@ footer p{margin:0 0 4px}footer a{color:inherit;display:inline-block;padding:8px 
     const t = TXT[lang] || TXT.en;
     document.documentElement.lang = lang;
     for (const k of ['lT', 'lP', 'tT', 'tP', 'qT', 'qP', 'fan', 'lg', 'pr', 'shT']) $(k).textContent = t[k];
-    RBX.tip($('tip')); RBX.install($('inst'));
+    RBX.tasks($('tasks')); RBX.tip($('tip')); RBX.install($('inst'));
     const gold = (id, text) => { const b = document.createElement('b'); b.textContent = text; $(id).replaceChildren(b); };
     if (won) gold('lP', t.done(won));
     if (day?.done) gold('tP', t.over(day.done === 'win')); else if (day?.lost?.length) gold('tP', t.hearts(3 - day.lost.length));
   };
   RBX.on.change = (k, v) => { if (k === 'lang') { lang = v; $('bar').innerHTML = RBX.bar(); show(); } };
   show();
+  $('tasks').onclick = () => RBX.show('tasks');
+  addEventListener('pageshow', e => { if (e.persisted) location.reload(); }); // back from a game: show what changed
   // The phone's share menu; without one (or if it is blocked) the link is copied.
   let said = 0;
   $('share').onclick = async () => {

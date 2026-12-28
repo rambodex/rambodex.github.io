@@ -85,6 +85,10 @@ const TXT = {
     share: 'Share', shareTitle: 'Share your result', save: 'Save picture', copy: 'Copy text and link', copied: 'Copied!', copyFail: 'Copying did not work here.', close2: 'Close', hold: 'Or press and hold the picture to save it.', making: 'Making your picture…', failed: 'The picture could not be made. Please try again.',
     can: n => `Can you beat ${n}?`, iBeat: n => `I beat ${n}!`, almost: n => `${n} beat me`,
     stat: ['HP', 'Attack', 'Defense', 'Sp. Atk', 'Sp. Def', 'Speed'], mega: 'Mega ',
+    badge: n => `${n} Badge`, gotBadge: n => `You earned the ${n}!`, won: n => `${n} is beaten.`, champOf: r => `You are the ${r} champion!`,
+    dare: 'Challenge a friend', dareBack: 'Send your score', friend: 'Friend', dareCopied: 'Link copied', dareText: (n, s) => `I got ${s} against ${n}. You get the same cards. Can you beat me?`, dareManual: 'Copy this link and send it to your friend:',
+    vsTitle: 'Your friend challenges you!', vsScore: s => `Your friend got <b>${s}</b>.`, vsRule: league => league ? 'Six Pokémon spin and you keep one. Do that six times and get the highest total. You both get the same cards.' : 'Every card counts for one stat. Keep six Pokémon and get the highest total. You both get the same cards.', vsGo: 'Take the challenge', vsNo: 'Not now',
+    vsWin: d => `You beat your friend by ${d}!`, vsLose: d => `Your friend is ${d} ahead.`, vsTie: 'You and your friend are tied!', vsFree: 'You know these cards already, so this try is just for fun.',
   },
   de: {
     start: 'Rambodex-Startseite', title: 'Pokémon-Liga', region: 'Region', sound: 'Ton', langs: 'Sprache',
@@ -119,6 +123,10 @@ const TXT = {
     share: 'Teilen', shareTitle: 'Teile dein Ergebnis', save: 'Bild speichern', copy: 'Text und Link kopieren', copied: 'Kopiert!', copyFail: 'Kopieren klappt hier nicht.', close2: 'Schließen', hold: 'Oder halte das Bild gedrückt, um es zu speichern.', making: 'Dein Bild wird erstellt…', failed: 'Das Bild konnte nicht erstellt werden. Versuch es bitte nochmal.',
     can: n => `Schaffst du ${n}?`, iBeat: n => `${n} besiegt!`, almost: n => `${n} war stärker`,
     stat: ['KP', 'Angriff', 'Verteid.', 'Sp.-Ang.', 'Sp.-Vert.', 'Initiative'], mega: 'Mega-',
+    badge: n => n, gotBadge: n => `Du hast den ${n} gewonnen!`, won: n => `${n} ist besiegt.`, champOf: r => `Du bist der Champ von ${r}!`,
+    dare: 'Freund herausfordern', dareBack: 'Ergebnis schicken', friend: 'Freund', dareCopied: 'Link kopiert', dareText: (n, s) => `Ich habe ${s} gegen ${n} geschafft. Du bekommst dieselben Karten. Schlägst du mich?`, dareManual: 'Kopiere diesen Link und schick ihn deinem Freund:',
+    vsTitle: 'Dein Freund fordert dich heraus!', vsScore: s => `Dein Freund hat <b>${s}</b> geschafft.`, vsRule: league => league ? 'Sechs Pokémon drehen sich und du behältst eins. Das machst du sechsmal und holst den höchsten Gesamtwert. Ihr bekommt beide dieselben Karten.' : 'Jede Karte zählt für einen Wert. Behalte sechs Pokémon und hol den höchsten Gesamtwert. Ihr bekommt beide dieselben Karten.', vsGo: 'Herausforderung annehmen', vsNo: 'Jetzt nicht',
+    vsWin: d => `Du liegst ${d} vor deinem Freund!`, vsLose: d => `Dein Freund liegt ${d} vorne.`, vsTie: 'Gleichstand mit deinem Freund!', vsFree: 'Du kennst diese Karten schon, also zählt dieser Versuch nur zum Spaß.',
   },
 };
 const TYPE_DE = {Rock: 'Gestein', Water: 'Wasser', Electric: 'Elektro', Grass: 'Pflanze', Poison: 'Gift', Psychic: 'Psycho', Fire: 'Feuer', Ground: 'Boden', Ice: 'Eis', Fighting: 'Kampf', Ghost: 'Geist', Dragon: 'Drache', Flying: 'Flug', Bug: 'Käfer', Normal: 'Normal', Steel: 'Stahl', Dark: 'Unlicht'};
@@ -126,6 +134,7 @@ let lang = RBX.lang;
 const t = () => TXT[lang];
 const monName = n => lang === 'de' ? DEX_DE[n - 1] : mon(n)[1];
 const foeName = (r, kind, i) => { if (kind === 'league') return lang === 'de' ? TEAMS_DE[r][i] : TEAMS[r][i][0]; const b = bossRow(r, i); return (b[3] ? t().mega : '') + monName(b[0]); };
+const badgeName = (r, i) => t().badge((lang === 'de' ? BADGES_DE : BADGES)[r][i]);
 const typeName = ty => lang === 'de' ? TYPE_DE[ty] : ty;
 
 // ---------- drawing helpers ----------
@@ -161,7 +170,7 @@ function ghost() {
   document.querySelector('.ghost')?.remove();
   if (calmly() || document.hidden || !app.querySelector('.home,.fight')) return;
   const g = document.createElement('div'), copy = app.firstElementChild.cloneNode(true);
-  copy.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); copy.style.marginTop = -scrollY + 'px';
+  copy.querySelector('.cheer')?.remove(); copy.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); copy.style.marginTop = -scrollY + 'px';
   g.className = 'ghost'; g.inert = true; g.setAttribute('aria-hidden', 'true'); g.style.setProperty('--c', getComputedStyle(document.documentElement).getPropertyValue('--c')); g.append(copy);
   document.body.append(g); g.addEventListener('animationend', e => { if (e.target === g) g.remove(); }); setTimeout(() => g.remove(), 900);
 }
@@ -179,6 +188,23 @@ const beep = (f, t = .06, when = 0, type = 'square', vol = .04) => {
     o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.0001, at + t);
     o.connect(g).connect(ac.destination); o.start(at); o.stop(at + t);
   } catch {}
+};
+// The sound of a win: the badge rushes in, lands with a thud, and a fanfare follows. The champion's is longer.
+const slide = (from, to, len, when, type, vol) => {
+  if (!save.sound) return;
+  try {
+    ac = ac || new AudioContext(); if (ac.state === 'suspended') ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain(), at = ac.currentTime + when;
+    o.type = type; o.frequency.setValueAtTime(from, at); o.frequency.exponentialRampToValueAtTime(to, at + len);
+    g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + len * .7); g.gain.exponentialRampToValueAtTime(.0001, at + len);
+    o.connect(g).connect(ac.destination); o.start(at); o.stop(at + len);
+  } catch {}
+};
+const fanfare = big => {
+  const at = calmly() ? 0 : .5;
+  if (at) { slide(180, 1400, .5, 0, 'triangle', .05); slide(170, 45, .3, .47, 'sine', .3); }
+  [[523, 0, .12], [523, .13, .12], [523, .26, .12], [698, .39, .34], [659, .75, .16], [784, .92, .16], [1047, 1.09, .7]].concat(big ? [[880, 1.8, .16], [988, 1.97, .16], [1175, 2.14, .16], [1319, 2.31, .9]] : [])
+    .forEach(([f, w, len]) => { beep(f, len, at + w, 'square', .035); beep(f / 2, len, at + w, 'triangle', .07); beep(f * 1.26, len, at + w, 'triangle', .03); });
 };
 const tune = notes => notes.forEach((f, i) => beep(f, .16, i * .11));
 
@@ -248,7 +274,6 @@ const pool = g => {
   for (let n = R.from; n <= R.to; n++) if (!kept.includes(n) && (g.kind === 'boss' || R.legends || !LEGENDS.includes(n))) out.push(n);
   return out;
 };
-const draw = (list, k) => { const a = [...list], out = []; while (k--) out.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]); return out; };
 const value = (g, c, i) => g.kind === 'league' ? bst(c.n) : mon(c.n)[2 + i];
 
 // ---------- daily challenge ----------
@@ -258,9 +283,9 @@ const seeded = str => {
   let a = 2166136261; for (const ch of str) a = Math.imul(a ^ ch.charCodeAt(0), 16777619) >>> 0;
   return () => { a = (a + 0x6D2B79F5) >>> 0; let x = Math.imul(a ^ (a >>> 15), a | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
 };
-// The cards of one turn: slot k always gets the k-th card; a Pokémon you already have is replaced by the next spare one.
-const deal = (key, turn, r, kept, open) => {
-  const {from, to} = REGIONS[r], a = Array.from({length: to - from + 1}, (_, k) => from + k), rnd = seeded(key + '/' + turn);
+// "ban" leaves Pokémon out. The cards of one turn: slot k always gets the k-th card; a Pokémon you already have is replaced by the next spare one.
+const deal = (key, turn, r, kept, open, ban = []) => {
+  const {from, to} = REGIONS[r], a = Array.from({length: to - from + 1}, (_, k) => from + k).filter(n => !ban.includes(n)), rnd = seeded(key + '/' + turn);
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   const spare = a.slice(6).filter(n => !kept.includes(n));
   return open.map(k => kept.includes(a[k]) ? spare.shift() : a[k]);
@@ -302,13 +327,18 @@ function startDaily() {
 // wait for the picture sheet, so nothing spins empty
 const whenReady = R => { const g = game, u = sheet(R.to); if (!loaded.has(u)) $('.cards').classList.add('hold'); need(u).then(() => { if (game === g) { $('.cards').classList.remove('hold'); spin(); } }); };
 
-function start(kind, i) {
+// Every battle has a seed that decides its cards, so a friend can get the same ones (see "challenge a friend").
+// "vs" is a friend's challenge: {seed, score}. Only the first try with known cards counts for badges, records and the Pokédex.
+function start(kind, i, vs) {
   clearTimers(); paused = null;
-  const r = save.region;
-  game = {r, kind, i, goal: goalOf(r, kind, i), total: 0, round: 1, done: null, counted: false, tries: rec(r, kind, i).tries + 1, cards: Array.from({length: 6}, () => ({n: REGIONS[r].from, kept: false, spin: true}))};
+  const r = save.region, seed = vs?.seed || Math.random().toString(36).slice(2, 9).padEnd(7, '0'), known = save.seeds?.[seed] || 0;
+  game = {r, kind, i, seed, vs, free: known > 0, goal: goalOf(r, kind, i), total: 0, round: 1, done: null, counted: false, tries: (vs ? known : rec(r, kind, i).tries) + 1, cards: Array.from({length: 6}, () => ({n: REGIONS[r].from, kept: false, spin: true}))};
   fight();
   whenReady(REGIONS[r]);
 }
+
+// Remembers the cards a player has seen in a challenge, the newest 80.
+const sawSeed = seed => { const old = save.seeds || {}, n = (old[seed] || 0) + 1; delete old[seed]; save.seeds = Object.fromEntries([...Object.entries(old), [seed, n]].slice(-80)); };
 
 const dayName = day => new Date(day + 'T12:00').toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-US', {day: 'numeric', month: 'short'});
 
@@ -335,8 +365,8 @@ function fight() {
   <section class="foe">${league ? trainer(g.r, g.i) : bossArt(foe)}<section><h2>${league ? t().team(foeName(g.r, g.kind, g.i)) : foeName(g.r, g.kind, g.i)}<small>${g.daily ? dayName(g.daily.day) : t().tries(g.tries)}</small></h2>
   ${league ? `<div class="minis">${foe[2].map(n => `<span class="mon" role="img" aria-label="${monName(n)}" style="${monStyle(n)}"></span>`).join('')}</div>` : `<p>${t().bossRules}</p>`}</section></section>
   <div class="arena"><div class="cards">${g.cards.map((c, k) => `<button class="card" id="c${k}" data-card="${k}">${league ? '' : `<span class="slot">${t().stat[k]}</span>`}<span class="art"><span class="mon"></span><span class="tag">${ICON.star}${t().shiny}</span><span class="dexball"></span></span><span class="nm"></span></button>`).join('')}</div></div>
-  <section class="score"><div class="nums"><p><span>${t().you}</span><b class="big" id="you"></b></p><p><span>${league ? t().goal : t().beat}</span><b class="big gold">${g.goal}</b></p></div>
-  <div class="track"><i></i></div><p class="say" id="say"></p><div class="acts" hidden></div></section></div>`;
+  <section class="score"><div class="nums"><p><span>${t().you}</span><b class="big" id="you"></b></p>${g.vs ? `<p class="rival"><span>${t().friend}</span><b>${g.vs.score}</b></p>` : ''}<p><span>${league ? t().goal : t().beat}</span><b class="big gold">${g.goal}</b></p></div>
+  <div class="track"><i></i>${g.vs ? `<u style="left:${Math.min(99, g.vs.score / g.goal * 100)}%"></u>` : ''}</div><p class="say" id="say"></p><div class="acts" hidden></div></section></div>`;
   window.scrollTo(0, 0);
   enter(); paint();
 }
@@ -366,20 +396,36 @@ function paint() {
     const d = Math.abs(g.total - g.goal);
     say.textContent = g.done === 'win' ? (d ? (league ? L.overGoal(d) : L.overBoss(d)) : L.exact) : d ? (d <= (league ? 60 : 25) ? L.close : '') + L.short(d) : L.tie;
     if (g.fresh) say.innerHTML += `<br><span class="dexnew">${L.newDex(g.fresh)}</span>`;
+    if (g.vs) { const d = g.total - g.vs.score; say.innerHTML += `<br><span class="duel">${d > 0 ? L.vsWin(d) : d < 0 ? L.vsLose(-d) : L.vsTie}</span>`; if (g.free) say.innerHTML += `<br><small>${L.vsFree}</small>`; }
     if (g.record) say.innerHTML += ` <b class="rec">${L.newBest}</b>`;
     const acts = $('.acts'), all = league ? L.all : L.allBoss, next = g.done === 'win' && league && g.i < 12 ? g.i + 1 : null;
     acts.hidden = false;
     if (g.daily && !g.mine.done) { say.textContent += ` ${L.hearts(HEARTS - g.mine.lost.length)}.`; acts.innerHTML = `<button class="btn" id="daily">${L.again}</button><button class="btn alt" id="back2">${all}</button>`; }
     else if (g.daily) acts.innerHTML = `<button class="btn" id="share">${L.share}</button><button class="btn alt" id="back2">${all}</button>`;
-    else acts.innerHTML = (next !== null ? `<button class="btn" id="next" data-kind="league" data-i="${next}">${L.next(foeName(g.r, 'league', next))}</button>` : `<button class="btn" id="again" data-kind="${g.kind}" data-i="${g.i}">${L.again}</button>`) + `<button class="btn alt" id="share">${L.share}</button>${g.i >= 1000 ? `<button class="btn alt" id="other">${L.other}</button>` : `<button class="btn alt" id="back2">${all}</button>`}`;
-    if (g.done === 'win' && !g.seen && !$('.prize')) { $('.arena').insertAdjacentHTML('beforeend', `<div class="prize">${league ? prize(g.r, g.i) : '<span class="medal"></span>'}<h2>${L.victory}</h2></div>`); later(() => $('.prize')?.remove(), 2600); } // then show the winning team again
+    else if (g.vs) acts.innerHTML = `<button class="btn" id="dare">${L.dareBack}</button><button class="btn alt" id="vsAgain">${L.again}</button><button class="btn alt" id="share">${L.share}</button><button class="btn alt" id="back2">${all}</button>`;
+    else acts.innerHTML = (next !== null ? `<button class="btn" id="next" data-kind="league" data-i="${next}">${L.next(foeName(g.r, 'league', next))}</button>` : `<button class="btn" id="again" data-kind="${g.kind}" data-i="${g.i}">${L.again}</button>`) + `<button class="btn dare" id="dare">${L.dare}</button><button class="btn alt" id="share">${L.share}</button>${g.i >= 1000 ? `<button class="btn alt" id="other">${L.other}</button>` : `<button class="btn alt" id="back2">${all}</button>`}`;
+    acts.classList.toggle('four', acts.children.length === 4);
+    if (g.done === 'win' && !g.seen && !g.cheered) { g.cheered = true; cheer(g); }
   } else if (need <= 0) say.textContent = L.reached;
   else if (left === 6) say.textContent = league ? L.keep1 : L.keepStat;
   else say.textContent = L.need(need, Math.ceil(need / left));
 }
 
+// Drawn for the big moment: a star medal for the Elite Four, a trophy for the champion.
+const MEDAL = '<svg class="award" viewBox="0 0 120 120" aria-hidden="true"><path d="M34 4h22l10 34H46zM86 4H64L54 38h20z" fill="#cf313b" stroke="#17132b" stroke-width="5" stroke-linejoin="round"/><circle cx="60" cy="74" r="40" fill="#ffd23e" stroke="#17132b" stroke-width="5"/><circle cx="60" cy="74" r="30" fill="#e0a400"/><path d="M60 50l7.300 15.500 16.900 2.100-12.400 11.700 3.200 16.800-15-8.200-15 8.200 3.200-16.800-12.400-11.700 16.900-2.100z" fill="#fff3b8"/></svg>';
+const TROPHY = '<svg class="award" viewBox="0 0 120 120" aria-hidden="true"><g stroke="#17132b" stroke-width="5" stroke-linejoin="round"><path d="M31 20H9c0 24 9 36 29 38M89 20h22c0 24-9 36-29 38" fill="none" stroke-width="15"/><path d="M31 20H9c0 24 9 36 29 38M89 20h22c0 24-9 36-29 38" fill="none" stroke="#e0a400" stroke-width="6"/><path d="M52 70h16v24H52z" fill="#e0a400"/><path d="M29 6h62v32c0 24-13 38-31 38S29 62 29 38z" fill="#ffd23e"/><path d="M34 92h52v20H34z" fill="#4a3fb5"/></g><path d="M38 14h9v26c0 9 2 16 6 21-10-4-15-13-15-25z" fill="#fff3b8"/><path d="M64 22l4.500 9.300 10.200 1.300-7.500 7.100 1.900 10.100-9.100-4.900-9.100 4.900 1.900-10.100-7.500-7.100 10.200-1.300z" fill="#e0a400"/></svg>';
+// The big moment after a win: the badge flies in and lands, then the winning team shows again. A tap ends it early.
+function cheer(g) {
+  const L = t(), league = g.kind === 'league', gym = league && g.i < 8, champ = league && g.i === 12, calm = calmly();
+  const line = gym && g.first ? L.gotBadge(badgeName(g.r, g.i)) : champ ? L.champOf(REGIONS[g.r].name) : L.won(foeName(g.r, g.kind, g.i));
+  const bits = calm ? '' : Array.from({length: champ ? 34 : 20}, (_, k, n = champ ? 34 : 20) => `<s style="--a:${Math.round(k / n * 360 + Math.random() * 14)}deg;--d:${90 + Math.round(Math.random() * 130)}px;--w:${(Math.random() * .15).toFixed(2)}s;--h:${['#ffd23e', '#fff', '#5ee787', '#6fc3ff', '#ff7a90'][k % 5]}"></s>`).join('');
+  $('.fight').insertAdjacentHTML('beforeend', `<div class="cheer${champ ? ' champ' : ''}"><div><span class="fly">${bits}<i class="rays"></i><i class="ring"></i>${gym ? prize(g.r, g.i) : champ ? TROPHY : league ? MEDAL : bossArt(bossRow(g.r, g.i))}</span><h2>${L.victory}</h2><p>${line}</p></div></div>`);
+  const el = $('.cheer'), end = () => { if (!el.isConnected || el.classList.contains('bye')) return; el.classList.add('bye'); setTimeout(() => el.remove(), calm ? 0 : 260); };
+  el.onclick = end; later(end, champ ? 4600 : g.first ? 3400 : 2600);
+}
+
 function spin() {
-  const g = game, turn = g.turn = (g.turn || 0) + 1, open = g.cards.map((c, k) => k).filter(k => !g.cards[k].kept), list = pool(g), land = g.daily ? deal(g.daily.key, turn, g.r, g.cards.filter(c => c.kept).map(c => c.n), open) : draw(list, open.length);
+  const g = game, turn = g.turn = (g.turn || 0) + 1, open = g.cards.map((c, k) => k).filter(k => !g.cards[k].kept), list = pool(g), had = g.cards.filter(c => c.kept).map(c => c.n), land = deal(g.daily ? g.daily.key : 'vs-' + g.seed, had.length + 1, g.r, had, open, g.kind === 'league' && !REGIONS[g.r].legends ? LEGENDS : []);
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   open.forEach((k, j) => {
     const c = g.cards[k]; c.spin = true; c.target = land[j]; c.shiny = Math.random() < 1 / SHINY; c.wait = c.shiny;
@@ -409,21 +455,22 @@ function keep(k) {
   if (g.done || c.kept || c.spin) return; // the others may still be spinning: they start again
   c.kept = true; g.total += value(g, c, k);
   if (g.daily) { g.mine.p.push([k, c.n, c.shiny ? 1 : 0]); save.daily = g.mine; store(); }
-  else if (!g.counted) { g.counted = true; const q = rec(g.r, g.kind, g.i); save.rec[recKey(g.r, g.kind, g.i)] = {...q, tries: q.tries + 1}; store(); }
+  else if (!g.counted) { g.counted = true; if (g.vs) sawSeed(g.seed); if (!g.free) { const q = rec(g.r, g.kind, g.i); save.rec[recKey(g.r, g.kind, g.i)] = {...q, tries: q.tries + 1}; } store(); }
   $('#c' + k).classList.add('new'); beep(660, .08); beep(880, .1, .07);
   if (g.cards.every(x => x.kept)) {
     g.done = (g.kind === 'league' ? g.total >= g.goal : g.total > g.goal) ? 'win' : 'lose';
-    if (g.done === 'win') g.cards.forEach(x => { if (RBX.add(mon(x.n)[1].replace('’', "'"), x.n)) g.fresh = (g.fresh || 0) + 1; g.have?.add(x.n); }); // only a win puts the team into the Pokédex
+    if (g.done === 'win' && !g.free) g.cards.forEach(x => { if (RBX.add(mon(x.n)[1].replace('’', "'"), x.n)) g.fresh = (g.fresh || 0) + 1; g.have?.add(x.n); }); // only a win puts the team into the Pokédex
     if (g.daily) {
       if (g.done === 'win') { g.mine.done = 'win'; g.mine.total = g.total; countDaily(); }
       else { g.mine.lost.push(g.total); if (g.mine.lost.length >= HEARTS) g.mine.done = 'lose'; else g.mine.retry = true; }
       store(); RBX.refresh();
     }
-    else {
-      const q = rec(g.r, g.kind, g.i); g.record = q.best > 0 && g.total > q.best;
+    else if (!g.free) {
+      const q = rec(g.r, g.kind, g.i); g.first = !q.wins; g.record = q.best > 0 && g.total > q.best;
       save.rec[recKey(g.r, g.kind, g.i)] = {...q, wins: q.wins + (g.done === 'win'), best: Math.max(q.best, g.total)}; store(); RBX.refresh();
     }
-    tune(g.done === 'win' ? [523, 659, 784, 1047, 784, 1047] : [392, 330, 262]);
+    if (g.done === 'win') fanfare(g.kind === 'league' && g.i === 12); else tune([392, 330, 262]);
+    if (!g.free) RBX.did({g: g.kind === 'league' ? 'l' : 't', win: +(g.done === 'win'), r: g.r, by: g.total - g.goal, ...(g.kind === 'league' ? {ty: [...new Set(g.cards.flatMap(x => [...MON_TYPES[x.n - 1]]))].join('')} : {foe: bossRow(g.r, g.i)[0], v: g.cards.map((x, k) => value(g, x, k)), day: +!!g.daily})});
     paint(); live.textContent = `${g.done === 'win' ? t().victory : t().lost + '.'} ${g.total} / ${g.goal}`;
   } else { paint(); spin(); }
 }
@@ -556,6 +603,52 @@ async function openShare() {
   button(L.copy, 'alt', copy);
 }
 
+// ---------- challenge a friend ----------
+// The link holds the opponent, the seed of the cards and the score: #vs=kanto.league.0.k3x9a2b.3010
+const VS = /^#vs=(kanto|johto|hoenn|sinnoh)\.(league|boss)\.(\d{1,4})\.([a-z0-9]{4,12})\.(\d{1,4})$/;
+const readVs = hash => {
+  const m = hash.match(VS); if (!m) return null;
+  const v = {r: m[1], kind: m[2], i: +m[3], seed: m[4], score: +m[5]}, {from, to} = REGIONS[v.r];
+  const real = v.kind === 'league' ? v.i <= 12 : v.i <= 2 || (v.i - 1000 >= from && v.i - 1000 <= to && bossIndex(v.r, v.i - 1000) === v.i);
+  return real ? v : null;
+};
+async function dare(b) {
+  const g = game; if (!g?.done || g.daily) return;
+  const L = t(), url = `${LINK}#vs=${g.r}.${g.kind}.${g.i}.${g.seed}.${g.total}`, text = L.dareText(foeName(g.r, g.kind, g.i), g.total);
+  if (!save.seeds?.[g.seed]) { sawSeed(g.seed); store(); } // you know these cards now
+  if (window.self === window.top && navigator.share) try { return await navigator.share({text, url}); } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(`${text} ${url}`); const old = b.textContent; b.textContent = L.dareCopied; setTimeout(() => { b.textContent = old; }, 2500); }
+  catch {
+    const d = document.createElement('dialog'); d.id = 'dareBox'; d.className = 'vs'; d.setAttribute('aria-label', L.dare);
+    d.innerHTML = `<h2>${L.dare}</h2><p>${L.dareManual}</p><textarea readonly rows="4">${text} ${url}</textarea><button class="btn alt" id="shutDare">${L.close2}</button>`;
+    d.onclick = e => { if (e.target === d || e.target.id === 'shutDare') shut(d); }; d.addEventListener('close', () => { d.remove(); b.focus({preventScroll: true}); });
+    document.body.append(d); d.showModal(); $('textarea', d).select();
+  }
+}
+function openVs(v) {
+  document.querySelectorAll('dialog').forEach(d => d.close());
+  save.region = v.r; store(); home();
+  const L = t(), league = v.kind === 'league', d = document.createElement('dialog'); d.id = 'vs'; d.className = 'vs'; d.setAttribute('aria-labelledby', 'vsT');
+  d.innerHTML = `<h2 id="vsT">${L.vsTitle}</h2><div class="who">${league ? trainer(v.r, v.i) : bossArt(bossRow(v.r, v.i))}<p><b>${foeName(v.r, v.kind, v.i)}</b>${league ? L.goal : L.beat} ${goalOf(v.r, v.kind, v.i)}</p></div><p class="fs">${L.vsScore(v.score)}</p><p>${L.vsRule(league)}</p>${save.seeds?.[v.seed] ? `<p>${L.vsFree}</p>` : ''}<button class="btn" id="vsGo" autofocus>${L.vsGo}</button><button class="btn alt" id="vsNo">${L.vsNo}</button>`;
+  d.onclick = e => { if (e.target === d || e.target.id === 'vsNo') shut(d); if (e.target.id === 'vsGo') { d.close(); start(v.kind, v.i, {seed: v.seed, score: v.score}); } };
+  d.addEventListener('close', () => d.remove());
+  document.body.append(d); fadeIn(d); d.showModal();
+}
+// Links to a challenge, or to one Pokémon from the daily tasks (#beat=25). They also work while the page is open.
+function follow(hash) {
+  const vs = readVs(hash), n = +(hash.match(/^#beat=(\d{1,3})$/) || [])[1];
+  if (vs && (vs.kind === 'boss') !== TOTAL) { location.replace(`../${TOTAL ? 'league' : 'total'}/${hash}`); return true; }
+  if (vs) { openVs(vs); return true; }
+  if (TOTAL && n >= 1 && n <= 493) { RBX.close(); save.region = region(n); store(); home(); start('boss', bossIndex(region(n), n)); return true; }
+  return false;
+}
+addEventListener('hashchange', () => {
+  const h = location.hash; if (!h) return;
+  history.replaceState(history.state, '', location.pathname + location.search);
+  const go = () => { if (follow(h) || !(h.slice(1) in REGIONS)) return; save.region = h.slice(1); store(); home(); window.scrollTo(0, 0); };
+  if (game) leave(go); else go();
+});
+
 // ---------- input ----------
 app.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -563,6 +656,8 @@ app.addEventListener('click', e => {
   if (b.dataset.kind) return start(b.dataset.kind, +b.dataset.i);
   if (b.dataset.region) { save.region = b.dataset.region; store(); home(); $('#tab-' + save.region).focus({preventScroll: true}); return; }
   if (b.id === 'share') return openShare();
+  if (b.id === 'dare') return dare(b);
+  if (b.id === 'vsAgain') return start(game.kind, game.i, game.vs);
   if (b.id === 'any') return openPicker();
   if (b.id === 'shinies') return RBX.show('shinies');
   if (b.id === 'daily') return startDaily();
@@ -592,12 +687,14 @@ Object.assign(RBX.on, {
 countDaily(); store();
 
 // ---------- start ----------
+const link = location.hash;
 if (location.hash.slice(1) in REGIONS) { save.region = location.hash.slice(1); store(); }
 if (location.hash || history.state) history.replaceState(null, '', location.pathname + location.search);
 // Wait a moment for the lettering and the trainers, so the first screen appears in one piece.
 Promise.race([Promise.all([need(AT + (TOTAL ? 'bosses.webp' : 'trainers.png')), document.fonts?.load('20px "Titan One"'), document.fonts?.load('700 16px Rubik')]), new Promise(ok => setTimeout(ok, 1500))]).catch(() => {}).then(() => {
 home();
 if (!calmly()) app.firstElementChild.classList.add('first');
+if (follow(link)) return;
 if (!save[TOTAL ? 'guideTotal' : 'guide'] && !(TOTAL && save.daily) && !Object.keys(save.rec).some(k => k.includes(TOTAL ? '.boss.' : '.league.'))) openGuide(); // first visit
 });
 }
