@@ -22,7 +22,10 @@ const region = n => Object.keys(REGIONS).find(r => n >= REGIONS[r].from && n <= 
 const STYLES = [['g1', 'Gen 1', 151], ['g2', 'Gen 2', 251], ['g3', 'Gen 3', 386], ['g4', 'Gen 4', 493], ['g5', 'Gen 5', 493], ['3d', '3D', 493]];
 const styleFor = (n, want = save.style) => STYLES.slice(Math.max(0, STYLES.findIndex(x => x[0] === want))).find(x => x[2] >= n)[0];
 const sheet = (n, want) => { const st = styleFor(n, want); return (st === '3d' ? '' : st + '/') + region(n) + '.webp'; };
-const goalOf = (r, kind, i) => kind === 'league' ? TEAMS[r][i][2].reduce((a, n) => a + bst(n), 0) : BOSSES[r][i][1];
+// A boss is one of the three above, or any Pokémon of the region: then the index is 1000 + its Pokédex number.
+const bossRow = (r, i) => BOSSES[r][i] || [i - 1000, bst(i - 1000), -1];
+const bossIndex = (r, n) => { const i = BOSSES[r].findIndex(b => b[0] === n && !b[3]); return i < 0 ? 1000 + n : i; };
+const goalOf = (r, kind, i) => kind === 'league' ? TEAMS[r][i][2].reduce((a, n) => a + bst(n), 0) : bossRow(r, i)[1];
 
 // ---------- saved progress, on this device ----------
 const KEY = 'rdx-league'; // the rdx prefix puts it into Rambodex's save codes and "delete everything"
@@ -40,6 +43,7 @@ const TXT = {
     rules: (r, leg) => `Six Pokémon spin. Keep one, and the rest spin again. When your six base stat totals add up to the goal, you win. Only ${r} Pokémon appear, ${leg ? 'legendaries included' : 'without legendaries'}.`,
     sprites: 'Sprites', league: r => `${r} League`, beaten: n => `${n} of 13 beaten`, isBeaten: 'beaten', total: 'Beat the total',
     totalRules: r => `Every card is one stat: HP, Attack, Defense and so on. Build one Pokémon from six and beat the boss’s total. Any ${r} Pokémon can appear here.`,
+    any: 'Choose any Pokémon', anySub: (r, n) => `All ${n} from ${r}`, other: 'Choose another', pickTitle: 'Who do you want to beat?', find: 'Search by name or number', strong: 'Strongest first', order: 'Pokédex order', none: 'No Pokémon found.', nBeaten: (n, all) => `${n} of ${all} beaten`,
     saved: 'Progress is saved on this device. Fan-made game, not affiliated with Nintendo, Creatures, GAME FREAK or The Pokémon Company.', legal: 'Legal notice', privacy: 'Privacy', reset: 'Reset my progress', resetSure: 'Tap again to delete everything',
     back: 'Back to all trainers', team: n => `${n}’s team`, tries: n => `Try ${n}`, bossRules: 'Beat its total with one stat from each Pokémon.', you: 'You',
     spinning: 'Spinning', kept: 'kept', keepThis: 'keep this one', result: 'Result', pick: n => `Pick ${n} of 6`,
@@ -55,6 +59,7 @@ const TXT = {
     rules: (r, leg) => `Sechs Pokémon drehen sich. Behalte eins, der Rest dreht sich neu. Erreichen die Basiswerte deiner sechs Pokémon zusammen das Ziel, gewinnst du. Es kommen nur Pokémon aus ${r} vor, ${leg ? 'auch legendäre' : 'aber keine legendären'}.`,
     sprites: 'Sprites', league: r => `${r}-Liga`, beaten: n => `${n} von 13 besiegt`, isBeaten: 'besiegt', total: 'Schlage den Gesamtwert',
     totalRules: r => `Jede Karte steht für einen Wert: KP, Angriff, Verteidigung und so weiter. Baue aus sechs Pokémon eins zusammen und schlage den Gesamtwert des Bosses. Hier kann jedes Pokémon aus ${r} vorkommen.`,
+    any: 'Beliebiges Pokémon wählen', anySub: (r, n) => `Alle ${n} aus ${r}`, other: 'Anderes wählen', pickTitle: 'Wen willst du schlagen?', find: 'Name oder Nummer suchen', strong: 'Stärkste zuerst', order: 'Pokédex-Folge', none: 'Kein Pokémon gefunden.', nBeaten: (n, all) => `${n} von ${all} besiegt`,
     saved: 'Dein Fortschritt wird auf diesem Gerät gespeichert. Fanprojekt, nicht verbunden mit Nintendo, Creatures, GAME FREAK oder The Pokémon Company.', legal: 'Impressum', privacy: 'Datenschutz', reset: 'Fortschritt zurücksetzen', resetSure: 'Nochmal tippen, um alles zu löschen',
     back: 'Zurück zu allen Trainern', team: n => (/[sxzß]$/.test(n) ? `${n}’` : `${n}s`) + ' Team', tries: n => `Versuch ${n}`, bossRules: 'Schlage seinen Gesamtwert mit je einem Wert pro Pokémon.', you: 'Du',
     spinning: 'Dreht sich', kept: 'behalten', keepThis: 'dieses behalten', result: 'Ergebnis', pick: n => `Wahl ${n} von 6`,
@@ -71,7 +76,7 @@ try { lang = localStorage.getItem('pkdl-lang') || lang; } catch {}
 if (!TXT[lang]) lang = 'en';
 const t = () => TXT[lang];
 const monName = n => lang === 'de' ? DEX_DE[n - 1] : mon(n)[1];
-const foeName = (r, kind, i) => { if (kind === 'league') return lang === 'de' ? TEAMS_DE[r][i] : TEAMS[r][i][0]; const b = BOSSES[r][i]; return (b[3] ? t().mega : '') + monName(b[0]); };
+const foeName = (r, kind, i) => { if (kind === 'league') return lang === 'de' ? TEAMS_DE[r][i] : TEAMS[r][i][0]; const b = bossRow(r, i); return (b[3] ? t().mega : '') + monName(b[0]); };
 const typeName = ty => lang === 'de' ? TYPE_DE[ty] : ty;
 const langBtns = () => `<div class="lang" role="group" aria-label="${t().langs}"><button id="lang-en" data-lang="en" lang="en" aria-label="English" aria-pressed="${lang === 'en'}">EN</button><button id="lang-de" data-lang="de" lang="de" aria-label="Deutsch" aria-pressed="${lang === 'de'}">DE</button></div>`;
 
@@ -82,8 +87,9 @@ const cell = (i, cols, rows) => `${i % cols * 100 / (cols - 1)}% ${Math.floor(i 
 const monStyle = (n, want) => { const r = region(n); return `${styleFor(n, want) === '3d' ? '' : 'image-rendering:pixelated;'}background-image:url(${sheet(n, want)});background-size:1200% 1300%;background-position:${cell(n - REGIONS[r].from, 12, 13)}`; };
 const trainer = (r, i) => `<span class="px" style="background-position:${cell(REGIONS[r].row * 13 + i, 13, 4)}"></span>`;
 const prize = (r, i) => i < 8 ? `<span class="badge" style="background-image:url(badges.webp);background-size:800% 400%;background-position:${cell(REGIONS[r].row * 8 + i, 8, 4)}"></span>` : '<span class="medal"></span>';
-const bossArt = ([n, , i, mega]) => !mega && styleFor(n) !== '3d' ? `<span class="boss" style="${monStyle(n)}"></span>` : `<span class="boss" style="background-image:url(bosses.webp);background-size:400% 300%;background-position:${cell(i, 4, 3)}"></span>`;
+const bossArt = ([n, , i, mega]) => i < 0 || (!mega && styleFor(n) !== '3d') ? `<span class="boss" style="${monStyle(n)}"></span>` : `<span class="boss" style="background-image:url(bosses.webp);background-size:400% 300%;background-position:${cell(i, 4, 3)}"></span>`;
 const ICON = {
+  close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   back: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
   on: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg>',
   off: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5"/></svg>',
@@ -134,6 +140,7 @@ function home() {
   </div><div>
     <div class="sec"><h2>${L.total}</h2></div>
     <div class="bosses">${BOSSES[r].map((b, i) => `<button class="bs${rec(r, 'boss', i).wins ? ' won' : ''}" id="b${i}" data-kind="boss" data-i="${i}"><span class="top">${bossArt(b)}</span><span class="nm">${foeName(r, 'boss', i)}<b>${b[1]}</b></span></button>`).join('')}</div>
+    <button class="btn any" id="any">${L.any}<small>${L.anySub(R.name, R.to - R.from + 1)}</small></button>
     <p class="note">${L.totalRules(R.name)}</p>
   </div></div>
   <footer><p>${L.saved} <a href="../quiz/#legal">${L.legal}</a> · <a href="../quiz/#privacy">${L.privacy}</a></p><button id="reset">${L.reset}</button></footer></div>`;
@@ -159,7 +166,7 @@ function start(kind, i) {
 }
 
 function fight() {
-  const g = game, league = g.kind === 'league', foe = league ? TEAMS[g.r][g.i] : BOSSES[g.r][g.i];
+  const g = game, league = g.kind === 'league', foe = league ? TEAMS[g.r][g.i] : bossRow(g.r, g.i);
   document.documentElement.style.setProperty('--c', league ? TYPE[foe[1]] : REGIONS[g.r].color);
   app.innerHTML = `<div class="fight">
   <header class="bar"><button class="icon" id="back" aria-label="${t().back}">${ICON.back}</button><p id="round"></p>${soundBtn()}</header>
@@ -195,7 +202,7 @@ function paint() {
     say.textContent = g.done === 'win' ? (d ? (league ? L.overGoal(d) : L.overBoss(d)) : L.exact) : d ? (d <= (league ? 60 : 25) ? L.close : '') + L.short(d) : L.tie;
     const acts = $('.acts'), next = g.done === 'win' && league && g.i < 12 ? g.i + 1 : null;
     acts.hidden = false;
-    acts.innerHTML = (next !== null ? `<button class="btn" id="next" data-kind="league" data-i="${next}">${L.next(foeName(g.r, 'league', next))}</button>` : `<button class="btn" id="again" data-kind="${g.kind}" data-i="${g.i}">${L.again}</button>`) + `<button class="btn alt" id="share">${L.share}</button><button class="btn alt" id="back2">${L.all}</button>`;
+    acts.innerHTML = (next !== null ? `<button class="btn" id="next" data-kind="league" data-i="${next}">${L.next(foeName(g.r, 'league', next))}</button>` : `<button class="btn" id="again" data-kind="${g.kind}" data-i="${g.i}">${L.again}</button>`) + `<button class="btn alt" id="share">${L.share}</button>${g.i >= 1000 ? `<button class="btn alt" id="other">${L.other}</button>` : `<button class="btn alt" id="back2">${L.all}</button>`}`;
     if (g.done === 'win' && !$('.prize')) { $('.arena').insertAdjacentHTML('beforeend', `<div class="prize">${league ? prize(g.r, g.i) : '<span class="medal"></span>'}<h2>${L.victory}</h2></div>`); later(() => $('.prize')?.remove(), 2600); } // then show the winning team again
   } else if (need <= 0) say.textContent = L.reached;
   else if (left === 6) say.textContent = league ? L.keep1 : L.keepStat;
@@ -240,15 +247,47 @@ function keep(k) {
   } else { paint(); spin(); }
 }
 
+// ---------- choose any Pokémon ----------
+// The list shows no totals: they would give away the value of every card in the league.
+let pickSort = 'strong';
+function openPicker() {
+  if (document.getElementById('picker')) return;
+  const L = t(), r = save.region, {from, to} = REGIONS[r], all = Array.from({length: to - from + 1}, (_, k) => from + k);
+  const plain = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const won = n => rec(r, 'boss', bossIndex(r, n)).wins > 0;
+  const d = document.createElement('dialog'); d.id = 'picker'; d.setAttribute('aria-labelledby', 'pickT');
+  d.innerHTML = `<div class="phead"><h2 id="pickT">${L.pickTitle}</h2><button class="icon" id="shutPick" aria-label="${L.close2}">${ICON.close}</button>
+  <input id="find" type="search" placeholder="${L.find}" aria-label="${L.find}" autocomplete="off" spellcheck="false" enterkeyhint="search">
+  <div class="sorts"><button data-sort="strong">${L.strong}</button><button data-sort="order">${L.order}</button></div></div>
+  <p class="pcount">${L.nBeaten(all.filter(won).length, all.length)}</p><div class="plist"></div>`;
+  const list = $('.plist', d), find = $('#find', d);
+  const fill = () => {
+    const q = plain(find.value.trim()), hit = all.filter(n => !q || (/^\d+$/.test(q) ? String(n).startsWith(String(+q)) : plain(mon(n)[1]).includes(q) || plain(DEX_DE[n - 1]).includes(q)));
+    if (pickSort === 'strong') hit.sort((a, b) => bst(b) - bst(a) || a - b);
+    list.innerHTML = hit.map(n => `<button class="pk${won(n) ? ' won' : ''}" data-n="${n}"${won(n) ? ` aria-label="${monName(n)}, ${L.isBeaten}"` : ''}><span class="mon" style="${monStyle(n)}"></span>${monName(n)}</button>`).join('') || `<p>${L.none}</p>`;
+    d.querySelectorAll('[data-sort]').forEach(b => b.setAttribute('aria-pressed', b.dataset.sort === pickSort));
+    list.scrollTop = 0;
+  };
+  d.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (e.target === d || b?.id === 'shutPick') return d.close();
+    if (b?.dataset.sort) { pickSort = b.dataset.sort; fill(); }
+    if (b?.dataset.n) { d.close(); start('boss', bossIndex(r, +b.dataset.n)); }
+  });
+  d.addEventListener('close', () => { d.remove(); $('#any')?.focus({preventScroll: true}); });
+  find.addEventListener('input', fill);
+  document.body.append(d); fill(); d.showModal(); $('#shutPick', d).focus({preventScroll: true});
+}
+
 // ---------- share picture ----------
 const LINK = 'https://rambodex.com/league/';
 const loadImg = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
 const css = v => { const p = document.createElement('i'); p.style.color = v; app.append(p); const c = getComputedStyle(p).color; p.remove(); return c; };
 
 async function picture(g) {
-  const league = g.kind === 'league', foe = foeName(g.r, g.kind, g.i), b = league ? null : BOSSES[g.r][g.i], L = t();
+  const league = g.kind === 'league', foe = foeName(g.r, g.kind, g.i), b = league ? null : bossRow(g.r, g.i), L = t();
   const color = league ? TYPE[TEAMS[g.r][g.i][1]] : REGIONS[g.r].color, deep = css(`color-mix(in srgb, ${color}, #0d0b1c 72%)`);
-  const flat = b && !b[3] && styleFor(b[0]) !== '3d', sheets = {};
+  const flat = b && (b[2] < 0 || (!b[3] && styleFor(b[0]) !== '3d')), sheets = {};
   const need = [...new Set([...g.cards.map(c => sheet(c.n)), league ? 'trainers.png' : flat ? sheet(b[0]) : 'bosses.webp', ...(league && g.i < 8 ? ['badges.webp'] : [])])];
   await Promise.all([...need.map(async u => { sheets[u] = await loadImg(u); }), document.fonts.load('40px "Titan One"'), document.fonts.load('700 30px Rubik')]);
   const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -324,6 +363,8 @@ app.addEventListener('click', e => {
   if (b.dataset.style) { save.style = b.dataset.style; store(); home(); $('#s-' + save.style).focus({preventScroll: true}); return; }
   if (b.dataset.lang) { lang = b.dataset.lang; try { localStorage.setItem('pkdl-lang', lang); } catch {} home(); $('#lang-' + lang).focus({preventScroll: true}); return; }
   if (b.id === 'share') return openShare();
+  if (b.id === 'any') return openPicker();
+  if (b.id === 'other') { home(); return openPicker(); }
   if (b.id === 'back' || b.id === 'back2') return home();
   if (b.id === 'sound') { save.sound = !save.sound; store(); b.outerHTML = soundBtn(); $('#sound').focus({preventScroll: true}); beep(660); return; }
   if (b.id === 'reset') {
