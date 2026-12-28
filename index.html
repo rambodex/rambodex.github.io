@@ -54,7 +54,8 @@ footer{color:var(--muted);font-size:13px;text-align:center}
 footer p{margin:0 0 4px}footer a{color:inherit;display:inline-block;padding:8px 6px}
 :focus-visible{outline:3px solid #1f7fc9;outline-offset:2px}
 @media(min-width:760px){.quiz .art{gap:2px}.quiz .art i{height:auto;width:38%;flex:none}.quiz .art em{font-size:56px}.total .art{flex-direction:column;justify-content:center;gap:6px}.total .art i{height:auto;width:min(70%,190px);flex:none}.total .art em{font-size:72px}main{grid-template-columns:1fr 1fr 1fr;grid-auto-rows:minmax(400px,1fr);max-height:620px}}
-#tip:empty,#inst:empty{display:none}#inst .rb-tip{margin:0;--t:var(--lcd);text-align:center}
+#tip:empty,#inst:empty{display:none}
+.low{display:flex;gap:10px;align-items:stretch;justify-content:center}#inst{flex:1 1 0}#inst .rb-app{height:100%}.low #share{flex:0 0 92px;flex-direction:column;gap:2px;margin:0;padding:6px 4px;font-size:14px;line-height:1.15;text-align:center;background:light-dark(#fff,#1d1f23);color:var(--fg);border:2px solid light-dark(#cfc8bc,#3a3d44)}.low #share svg{width:22px;height:22px}#inst .rb-app{padding-inline:12px}#share svg{fill:currentColor;stroke:currentColor;stroke-width:2}#share circle{stroke:none}#inst .rb-tip{margin:0;--t:var(--lcd);text-align:center}
 </style>
 </head>
 <body>
@@ -69,15 +70,15 @@ footer p{margin:0 0 4px}footer a{color:inherit;display:inline-block;padding:8px 
 <a class="pick quiz" id="goQuiz" href="quiz/"><span class="art" aria-hidden="true"><i style="background-position:0 16.667%" class="c"></i><em>?</em><i style="background-position:27.273% 58.333%"></i></span>
 <span class="txt"><h2><span id="qT">Daily quizzes</span><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg></h2><p id="qP"></p></span></a>
 </main>
-<div id="inst"></div>
+<div class="low"><div id="inst"></div><button type="button" class="rb-app" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4"/><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="5.2" r="2.8"/><circle cx="18" cy="18.8" r="2.8"/></svg><span id="shT" aria-live="polite"></span></button></div>
 <script type="speculationrules">{"prefetch":[{"urls":["league/","total/","quiz/"],"eagerness":"moderate"}]}</script>
 <footer><p id="fan"></p><a href="quiz/#legal" id="lg"></a><a href="quiz/#privacy" id="pr"></a></footer>
 <script>
 {
   const $ = id => document.getElementById(id);
   const TXT = {
-    en: {lT: 'Pokémon League', lP: 'Beat every gym leader and champion with a random team.', done: n => `${n} of 52 trainers beaten`, tT: 'Beat the total', tP: 'Build one Pokémon from six and beat the boss. New challenge every day.', hearts: n => `Today’s challenge: ${n === 1 ? '1 heart' : n + ' hearts'} left`, over: w => w ? 'Today’s challenge beaten!' : 'Today’s challenge is over. New one at midnight.', qT: 'Daily quizzes', qP: 'Guess the Pokémon in 7 modes. New every day at midnight.', fan: 'Unofficial fan project. Not affiliated with Nintendo, Game Freak or The Pokémon Company.', lg: 'Legal notice', pr: 'Privacy'},
-    de: {lT: 'Pokémon-Liga', lP: 'Besiege alle Arenaleiter und Champs mit einem Zufallsteam.', done: n => `${n} von 52 Trainern besiegt`, tT: 'Schlage den Gesamtwert', tP: 'Baue eins aus sechs Pokémon und schlage den Boss. Jeden Tag eine neue Challenge.', hearts: n => `Challenge heute: noch ${n === 1 ? '1 Herz' : n + ' Herzen'}`, over: w => w ? 'Challenge heute besiegt!' : 'Challenge heute vorbei. Um Mitternacht kommt eine neue.', qT: 'Tägliche Rätsel', qP: 'Errate das Pokémon in 7 Modi. Jeden Tag um Mitternacht neu.', fan: 'Inoffizielles Fanprojekt. Nicht verbunden mit Nintendo, Game Freak oder The Pokémon Company.', lg: 'Impressum', pr: 'Datenschutz'},
+    en: {lT: 'Pokémon League', lP: 'Beat every gym leader and champion with a random team.', done: n => `${n} of 52 trainers beaten`, tT: 'Beat the total', tP: 'Build one Pokémon from six and beat the boss. New challenge every day.', hearts: n => `Today’s challenge: ${n === 1 ? '1 heart' : n + ' hearts'} left`, over: w => w ? 'Today’s challenge beaten!' : 'Today’s challenge is over. New one at midnight.', qT: 'Daily quizzes', qP: 'Guess the Pokémon in 7 modes. New every day at midnight.', fan: 'Unofficial fan project. Not affiliated with Nintendo, Game Freak or The Pokémon Company.', lg: 'Legal notice', pr: 'Privacy', shT: 'Share', copied: 'Link copied', manual: 'rambodex\u200b.com'},
+    de: {lT: 'Pokémon-Liga', lP: 'Besiege alle Arenaleiter und Champs mit einem Zufallsteam.', done: n => `${n} von 52 Trainern besiegt`, tT: 'Schlage den Gesamtwert', tP: 'Baue eins aus sechs Pokémon und schlage den Boss. Jeden Tag eine neue Challenge.', hearts: n => `Challenge heute: noch ${n === 1 ? '1 Herz' : n + ' Herzen'}`, over: w => w ? 'Challenge heute besiegt!' : 'Challenge heute vorbei. Um Mitternacht kommt eine neue.', qT: 'Tägliche Rätsel', qP: 'Errate das Pokémon in 7 Modi. Jeden Tag um Mitternacht neu.', fan: 'Inoffizielles Fanprojekt. Nicht verbunden mit Nintendo, Game Freak oder The Pokémon Company.', lg: 'Impressum', pr: 'Datenschutz', shT: 'Teilen', copied: 'Link kopiert', manual: 'rambodex\u200b.com'},
   };
   let lang = RBX.lang, won = 0, day = null;
   try {
@@ -88,7 +89,7 @@ footer p{margin:0 0 4px}footer a{color:inherit;display:inline-block;padding:8px 
   const show = () => {
     const t = TXT[lang] || TXT.en;
     document.documentElement.lang = lang;
-    for (const k of ['lT', 'lP', 'tT', 'tP', 'qT', 'qP', 'fan', 'lg', 'pr']) $(k).textContent = t[k];
+    for (const k of ['lT', 'lP', 'tT', 'tP', 'qT', 'qP', 'fan', 'lg', 'pr', 'shT']) $(k).textContent = t[k];
     RBX.tip($('tip')); RBX.install($('inst'));
     const gold = (id, text) => { const b = document.createElement('b'); b.textContent = text; $(id).replaceChildren(b); };
     if (won) gold('lP', t.done(won));
@@ -96,6 +97,15 @@ footer p{margin:0 0 4px}footer a{color:inherit;display:inline-block;padding:8px 
   };
   RBX.on.change = (k, v) => { if (k === 'lang') { lang = v; $('bar').innerHTML = RBX.bar(); show(); } };
   show();
+  // The phone's share menu; without one (or if it is blocked) the link is copied.
+  let said = 0;
+  $('share').onclick = async () => {
+    const url = 'https://rambodex.com/';
+    if (navigator.share) try { return await navigator.share({title: 'Rambodex', url}); } catch (e) { if (e.name === 'AbortError') return; }
+    const t = TXT[lang] || TXT.en; let say = t.copied;
+    try { await navigator.clipboard.writeText(url); } catch { say = t.manual; }
+    $('shT').textContent = say; clearTimeout(said); said = setTimeout(() => { $('shT').textContent = (TXT[lang] || TXT.en).shT; }, 3000);
+  };
   if ('serviceWorker' in navigator && location.hostname === 'rambodex.com') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 </script>
