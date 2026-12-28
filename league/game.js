@@ -27,7 +27,9 @@ const bossRow = (r, i) => BOSSES[r][i] || [i - 1000, bst(i - 1000), -1];
 const bossIndex = (r, n) => { const i = BOSSES[r].findIndex(b => b[0] === n && !b[3]); return i < 0 ? 1000 + n : i; };
 // Gen 1 had no shiny Pokémon, so that style borrows the Gen 2 picture.
 const SHINY = 4096; // one in ...
-const shinySheet = n => 'shiny/' + sheet(n).replace('g1/', 'g2/');
+// 3D shinies come twelve to a file, so a file is small and loads at once.
+const shinySheet = n => styleFor(n) === '3d' ? `shiny/3d/${Math.floor((n - 1) / 12)}.webp` : 'shiny/' + sheet(n).replace('g1/', 'g2/');
+const shinyStyle = n => styleFor(n) === '3d' ? `background-image:url(${shinySheet(n)});background-size:1200% 100%;background-position:${(n - 1) % 12 * 100 / 11}% 0` : monStyle(n).replace(sheet(n), shinySheet(n));
 const goalOf = (r, kind, i) => kind === 'league' ? TEAMS[r][i][2].reduce((a, n) => a + bst(n), 0) : bossRow(r, i)[1];
 
 // ---------- saved progress, on this device ----------
@@ -202,7 +204,7 @@ function paintCard(k) {
   el.classList.toggle('spin', c.spin); el.classList.toggle('kept', c.kept);
   const shiny = c.shiny && !c.spin;
   el.classList.toggle('shiny', shiny);
-  $('.mon', el).style.cssText = shiny ? monStyle(c.n).replace(sheet(c.n), shinySheet(c.n)) : monStyle(c.n);
+  $('.mon', el).style.cssText = shiny ? shinyStyle(c.n) : monStyle(c.n);
   const v = c.kept ? value(g, c, k) : 0;
   $('.nm', el).innerHTML = c.spin ? '&nbsp;' : `<span>${monName(c.n)}</span>${c.kept ? `<b>${v}</b>` : ''}`;
   el.setAttribute('aria-label', c.spin ? t().spinning : (g.kind === 'boss' ? t().stat[k] + ': ' : '') + monName(c.n) + (shiny ? ', ' + t().shiny : '') + (c.kept ? `, ${t().kept}, ${v}` : ', ' + t().keepThis));
@@ -230,21 +232,21 @@ function paint() {
 }
 
 function spin() {
-  const g = game, open = g.cards.map((c, k) => k).filter(k => !g.cards[k].kept), list = pool(g), land = draw(list, open.length);
+  const g = game, turn = g.turn = (g.turn || 0) + 1, open = g.cards.map((c, k) => k).filter(k => !g.cards[k].kept), list = pool(g), land = draw(list, open.length);
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   open.forEach((k, j) => {
     const c = g.cards[k]; c.spin = true; c.target = land[j]; c.shiny = Math.random() < 1 / SHINY; c.wait = c.shiny;
-    if (c.shiny) { const im = new Image(); im.onload = () => { c.wait = false; }; im.onerror = () => { c.wait = c.shiny = false; }; im.src = shinySheet(c.target); } // keep spinning until the picture is here
+    if (c.shiny) { const im = new Image(), mine = f => () => { if (g.turn === turn) f(); }; im.onload = mine(() => { c.wait = false; }); im.onerror = mine(() => { c.wait = c.shiny = false; }); im.src = shinySheet(c.target); } // keep spinning until the picture is here
     $('#c' + k).classList.remove('land', 'new');
-    const stop = calm ? 250 : 1000 + j * 150, t0 = Date.now();
+    const stop = calm ? 600 : 1000 + j * 150, t0 = Date.now();
     const tick = () => {
-      if (game !== g) return;
+      if (game !== g || g.turn !== turn) return;
       const ran = Date.now() - t0;
-      if (ran >= stop && !(c.wait && ran < stop + 5000)) {
+      if (ran >= stop && !(c.wait && ran < stop + 1500)) {
         c.spin = false; c.n = c.target; paintCard(k); $('#c' + k).classList.add('land'); if (c.shiny) sparkle(); else beep(300 + j * 40, .05);
         if (!g.cards.some(x => x.spin)) {
           live.textContent = open.map(q => (g.kind === 'boss' ? t().stat[q] + ' ' : '') + monName(g.cards[q].n) + (g.cards[q].shiny ? ' (' + t().shiny + ')' : '')).join(', ');
-          if (open.length === 1) later(() => { if (game === g) keep(open[0]); }, calm ? 200 : 650);
+          if (open.length === 1) later(() => { if (game === g && g.turn === turn) keep(open[0]); }, calm ? 200 : 650);
         }
         return;
       }
@@ -257,7 +259,7 @@ function spin() {
 
 function keep(k) {
   const g = game, c = g.cards[k];
-  if (g.done || c.kept || g.cards.some(x => x.spin)) return;
+  if (g.done || c.kept || c.spin) return; // the others may still be spinning: they start again
   c.kept = true; g.total += value(g, c, k);
   if (!g.counted) { g.counted = true; const q = rec(g.r, g.kind, g.i); save.rec[recKey(g.r, g.kind, g.i)] = {...q, tries: q.tries + 1}; store(); }
   $('#c' + k).classList.add('new'); beep(660, .08); beep(880, .1, .07);
@@ -277,7 +279,7 @@ const sparkle = () => [0, .42, .7].forEach((at, e) => [1760, 2217, 2637, 3520, 2
 function openGuide() {
   if (document.getElementById('guide')) return;
   const L = t(), r = save.region, R = REGIONS[r], n = {kanto: 130, johto: 249, hoenn: 376, sinnoh: 445}[r];
-  const pics = [trainer(r, 0), `<span class="mon" style="${monStyle(n)}"></span>`, '<b>+</b>', bossArt(BOSSES[r][1]), `<span class="mon" style="${monStyle(n).replace(sheet(n), shinySheet(n))}"></span>`];
+  const pics = [trainer(r, 0), `<span class="mon" style="${monStyle(n)}"></span>`, '<b>+</b>', bossArt(BOSSES[r][1]), `<span class="mon" style="${shinyStyle(n)}"></span>`];
   const d = document.createElement('dialog'); d.id = 'guide'; d.setAttribute('aria-labelledby', 'guideT');
   d.innerHTML = `<h2 id="guideT">${L.how}</h2><ol>${L.guide(R.name, R.legends).map(([h, p], i) => `<li><span class="gp" aria-hidden="true">${pics[i]}</span><div><h3>${h}</h3><p>${p}</p></div></li>`).join('')}</ol><button class="btn" id="shutGuide" autofocus>${L.gotIt}</button>`;
   d.addEventListener('click', e => { if (e.target === d || e.target.id === 'shutGuide') d.close(); });
@@ -338,7 +340,7 @@ async function picture(g) {
     const im = sheets[u], w = im.width / cols, h = im.height / rows; x.imageSmoothingEnabled = soft; x.imageSmoothingQuality = 'high';
     x.drawImage(im, i % cols * w, Math.floor(i / cols) * h, w, h, X, Y, size, size);
   };
-  const monAt = (n, X, Y, size, shiny) => part(shiny ? shinySheet(n) : sheet(n), 12, 13, n - REGIONS[region(n)].from, X, Y, size, styleFor(n) === '3d');
+  const monAt = (n, X, Y, size, shiny) => shiny && styleFor(n) === '3d' ? part(shinySheet(n), 12, 1, (n - 1) % 12, X, Y, size, true) : part(shiny ? shinySheet(n) : sheet(n), 12, 13, n - REGIONS[region(n)].from, X, Y, size, styleFor(n) === '3d');
   x.fillStyle = color; x.fillRect(0, 0, W, H);
   x.fillStyle = 'rgba(255,255,255,.07)'; for (let y = 0; y < H; y += 48) x.fillRect(0, y, W, 24);
   // opponent

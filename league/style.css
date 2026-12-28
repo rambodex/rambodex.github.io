@@ -180,3 +180,4 @@ a.icon,footer a{color:#fff}
 .card.shiny .art{background:radial-gradient(circle,#fff 20%,#ffe28a)}
 .card.shiny{border-color:var(--gold);animation:shine 1s ease-out 2}
 @keyframes shine{50%{box-shadow:0 0 0 5px #fff,0 0 26px 8px var(--gold)}}
+@media(prefers-reduced-motion:reduce){.card.spin .mon{visibility:hidden}} /* no flicker, but it is clear that the card changes */
