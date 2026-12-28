@@ -46,7 +46,7 @@ const TXT = {
     overGoal: d => `You did it, ${d} over the goal.`, overBoss: d => `You did it, ${d} over the boss.`, exact: 'You did it, exactly on the goal!', close: 'So close! ', short: d => `${d} short.`, tie: 'A tie. You needed one more point!',
     next: n => `Next: ${n}`, again: 'Try again', all: 'All trainers', victory: 'Victory!', reached: 'Goal reached! Finish your team.', keep1: 'Keep one. The others spin again.', keepStat: 'Keep one in its stat. The others spin again.', need: (n, a) => `${n} to go, about ${a} per pick.`, lost: 'Not enough',
     share: 'Share', shareTitle: 'Share your result', save: 'Save picture', copy: 'Copy text and link', copied: 'Copied!', copyFail: 'Copying did not work here.', close2: 'Close', hold: 'Or press and hold the picture to save it.', making: 'Making your picture…', failed: 'The picture could not be made. Please try again.',
-    can: n => `Can you beat ${n}?`, iBeat: n => `I beat ${n}!`, almost: n => `${n} beat me`, tiktok: 'Watch me try this every day', tiktokSub: '@rambochacco on TikTok',
+    can: n => `Can you beat ${n}?`, iBeat: n => `I beat ${n}!`, almost: n => `${n} beat me`,
     stat: ['HP', 'Attack', 'Defense', 'Sp. Atk', 'Sp. Def', 'Speed'], mega: 'Mega ',
   },
   de: {
@@ -61,7 +61,7 @@ const TXT = {
     overGoal: d => `Geschafft, ${d} über dem Ziel!`, overBoss: d => `Geschafft, ${d} über dem Boss!`, exact: 'Geschafft, genau das Ziel getroffen!', close: 'Ganz knapp! ', short: d => `Dir fehlen ${d}.`, tie: 'Gleichstand. Dir fehlt ein einziger Punkt!',
     next: n => `Weiter: ${n}`, again: 'Nochmal', all: 'Alle Trainer', victory: 'Sieg!', reached: 'Ziel erreicht! Mach dein Team noch voll.', keep1: 'Behalte eins. Die anderen drehen sich neu.', keepStat: 'Behalte eins für seinen Wert. Die anderen drehen sich neu.', need: (n, a) => `Noch ${n}, etwa ${a} pro Wahl.`, lost: 'Nicht genug',
     share: 'Teilen', shareTitle: 'Teile dein Ergebnis', save: 'Bild speichern', copy: 'Text und Link kopieren', copied: 'Kopiert!', copyFail: 'Kopieren klappt hier nicht.', close2: 'Schließen', hold: 'Oder halte das Bild gedrückt, um es zu speichern.', making: 'Dein Bild wird erstellt…', failed: 'Das Bild konnte nicht erstellt werden. Versuch es bitte nochmal.',
-    can: n => `Schaffst du ${n}?`, iBeat: n => `${n} besiegt!`, almost: n => `${n} war stärker`, tiktok: 'Schau mir jeden Tag dabei zu', tiktokSub: '@rambochacco auf TikTok',
+    can: n => `Schaffst du ${n}?`, iBeat: n => `${n} besiegt!`, almost: n => `${n} war stärker`,
     stat: ['KP', 'Angriff', 'Verteid.', 'Sp.-Ang.', 'Sp.-Vert.', 'Initiative'], mega: 'Mega-',
   },
 };
@@ -74,7 +74,6 @@ const monName = n => lang === 'de' ? DEX_DE[n - 1] : mon(n)[1];
 const foeName = (r, kind, i) => { if (kind === 'league') return lang === 'de' ? TEAMS_DE[r][i] : TEAMS[r][i][0]; const b = BOSSES[r][i]; return (b[3] ? t().mega : '') + monName(b[0]); };
 const typeName = ty => lang === 'de' ? TYPE_DE[ty] : ty;
 const langBtns = () => `<div class="lang" role="group" aria-label="${t().langs}"><button id="lang-en" data-lang="en" lang="en" aria-label="English" aria-pressed="${lang === 'en'}">EN</button><button id="lang-de" data-lang="de" lang="de" aria-label="Deutsch" aria-pressed="${lang === 'de'}">DE</button></div>`;
-const TIKTOK = 'https://www.tiktok.com/@rambochacco';
 
 // ---------- drawing helpers ----------
 const app = document.getElementById('app'), live = document.getElementById('live');
@@ -85,7 +84,6 @@ const trainer = (r, i) => `<span class="px" style="background-position:${cell(RE
 const prize = (r, i) => i < 8 ? `<span class="badge" style="background-image:url(badges.webp);background-size:800% 400%;background-position:${cell(REGIONS[r].row * 8 + i, 8, 4)}"></span>` : '<span class="medal"></span>';
 const bossArt = ([n, , i, mega]) => !mega && styleFor(n) !== '3d' ? `<span class="boss" style="${monStyle(n)}"></span>` : `<span class="boss" style="background-image:url(bosses.webp);background-size:400% 300%;background-position:${cell(i, 4, 3)}"></span>`;
 const ICON = {
-  play: '<svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg>',
   back: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
   on: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg>',
   off: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5"/></svg>',
@@ -137,7 +135,6 @@ function home() {
     <div class="sec"><h2>${L.total}</h2></div>
     <div class="bosses">${BOSSES[r].map((b, i) => `<button class="bs${rec(r, 'boss', i).wins ? ' won' : ''}" id="b${i}" data-kind="boss" data-i="${i}"><span class="top">${bossArt(b)}</span><span class="nm">${foeName(r, 'boss', i)}<b>${b[1]}</b></span></button>`).join('')}</div>
     <p class="note">${L.totalRules(R.name)}</p>
-    <a class="tiktok" id="tiktok" href="${TIKTOK}" target="_blank" rel="noopener"><span><b>${L.tiktok}</b>${L.tiktokSub}</span>${ICON.play}</a>
   </div></div>
   <footer><p>${L.saved} <a href="../quiz/#legal">${L.legal}</a> · <a href="../quiz/#privacy">${L.privacy}</a></p><button id="reset">${L.reset}</button></footer></div>`;
 }
