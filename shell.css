@@ -115,3 +115,6 @@ div.rb-tile{border-color:transparent}button.rb-tile{cursor:pointer}button.rb-til
 .rb-tip{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--t);font-size:14.5px}
 /* Samsung's browser only trusts a page's own dark colors if it finds a rule like this one. */
 @media(prefers-color-scheme:dark){:root{--own-dark:1}}
+div.rb-tip{color-scheme:light dark;--t:light-dark(#dfe8d3,#1c2f26);display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0;padding:12px 14px;color:light-dark(#1d1c1a,#f1f0ec);line-height:1.4}
+:root[data-theme=light] div.rb-tip{color-scheme:light}:root[data-theme=dark] div.rb-tip{color-scheme:dark}
+div.rb-tip p{flex:1 1 230px;margin:0}div.rb-tip button{min-height:44px;padding:8px 18px;border:0;border-radius:12px;background:#c42a34;color:#fff;font:700 16px Inter,system-ui,sans-serif;cursor:pointer}

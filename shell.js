@@ -10,7 +10,7 @@ const RBX = (() => {
   const on = {};
   const TXT = {
     en: {home: 'Rambodex start page', card: 'Trainer card', how: 'How to play', settings: 'Settings', close: 'Close', league: 'Pokémon League', quiz: 'Daily quizzes',
-      lang: 'Language', look: 'Look', light: 'Light', dark: 'Dark', sound: 'Sound', on: 'On', off: 'Off', sprites: 'Pokémon sprites in the League', spritesTxt: 'Pokémon that are too new for a style use the next one that has them.', samsung: '<b>Do the colors look too dark?</b> That is the dark mode of Samsung’s browser. Open the browser’s menu (three dots or lines) and tap “Light sites”, the entry with the sun. Then pick Light or Dark here.', back: 'Back', quizset: 'Quiz settings', quizsetSub: 'Difficulty, hints, timer and more', data: 'Your data', dataSub: 'Move to another phone, or delete', loading: 'Loading…', failed: 'That did not load. Check your connection and try again.',
+      lang: 'Language', look: 'Look', light: 'Light', dark: 'Dark', sound: 'Sound', on: 'On', off: 'Off', sprites: 'Pokémon sprites in the League', spritesTxt: 'Pokémon that are too new for a style use the next one that has them.', samsung: '<b>Do the colors look too dark?</b> That is the dark mode of Samsung’s browser. Open the browser’s menu (three dots or lines) and tap “Light sites”, the entry with the sun.', samsungHere: 'Then pick Light or Dark here.', samsungHome: 'Then pick Light or Dark in the Rambodex settings.', gotIt: 'Got it', back: 'Back', quizset: 'Quiz settings', quizsetSub: 'Difficulty, hints, timer and more', data: 'Your data', dataSub: 'Move to another phone, or delete', loading: 'Loading…', failed: 'That did not load. Check your connection and try again.',
       tier: 'Difficulty', tiers: {poke: ['Poké Ball', 'Beginner. Hints after 3 wrong guesses, 15 tries in Dex Number.'], great: ['Great Ball', 'Standard. Optional hints after 5 wrong guesses, 10 tries in Dex Number.'], ultra: ['Ultra Ball', 'Expert. No hints and no name list, so type the full name. 8 guesses, stat numbers hidden.']}, own: 'Each ball keeps its own streaks and stats.',
       hints: 'Hint button', noHints: 'Hint button (not in Ultra Ball)', timer: 'Timer', vib: 'Vibration', cb: 'Colour-blind friendly colours', stream: 'Stream mode: bigger, answers hidden, chat timer',
       move: 'Move to another phone', move1: 'On this phone: copy your save code and send it to yourself.', copy: 'Copy save code', copied: 'Copied. Now send it to yourself.', manual: 'Copy the code above.', move2: 'On the new phone: paste the code here. It replaces the progress there.', paste: 'Paste your save code', load: 'Load save code', sure: 'Tap again to replace the progress on this phone', bad: 'That code doesn’t look right. Copy the whole code and try again.', loaded: 'Progress loaded!',
@@ -21,7 +21,7 @@ const RBX = (() => {
       streak: 'Streak', today: 'Today', badges: 'Badges', dex: 'Pokédex', trainers: 'Trainers', bosses: 'Bosses', wins: 'Daily wins', shinies: 'Shinies', gym: (r, n) => `${r}: ${n} of 8 gym badges`, toLeague: 'Play the League', toQuiz: 'Play the quizzes',
       howLeague: 'Pick a gym leader. Six Pokémon spin, you keep one, and the rest spin again until you have a team of six. Reach the goal to win the badge.', howQuiz: 'Guess the Pokémon of the day in 7 modes. Every guess gives you new clues. New puzzles come at midnight.'},
     de: {home: 'Rambodex-Startseite', card: 'Trainerpass', how: 'So geht’s', settings: 'Einstellungen', close: 'Schließen', league: 'Pokémon-Liga', quiz: 'Tägliche Rätsel',
-      lang: 'Sprache', look: 'Aussehen', light: 'Hell', dark: 'Dunkel', sound: 'Ton', on: 'An', off: 'Aus', sprites: 'Pokémon-Sprites in der Liga', spritesTxt: 'Pokémon, die für einen Stil zu neu sind, nehmen den nächsten passenden.', samsung: '<b>Sind die Farben zu dunkel?</b> Das macht der Dunkelmodus vom Samsung-Browser. Öffne das Menü vom Browser (drei Punkte oder Striche) und tippe auf den Eintrag mit der Sonne. Er stellt Websites auf hell. Danach kannst du hier Hell oder Dunkel wählen.', back: 'Zurück', quizset: 'Rätsel-Einstellungen', quizsetSub: 'Schwierigkeit, Hinweise, Timer und mehr', data: 'Deine Daten', dataSub: 'Auf ein anderes Handy übertragen oder löschen', loading: 'Lädt…', failed: 'Das konnte nicht geladen werden. Prüf deine Verbindung und versuch es nochmal.',
+      lang: 'Sprache', look: 'Aussehen', light: 'Hell', dark: 'Dunkel', sound: 'Ton', on: 'An', off: 'Aus', sprites: 'Pokémon-Sprites in der Liga', spritesTxt: 'Pokémon, die für einen Stil zu neu sind, nehmen den nächsten passenden.', samsung: '<b>Sind die Farben zu dunkel?</b> Das macht der Dunkelmodus vom Samsung-Browser. Öffne das Menü vom Browser (drei Punkte oder Striche) und tippe auf „Helle Seiten“, den Eintrag mit der Sonne.', samsungHere: 'Danach kannst du hier Hell oder Dunkel wählen.', samsungHome: 'Danach kannst du in den Rambodex-Einstellungen Hell oder Dunkel wählen.', gotIt: 'Alles klar', back: 'Zurück', quizset: 'Rätsel-Einstellungen', quizsetSub: 'Schwierigkeit, Hinweise, Timer und mehr', data: 'Deine Daten', dataSub: 'Auf ein anderes Handy übertragen oder löschen', loading: 'Lädt…', failed: 'Das konnte nicht geladen werden. Prüf deine Verbindung und versuch es nochmal.',
       tier: 'Schwierigkeit', tiers: {poke: ['Pokéball', 'Einsteiger. Hinweise ab 3 falschen Tipps, 15 Versuche bei Pokédex-Nummer.'], great: ['Superball', 'Standard. Hinweise optional ab 5 falschen Tipps, 10 Versuche bei Pokédex-Nummer.'], ultra: ['Hyperball', 'Profi. Keine Hinweise und keine Namensliste, gib also den vollen Namen ein. 8 Tipps, Statuswerte ohne Zahlen.']}, own: 'Jeder Ball hat eigene Serien und Statistiken.',
       hints: 'Hinweis-Knopf', noHints: 'Hinweis-Knopf (nicht im Hyperball)', timer: 'Timer', vib: 'Vibration', cb: 'Farbenblind-freundliche Farben', stream: 'Streamer-Modus: größer, Lösung verdeckt, Chat-Timer',
       move: 'Auf ein anderes Handy übertragen', move1: 'Auf diesem Handy: Kopiere deinen Speichercode und schick ihn dir selbst.', copy: 'Speichercode kopieren', copied: 'Kopiert. Schick ihn dir jetzt selbst.', manual: 'Kopiere den Code oben.', move2: 'Auf dem neuen Handy: Füge den Code hier ein. Er ersetzt den Fortschritt dort.', paste: 'Speichercode einfügen', load: 'Speichercode laden', sure: 'Nochmal tippen, um den Fortschritt hier zu ersetzen', bad: 'Der Code scheint nicht zu stimmen. Kopiere den ganzen Code und versuch es nochmal.', loaded: 'Fortschritt geladen!',
@@ -184,11 +184,17 @@ const RBX = (() => {
   const seg = (k, label, list, val) => `<div class="rb-row"><span id="rb-l-${k}">${label}</span><div class="rb-seg" role="group" aria-labelledby="rb-l-${k}">${list.map(([v, x, more = '']) => `<button type="button" data-set="${k}" data-v="${v}" aria-pressed="${v === val}"${more}>${x}</button>`).join('')}</div></div>`;
   // Samsung's browser recolors every page in its dark mode and gives no sign of it, so all its users get the tip.
   const SAMSUNG = /SamsungBrowser/.test(navigator.userAgent);
+  // The same tip on the start page, until it is closed. Deleting everything brings it back.
+  const tip = box => {
+    if (!SAMSUNG || get('rdx-tip')) return box.replaceChildren();
+    box.innerHTML = `<div class="rb-tip"><p>${t().samsung} ${t().samsungHome}</p><button type="button">${t().gotIt}</button></div>`;
+    box.querySelector('button').onclick = () => { set('rdx-tip', '1'); box.replaceChildren(); };
+  };
   VIEWS.settings = box => {
     const L = t(), style = read(LEAGUE, {}).style || '3d';
     box.innerHTML = seg('lang', L.lang, [['en', 'English', ' lang="en"'], ['de', 'Deutsch', ' lang="de"']], lang)
       + seg('theme', L.look, [['light', L.light], ['dark', L.dark]], theme())
-      + (SAMSUNG ? `<p class="rb-tip">${L.samsung}</p>` : '')
+      + (SAMSUNG ? `<p class="rb-tip">${L.samsung} ${L.samsungHere}</p>` : '')
       + seg('sound', L.sound, [['1', L.on], ['0', L.off]], get('rdx-sound') || '1')
       + `<h3 id="rb-l-style">${L.sprites}</h3><div class="rb-styles" role="group" aria-labelledby="rb-l-style">${STYLES.map(([v, x], i) => `<button type="button" data-set="style" data-v="${v}" aria-pressed="${v === style}"><i style="background-position:${i * 20}% 0"></i>${x}</button>`).join('')}</div><p style="margin-top:8px">${L.spritesTxt}</p>`
       + nav('quizset', L.quizsetSub) + nav('data', L.dataSub);
@@ -213,12 +219,12 @@ const RBX = (() => {
   };
 
   // ---------- your data ----------
-  const OPTIONS = /^(pkdl-(lang|theme|cb|help)|rdx-(sound|timer|vib|tier|stream|tut|gens|inst-off|card|days|seed|dseed|hints-\w+))$/;
+  const OPTIONS = /^(pkdl-(lang|theme|cb|help)|rdx-(sound|timer|vib|tier|stream|tut|gens|inst-off|tip|card|days|seed|dseed|hints-\w+))$/;
   const keys = () => Object.keys(localStorage).filter(k => /^(pkdl|rdx)/.test(k));
   const b64 = u => { let s = ''; u.forEach(c => { s += String.fromCharCode(c); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
   const unb64 = x => Uint8Array.from(atob(x.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - x.length % 4) % 4)), c => c.charCodeAt(0));
   const pipe = async (bytes, S) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new S('deflate-raw'))).arrayBuffer());
-  const moves = k => /^(pkdl|rdx)/.test(k) && k !== 'pkdl-help' && k !== 'rdx-tut';
+  const moves = k => /^(pkdl|rdx)/.test(k) && !['pkdl-help', 'rdx-tut', 'rdx-tip'].includes(k);
   async function makeCode() {
     const raw = new TextEncoder().encode(JSON.stringify(Object.fromEntries(keys().filter(moves).map(k => [k, get(k)]))));
     try { return 'RDX1-' + b64(await pipe(raw, CompressionStream)); } catch { return 'RDX0-' + b64(raw); }
@@ -355,5 +361,5 @@ const RBX = (() => {
     const got = raw('rdx-caught', {}), nums = caughtNums(); if (got[name] || nums?.has(n)) return false;
     got[name] = {d: day(0), l: 1}; set('rdx-caught', JSON.stringify(got)); return true;
   };
-  return {on, bar, show, add, nums: caughtNums, refresh: () => refresh(true), close: shut, get open() { return win && !win.classList.contains('bye') ? stack.at(-1).id : ''; }, get lang() { return lang; }, get sound() { return get('rdx-sound') !== '0'; }, setSound: v => set('rdx-sound', v ? '1' : '0')};
+  return {on, bar, tip, show, add, nums: caughtNums, refresh: () => refresh(true), close: shut, get open() { return win && !win.classList.contains('bye') ? stack.at(-1).id : ''; }, get lang() { return lang; }, get sound() { return get('rdx-sound') !== '0'; }, setSound: v => set('rdx-sound', v ? '1' : '0')};
 })();
