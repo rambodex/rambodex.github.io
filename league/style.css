@@ -184,11 +184,11 @@ dialog.box::backdrop{background:#000b}
 .two .btn{padding-inline:8px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.1}
 .two svg{width:18px;height:18px;fill:var(--gold);flex:none}
 .daily{width:100%;display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;margin-bottom:12px;padding:0 13px 0 6px;min-height:84px;border-radius:18px;border:2px solid var(--gold);background:color-mix(in oklab,var(--t),#0d0b1c 35%);overflow:hidden}
-.daily .px{width:80px;aspect-ratio:1;align-self:end}
+.daily .boss{width:70px;aspect-ratio:1;margin-left:4px}
 .daily span b{display:block;font:400 19px/1.1 "Titan One",Rubik,sans-serif}
 .daily i{display:block;font-style:normal;font-weight:700;color:var(--gold);font-size:15px}
 .daily small{display:block;font-size:13.5px;line-height:1.25}
-.daily>span:not(.px){padding-block:9px}
+.daily>span:not(.boss){padding-block:9px}
 .daily em{font:400 16px/1 "Titan One",Rubik,sans-serif;background:var(--gold);color:var(--ink);padding:11px 12px;border-radius:12px}
 .daily.over{border-color:#fff3}.daily.over em{background:#fff2;color:#fff}
 .nm small{display:block;font-size:12.5px;font-weight:500;line-height:1.2}
@@ -196,5 +196,5 @@ dialog.box::backdrop{background:#000b}
 .sorts.four{grid-template-columns:repeat(4,1fr)}
 .phead h2 small{display:block;font:700 14px Rubik,sans-serif;margin-top:3px}
 .pk.no{color:#fff9}.pk.no .mon{filter:brightness(0) invert(1);opacity:.24}
-@media(max-width:380px){.daily{grid-template-columns:58px minmax(0,1fr) auto;gap:7px;padding-right:9px}.daily .px{width:64px}.daily span b{font-size:15.5px}.daily i{font-size:14px}.daily small{font-size:12.5px}.daily em{padding:10px 9px;font-size:14px}.two .btn{font-size:15px}.sorts button{font-size:14px}}
+@media(max-width:380px){.daily{grid-template-columns:58px minmax(0,1fr) auto;gap:7px;padding-right:9px}.daily .boss{width:56px;margin-left:1px}.daily span b{font-size:15.5px}.daily i{font-size:14px}.daily small{font-size:12.5px}.daily em{padding:10px 9px;font-size:14px}.two .btn{font-size:15px}.sorts button{font-size:14px}}
 @media(max-height:500px){.sorts.four{grid-row:auto}}

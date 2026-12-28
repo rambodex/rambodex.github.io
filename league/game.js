@@ -142,9 +142,9 @@ const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 
 const bestOf = (r, kind, i) => { const b = rec(r, kind, i).best; return b ? `<small>${t().best} ${b}</small>` : ''; };
 function dailyCard() {
-  const L = t(), d = daily(), mine = save.daily?.day === d.day ? save.daily : null, mins = Math.ceil((new Date(new Date().setHours(24, 0, 0, 0)) - Date.now()) / 6e4);
-  const sub = !mine ? L.dailySub : mine.done ? L.dailyDone(mine.total, goalOf(d.r, 'league', d.i), mine.done === 'win') + ' ' + L.soon(mins > 60 ? Math.round(mins / 60) + ' h' : mins + ' min') : L.dailyOn(mine.p.length + 1);
-  return `<button class="daily${mine?.done ? ' over' : ''}" id="daily" style="--t:${TYPE[TEAMS[d.r][d.i][1]]}">${trainer(d.r, d.i)}<span><b>${L.daily}</b><i>${foeName(d.r, 'league', d.i)}, ${REGIONS[d.r].name}</i><small>${sub}</small></span><em>${!mine ? L.play : mine.done ? L.see : L.goOn}</em></button>`;
+  const L = t(), d = daily(), mine = save.daily?.key === d.key ? save.daily : null, mins = Math.ceil((new Date(new Date().setHours(24, 0, 0, 0)) - Date.now()) / 6e4);
+  const sub = !mine ? L.dailySub : mine.done ? L.dailyDone(mine.total, goalOf(d.r, 'boss', d.i), mine.done === 'win') + ' ' + L.soon(mins > 60 ? Math.round(mins / 60) + ' h' : mins + ' min') : L.dailyOn(mine.p.length + 1);
+  return `<button class="daily${mine?.done ? ' over' : ''}" id="daily" style="--t:${REGIONS[d.r].color}">${bossArt(bossRow(d.r, d.i))}<span><b>${L.daily}</b><i>${foeName(d.r, 'boss', d.i)}, ${REGIONS[d.r].name}</i><small>${sub}</small></span><em>${!mine ? L.play : mine.done ? L.see : L.goOn}</em></button>`;
 }
 let homeDay = '';
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !game && homeDay !== today() && !document.querySelector('dialog')) home(); }); // a new day has started
@@ -201,27 +201,37 @@ const seeded = str => {
 };
 // The cards of one turn: slot k always gets the k-th card; a Pokémon you already have is replaced by the next spare one.
 const deal = (key, turn, r, kept, open) => {
-  const R = REGIONS[r], a = [], rnd = seeded(key + '/' + turn);
-  for (let n = R.from; n <= R.to; n++) if (R.legends || !LEGENDS.includes(n)) a.push(n);
+  const {from, to} = REGIONS[r], a = Array.from({length: to - from + 1}, (_, k) => from + k), rnd = seeded(key + '/' + turn);
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   const spare = a.slice(6).filter(n => !kept.includes(n));
   return open.map(k => kept.includes(a[k]) ? spare.shift() : a[k]);
+};
+// Plays the day's cards with a simple rule and returns the total.
+const playOut = (key, r, score) => {
+  const kept = [], open = [0, 1, 2, 3, 4, 5]; let total = 0;
+  for (let turn = 1; turn <= 6; turn++) {
+    const c = deal(key, turn, r, kept, open), p = c.map((n, j) => score(mon(n)[2 + open[j]], open[j])), k = p.indexOf(Math.max(...p));
+    kept.push(c[k]); total += mon(c[k])[2 + open[k]]; open.splice(k, 1);
+  }
+  return total;
 };
 let dayCache;
 const daily = (day = today()) => {
   if (dayCache?.day === day) return dayCache;
   for (let salt = 0; ; salt++) {
-    const key = `rambodex-league-${day}-${salt}`, rnd = seeded(key), r = Object.keys(REGIONS)[Math.floor(rnd() * 4)], kept = [], open = [0, 1, 2, 3, 4, 5];
-    for (let turn = 1; turn <= 6; turn++) { const c = deal(key, turn, r, kept, open), k = c.reduce((m, n, j) => bst(n) > bst(c[m]) ? j : m, 0); kept.push(c[k]); open.splice(k, 1); }
-    const total = kept.reduce((a, n) => a + bst(n), 0), can = TEAMS[r].map((_, i) => i).filter(i => goalOf(r, 'league', i) <= total).slice(-4);
-    if (can.length === 4) return dayCache = {day, key, r, i: can[Math.floor(rnd() * can.length)]}; // always beatable: keeping the best card each time is enough
+    const key = `rambodex-total-${day}-${salt}`, rnd = seeded(key), r = Object.keys(REGIONS)[Math.floor(rnd() * 4)], {from, to} = REGIONS[r], all = DEX.slice(from - 1, to);
+    const obvious = playOut(key, r, v => v); // always keep the highest number
+    const clever = playOut(key, r, (v, k) => all.filter(d => d[2 + k] < v).length); // keep the card that is best for its stat
+    // The boss sits between the two: the obvious way loses, the clever one wins.
+    const can = [...BOSSES[r].map((b, i) => [i, b[1]]), ...all.filter(d => bossIndex(r, d[0]) >= 1000).map(d => [1000 + d[0], bst(d[0])])].filter(([, goal]) => goal >= obvious && goal < clever && goal >= 480);
+    if (can.length) return dayCache = {day, key, r, i: can[Math.floor(rnd() * can.length)][0]};
   }
 };
 function startDaily() {
   clearTimers();
-  const d = daily(), mine = save.daily?.day === d.day ? save.daily : {day: d.day, p: []}, R = REGIONS[d.r];
-  game = {r: d.r, kind: 'league', i: d.i, daily: d, mine, goal: goalOf(d.r, 'league', d.i), total: 0, done: mine.done || null, turn: mine.p.length, tries: 1, seen: !!mine.done, cards: Array.from({length: 6}, () => ({n: R.from, kept: false, spin: true}))};
-  mine.p.forEach(([k, n, shiny]) => { game.cards[k] = {n, kept: true, spin: false, shiny: !!shiny}; game.total += bst(n); });
+  const d = daily(), mine = save.daily?.key === d.key ? save.daily : {key: d.key, p: []}, R = REGIONS[d.r];
+  game = {r: d.r, kind: 'boss', i: d.i, daily: d, mine, goal: goalOf(d.r, 'boss', d.i), total: 0, done: mine.done || null, turn: mine.p.length, tries: 1, seen: !!mine.done, cards: Array.from({length: 6}, () => ({n: R.from, kept: false, spin: true}))};
+  mine.p.forEach(([k, n, shiny]) => { game.cards[k] = {n, kept: true, spin: false, shiny: !!shiny}; game.total += value(game, game.cards[k], k); });
   fight();
   if (!game.done) whenReady(R);
 }
@@ -435,7 +445,7 @@ async function picture(g) {
     const X = 40 + k % 3 * 340, Y = 400 + Math.floor(k / 3) * 330;
     box(X, Y, 320, 310, 28, '#ffd23e'); box(X + 7, Y + 7, 306, 236, 22, '#fff');
     if (g.daily) { // no names: friends may still have to play these cards
-      text('?', X + 160, Y + 190, 170, color, 'center'); if (c.shiny) { box(X + 16, Y + 192, 104, 42, 12, '#17132b'); text(L.shiny, X + 68, Y + 222, 26, '#ffd23e', 'center', 96, 'Rubik'); }
+      text(L.stat[k], X + 160, Y + 58, 34, '#17132b', 'center', 290, 'Rubik'); text('?', X + 160, Y + 205, 150, color, 'center'); if (c.shiny) { box(X + 200, Y + 192, 104, 42, 12, '#17132b'); text(L.shiny, X + 252, Y + 222, 26, '#ffd23e', 'center', 96, 'Rubik'); }
       text(String(value(g, c, k)), X + 160, Y + 292, 42, '#17132b', 'center'); return;
     }
     if (c.shiny) box(X + 7, Y + 7, 306, 236, 22, '#fff0b8');
