@@ -72,13 +72,13 @@ footer p{margin:0 0 4px}footer a{color:inherit;display:inline-block;padding:8px 
 </main>
 <div class="low"><div id="inst"></div><button type="button" class="rb-app" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4"/><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="5.2" r="2.8"/><circle cx="18" cy="18.8" r="2.8"/></svg><span id="shT" aria-live="polite"></span></button></div>
 <script type="speculationrules">{"prefetch":[{"urls":["league/","total/","quiz/"],"eagerness":"moderate"}]}</script>
-<footer><p id="fan"></p><a href="quiz/#legal" id="lg"></a><a href="quiz/#privacy" id="pr"></a></footer>
+<footer><p id="fan"></p><a href="quiz/#privacy" id="pr"></a></footer>
 <script>
 {
   const $ = id => document.getElementById(id);
   const TXT = {
-    en: {lT: 'Pokémon League', lP: 'Beat every gym leader and champion with a random team.', done: n => `${n} of 52 trainers beaten`, tT: 'Beat the total', tP: 'Build one Pokémon from six and beat the boss. New challenge every day.', hearts: n => `Today’s challenge: ${n === 1 ? '1 heart' : n + ' hearts'} left`, over: w => w ? 'Today’s challenge beaten!' : 'Today’s challenge is over. New one at midnight.', qT: 'Daily quizzes', qP: 'Guess the Pokémon in 7 modes. New every day at midnight.', fan: 'Unofficial fan project. Not affiliated with Nintendo, Game Freak or The Pokémon Company.', lg: 'Legal notice', pr: 'Privacy', shT: 'Share', copied: 'Link copied', manual: 'rambodex\u200b.com'},
-    de: {lT: 'Pokémon-Liga', lP: 'Besiege alle Arenaleiter und Champs mit einem Zufallsteam.', done: n => `${n} von 52 Trainern besiegt`, tT: 'Schlage den Gesamtwert', tP: 'Baue eins aus sechs Pokémon und schlage den Boss. Jeden Tag eine neue Challenge.', hearts: n => `Challenge heute: noch ${n === 1 ? '1 Herz' : n + ' Herzen'}`, over: w => w ? 'Challenge heute besiegt!' : 'Challenge heute vorbei. Um Mitternacht kommt eine neue.', qT: 'Tägliche Rätsel', qP: 'Errate das Pokémon in 7 Modi. Jeden Tag um Mitternacht neu.', fan: 'Inoffizielles Fanprojekt. Nicht verbunden mit Nintendo, Game Freak oder The Pokémon Company.', lg: 'Impressum', pr: 'Datenschutz', shT: 'Teilen', copied: 'Link kopiert', manual: 'rambodex\u200b.com'},
+    en: {lT: 'Pokémon League', lP: 'Beat every gym leader and champion with a random team.', done: n => `${n} of 52 trainers beaten`, tT: 'Beat the total', tP: 'Build one Pokémon from six and beat the boss. New challenge every day.', hearts: n => `Today’s challenge: ${n === 1 ? '1 heart' : n + ' hearts'} left`, over: w => w ? 'Today’s challenge beaten!' : 'Today’s challenge is over. New one at midnight.', qT: 'Daily quizzes', qP: 'Guess the Pokémon in 7 modes. New every day at midnight.', fan: 'Unofficial fan project. Not affiliated with Nintendo, Game Freak or The Pokémon Company.', pr: 'Privacy', shT: 'Share', copied: 'Link copied', manual: 'rambodex\u200b.com'},
+    de: {lT: 'Pokémon-Liga', lP: 'Besiege alle Arenaleiter und Champs mit einem Zufallsteam.', done: n => `${n} von 52 Trainern besiegt`, tT: 'Schlage den Gesamtwert', tP: 'Baue eins aus sechs Pokémon und schlage den Boss. Jeden Tag eine neue Challenge.', hearts: n => `Challenge heute: noch ${n === 1 ? '1 Herz' : n + ' Herzen'}`, over: w => w ? 'Challenge heute besiegt!' : 'Challenge heute vorbei. Um Mitternacht kommt eine neue.', qT: 'Tägliche Rätsel', qP: 'Errate das Pokémon in 7 Modi. Jeden Tag um Mitternacht neu.', fan: 'Inoffizielles Fanprojekt. Nicht verbunden mit Nintendo, Game Freak oder The Pokémon Company.', pr: 'Datenschutz', shT: 'Teilen', copied: 'Link kopiert', manual: 'rambodex\u200b.com'},
   };
   let lang = RBX.lang, won = 0, day = null;
   try {
@@ -89,7 +89,7 @@ footer p{margin:0 0 4px}footer a{color:inherit;display:inline-block;padding:8px 
   const show = () => {
     const t = TXT[lang] || TXT.en;
     document.documentElement.lang = lang;
-    for (const k of ['lT', 'lP', 'tT', 'tP', 'qT', 'qP', 'fan', 'lg', 'pr', 'shT']) $(k).textContent = t[k];
+    for (const k of ['lT', 'lP', 'tT', 'tP', 'qT', 'qP', 'fan', 'pr', 'shT']) $(k).textContent = t[k];
     RBX.tip($('tip')); RBX.install($('inst'));
     const gold = (id, text) => { const b = document.createElement('b'); b.textContent = text; $(id).replaceChildren(b); };
     if (won) gold('lP', t.done(won));

@@ -77,7 +77,7 @@ const TXT = {
     sprites: 'Sprites', league: r => `${r} League`, beaten: n => `${n} of 13 beaten`, isBeaten: 'beaten', total: 'Beat the total',
     totalRules: r => `Every card is one stat: HP, Attack, Defense and so on. Build one Pokémon from six and beat the boss’s total. Any ${r} Pokémon can appear here.`,
     any: 'Choose any Pokémon', anySub: (r, n) => `All ${n} from ${r}`, other: 'Choose another', pickTitle: 'Who do you want to beat?', find: 'Search by name or number', strong: 'Strongest first', order: 'Pokédex order', none: 'No Pokémon found.', nBeaten: (n, all) => `${n} of ${all} beaten`,
-    saved: 'Progress is saved on this device. Fan-made game, not affiliated with Nintendo, Creatures, GAME FREAK or The Pokémon Company.', legal: 'Legal notice', privacy: 'Privacy', reset: 'Reset my progress', bosses: r => `${r} bosses`,
+    saved: 'Progress is saved on this device. Fan-made game, not affiliated with Nintendo, Creatures, GAME FREAK or The Pokémon Company.', privacy: 'Privacy', reset: 'Reset my progress', bosses: r => `${r} bosses`,
     back: 'Back to all trainers', team: n => `${n}’s team`, tries: n => `Try ${n}`, bossRules: 'Beat its total with one stat from each Pokémon.', you: 'You',
     spinning: 'Spinning', kept: 'kept', keepThis: 'keep this one', result: 'Result', pick: n => `Pick ${n} of 6`,
     overGoal: d => `You did it, ${d} over the goal.`, overBoss: d => `You did it, ${d} over the boss.`, exact: 'You did it, exactly on the goal!', close: 'So close! ', short: d => `${d} short.`, tie: 'A tie. You needed one more point!',
@@ -111,7 +111,7 @@ const TXT = {
     sprites: 'Sprites', league: r => `${r}-Liga`, beaten: n => `${n} von 13 besiegt`, isBeaten: 'besiegt', total: 'Schlage den Gesamtwert',
     totalRules: r => `Jede Karte steht für einen Wert: KP, Angriff, Verteidigung und so weiter. Baue aus sechs Pokémon eins zusammen und schlage den Gesamtwert des Bosses. Hier kann jedes Pokémon aus ${r} vorkommen.`,
     any: 'Beliebiges Pokémon wählen', anySub: (r, n) => `Alle ${n} aus ${r}`, other: 'Anderes wählen', pickTitle: 'Wen willst du schlagen?', find: 'Name oder Nummer suchen', strong: 'Stärkste zuerst', order: 'Pokédex-Folge', none: 'Kein Pokémon gefunden.', nBeaten: (n, all) => `${n} von ${all} besiegt`,
-    saved: 'Dein Fortschritt wird auf diesem Gerät gespeichert. Fanprojekt, nicht verbunden mit Nintendo, Creatures, GAME FREAK oder The Pokémon Company.', legal: 'Impressum', privacy: 'Datenschutz', reset: 'Fortschritt zurücksetzen', bosses: r => `Bosse aus ${r}`,
+    saved: 'Dein Fortschritt wird auf diesem Gerät gespeichert. Fanprojekt, nicht verbunden mit Nintendo, Creatures, GAME FREAK oder The Pokémon Company.', privacy: 'Datenschutz', reset: 'Fortschritt zurücksetzen', bosses: r => `Bosse aus ${r}`,
     back: 'Zurück zu allen Trainern', team: n => (/[sxzß]$/.test(n) ? `${n}’` : `${n}s`) + ' Team', tries: n => `Versuch ${n}`, bossRules: 'Schlage seinen Gesamtwert mit je einem Wert pro Pokémon.', you: 'Du',
     spinning: 'Dreht sich', kept: 'behalten', keepThis: 'dieses behalten', result: 'Ergebnis', pick: n => `Wahl ${n} von 6`,
     overGoal: d => `Geschafft, ${d} über dem Ziel!`, overBoss: d => `Geschafft, ${d} über dem Boss!`, exact: 'Geschafft, genau das Ziel getroffen!', close: 'Ganz knapp! ', short: d => `Dir fehlen ${d}.`, tie: 'Gleichstand. Dir fehlt ein einziger Punkt!',
@@ -237,7 +237,7 @@ function home() {
   app.innerHTML = `<div class="home${TOTAL ? ' tot' : ''}">
   <header class="rb-bar">${RBX.bar(TOTAL ? 'total' : 'league')}</header>
   ${resumeBtn}${TOTAL ? totalHome(r, tabs) : leagueHome(r, tabs)}
-  <footer><p>${L.saved} <a href="../quiz/#legal">${L.legal}</a> · <a href="../quiz/#privacy">${L.privacy}</a></p><button id="reset">${L.reset}</button></footer></div>`;
+  <footer><p>${L.saved} <a href="../quiz/#privacy">${L.privacy}</a></p><button id="reset">${L.reset}</button></footer></div>`;
   if (back) { enter(); window.scrollTo(0, homeY); } else fadeIn(app);
   need(sheet(R.to)); if (TOTAL) setTimeout(() => need(sheet(REGIONS[daily().r].to)), 1500); // so battles start at once
 }
