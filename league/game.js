@@ -1,4 +1,7 @@
 {
+// This file runs two pages: /league/ has the trainers, /total/ has "Beat the total" with the daily challenge and the bosses.
+// Both use the pictures in /league/ and the same saved progress.
+const TOTAL = document.documentElement.dataset.page === 'total', AT = '../league/';
 // ---------- game data ----------
 const REGIONS = {
   kanto:  {name: 'Kanto',  color: '#c62828', from: 1,   to: 151, legends: true,  row: 0},
@@ -21,22 +24,26 @@ const region = n => Object.keys(REGIONS).find(r => n >= REGIONS[r].from && n <= 
 // Sprite styles. A game only has the Pokémon known at the time, so newer ones use the next style that has them.
 const STYLES = [['g1', 'Gen 1', 151], ['g2', 'Gen 2', 251], ['g3', 'Gen 3', 386], ['g4', 'Gen 4', 493], ['g5', 'Gen 5', 493], ['3d', '3D', 493]];
 const styleFor = (n, want = save.style) => STYLES.slice(Math.max(0, STYLES.findIndex(x => x[0] === want))).find(x => x[2] >= n)[0];
-const sheet = (n, want) => { const st = styleFor(n, want); return (st === '3d' ? '' : st + '/') + region(n) + '.webp'; };
+const sheet = (n, want) => { const st = styleFor(n, want); return AT + (st === '3d' ? '' : st + '/') + region(n) + '.webp'; };
 // A boss is one of the three above, or any Pokémon of the region: then the index is 1000 + its Pokédex number.
 const bossRow = (r, i) => BOSSES[r][i] || [i - 1000, bst(i - 1000), -1];
 const bossIndex = (r, n) => { const i = BOSSES[r].findIndex(b => b[0] === n && !b[3]); return i < 0 ? 1000 + n : i; };
 // Gen 1 had no shiny Pokémon, so that style borrows the Gen 2 picture.
 const SHINY = 4096; // one in ...
 // 3D shinies come twelve to a file, so a file is small and loads at once.
-const shinySheet = n => styleFor(n) === '3d' ? `shiny/3d/${Math.floor((n - 1) / 12)}.webp` : 'shiny/' + sheet(n).replace('g1/', 'g2/');
+const shinySheet = n => styleFor(n) === '3d' ? `${AT}shiny/3d/${Math.floor((n - 1) / 12)}.webp` : sheet(n).replace(AT, AT + 'shiny/').replace('g1/', 'g2/');
 const shinyStyle = n => styleFor(n) === '3d' ? `background-image:url(${shinySheet(n)});background-size:1200% 100%;background-position:${(n - 1) % 12 * 100 / 11}% 0` : monStyle(n).replace(sheet(n), shinySheet(n));
 const goalOf = (r, kind, i) => kind === 'league' ? TEAMS[r][i][2].reduce((a, n) => a + bst(n), 0) : bossRow(r, i)[1];
 
 // ---------- saved progress, on this device ----------
 const KEY = 'rdx-league'; // the rdx prefix puts it into Rambodex's save codes and "delete everything"
-let save = {region: 'kanto', sound: true, style: '3d', rec: {}, shiny: {}};
-try { save = {...save, ...JSON.parse(localStorage.getItem(KEY) || '{}')}; } catch {}
-save.sound = RBX.sound; // one switch for the whole site
+let save;
+const load = () => {
+  save = {region: 'kanto', sound: true, style: '3d', rec: {}, shiny: {}};
+  try { save = {...save, ...JSON.parse(localStorage.getItem(KEY) || '{}')}; } catch {}
+  save.sound = RBX.sound; // one switch for the whole site
+};
+load();
 // Daily wins, for the trainer card. A win from before this counter existed is counted when the page opens.
 const countDaily = () => { if (save.daily?.done === 'win' && !save.daily.counted) { save.daily.counted = true; save.days = (save.days || 0) + 1; } };
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} };
@@ -58,17 +65,23 @@ const TXT = {
       ['Keep one Pokémon', `Six Pokémon spin. Tap one to keep it, and the rest spin again until you have six. The ${r} League has only ${r} Pokémon, ${leg ? 'legendaries included' : 'without legendaries'}.`],
       ['Fill your Pokédex', 'Win the battle and your six Pokémon land in your Pokédex. A small Poké Ball marks the ones you already have.'],
       ['Reach the goal', 'Each Pokémon adds all its base stats together. You see the number only after you pick, so go for the strongest.'],
-      ['Beat the total', 'Here each card counts for one stat, so put a fast Pokémon in Speed. Your total must be higher than the boss’s.'],
       ['Look out for shinies', 'Any Pokémon can be shiny, with a chance of 1 in 4096. The stats stay the same.'],
+    ],
+    guideTotal: r => [
+      ['Pick a boss', 'Play the daily challenge with 3 hearts, take on a boss, or choose any Pokémon you want to beat.'],
+      ['Keep one Pokémon', `Six Pokémon from ${r} spin. Tap one to keep it, and the rest spin again until you have six.`],
+      ['Each card is one stat', 'A card counts only for the stat written on it. So put a fast Pokémon in Speed and a strong one in Attack.'],
+      ['Beat the total', 'Your six stats together must be higher than the boss’s total.'],
+      ['Fill your Pokédex', 'Win and your six Pokémon land in your Pokédex. Any of them can be shiny, with a chance of 1 in 4096.'],
     ],
     sprites: 'Sprites', league: r => `${r} League`, beaten: n => `${n} of 13 beaten`, isBeaten: 'beaten', total: 'Beat the total',
     totalRules: r => `Every card is one stat: HP, Attack, Defense and so on. Build one Pokémon from six and beat the boss’s total. Any ${r} Pokémon can appear here.`,
     any: 'Choose any Pokémon', anySub: (r, n) => `All ${n} from ${r}`, other: 'Choose another', pickTitle: 'Who do you want to beat?', find: 'Search by name or number', strong: 'Strongest first', order: 'Pokédex order', none: 'No Pokémon found.', nBeaten: (n, all) => `${n} of ${all} beaten`,
-    saved: 'Progress is saved on this device. Fan-made game, not affiliated with Nintendo, Creatures, GAME FREAK or The Pokémon Company.', legal: 'Legal notice', privacy: 'Privacy', reset: 'Reset my progress', resetSure: 'Tap again to delete everything',
+    saved: 'Progress is saved on this device. Fan-made game, not affiliated with Nintendo, Creatures, GAME FREAK or The Pokémon Company.', legal: 'Legal notice', privacy: 'Privacy', reset: 'Reset my progress', bosses: r => `${r} bosses`, toTotal: 'Beat the total', toTotalSub: 'Daily challenge, bosses and any Pokémon', toLeague: 'Pokémon League', toLeagueSub: 'Beat every gym leader and champion',
     back: 'Back to all trainers', team: n => `${n}’s team`, tries: n => `Try ${n}`, bossRules: 'Beat its total with one stat from each Pokémon.', you: 'You',
     spinning: 'Spinning', kept: 'kept', keepThis: 'keep this one', result: 'Result', pick: n => `Pick ${n} of 6`,
     overGoal: d => `You did it, ${d} over the goal.`, overBoss: d => `You did it, ${d} over the boss.`, exact: 'You did it, exactly on the goal!', close: 'So close! ', short: d => `${d} short.`, tie: 'A tie. You needed one more point!',
-    next: n => `Next: ${n}`, again: 'Try again', all: 'All trainers', victory: 'Victory!', reached: 'Goal reached! Finish your team.', keep1: 'Keep one. The others spin again.', keepStat: 'Keep one in its stat. The others spin again.', need: (n, a) => `${n} to go, about ${a} per pick.`, lost: 'Not enough',
+    next: n => `Next: ${n}`, again: 'Try again', all: 'All trainers', allBoss: 'All bosses', backBoss: 'Back to all bosses', victory: 'Victory!', reached: 'Goal reached! Finish your team.', keep1: 'Keep one. The others spin again.', keepStat: 'Keep one in its stat. The others spin again.', need: (n, a) => `${n} to go, about ${a} per pick.`, lost: 'Not enough',
     share: 'Share', shareTitle: 'Share your result', save: 'Save picture', copy: 'Copy text and link', copied: 'Copied!', copyFail: 'Copying did not work here.', close2: 'Close', hold: 'Or press and hold the picture to save it.', making: 'Making your picture…', failed: 'The picture could not be made. Please try again.',
     can: n => `Can you beat ${n}?`, iBeat: n => `I beat ${n}!`, almost: n => `${n} beat me`,
     stat: ['HP', 'Attack', 'Defense', 'Sp. Atk', 'Sp. Def', 'Speed'], mega: 'Mega ',
@@ -86,17 +99,23 @@ const TXT = {
       ['Behalte ein Pokémon', `Sechs Pokémon drehen sich. Tippe auf eins, um es zu behalten. Der Rest dreht sich neu, bis du sechs hast. In der ${r}-Liga gibt es nur Pokémon aus ${r}, ${leg ? 'auch legendäre' : 'aber keine legendären'}.`],
       ['Fülle deinen Pokédex', 'Gewinne den Kampf, dann landen deine sechs Pokémon in deinem Pokédex. Ein kleiner Pokéball zeigt, welche du schon hast.'],
       ['Erreiche das Ziel', 'Bei jedem Pokémon zählen alle Basiswerte zusammen. Die Zahl siehst du erst nach deiner Wahl, also nimm das stärkste.'],
-      ['Schlage den Gesamtwert', 'Hier zählt jede Karte nur für einen Wert, also nimm ein schnelles Pokémon für Initiative. Du musst über dem Wert des Bosses liegen.'],
       ['Halte Ausschau nach Shinys', 'Jedes Pokémon kann ein Shiny sein, mit einer Chance von 1 zu 4096. Die Werte bleiben gleich.'],
+    ],
+    guideTotal: r => [
+      ['Such dir einen Boss aus', 'Spiel die Tages-Challenge mit 3 Herzen, nimm einen Boss oder wähle ein beliebiges Pokémon, das du schlagen willst.'],
+      ['Behalte ein Pokémon', `Sechs Pokémon aus ${r} drehen sich. Tippe auf eins, um es zu behalten. Der Rest dreht sich neu, bis du sechs hast.`],
+      ['Jede Karte ist ein Wert', 'Eine Karte zählt nur für den Wert, der darauf steht. Nimm also ein schnelles Pokémon für Initiative und ein starkes für Angriff.'],
+      ['Schlage den Gesamtwert', 'Deine sechs Werte zusammen müssen über dem Gesamtwert des Bosses liegen.'],
+      ['Fülle deinen Pokédex', 'Gewinne, dann landen deine sechs Pokémon in deinem Pokédex. Jedes davon kann ein Shiny sein, mit einer Chance von 1 zu 4096.'],
     ],
     sprites: 'Sprites', league: r => `${r}-Liga`, beaten: n => `${n} von 13 besiegt`, isBeaten: 'besiegt', total: 'Schlage den Gesamtwert',
     totalRules: r => `Jede Karte steht für einen Wert: KP, Angriff, Verteidigung und so weiter. Baue aus sechs Pokémon eins zusammen und schlage den Gesamtwert des Bosses. Hier kann jedes Pokémon aus ${r} vorkommen.`,
     any: 'Beliebiges Pokémon wählen', anySub: (r, n) => `Alle ${n} aus ${r}`, other: 'Anderes wählen', pickTitle: 'Wen willst du schlagen?', find: 'Name oder Nummer suchen', strong: 'Stärkste zuerst', order: 'Pokédex-Folge', none: 'Kein Pokémon gefunden.', nBeaten: (n, all) => `${n} von ${all} besiegt`,
-    saved: 'Dein Fortschritt wird auf diesem Gerät gespeichert. Fanprojekt, nicht verbunden mit Nintendo, Creatures, GAME FREAK oder The Pokémon Company.', legal: 'Impressum', privacy: 'Datenschutz', reset: 'Fortschritt zurücksetzen', resetSure: 'Nochmal tippen, um alles zu löschen',
+    saved: 'Dein Fortschritt wird auf diesem Gerät gespeichert. Fanprojekt, nicht verbunden mit Nintendo, Creatures, GAME FREAK oder The Pokémon Company.', legal: 'Impressum', privacy: 'Datenschutz', reset: 'Fortschritt zurücksetzen', bosses: r => `Bosse aus ${r}`, toTotal: 'Schlage den Gesamtwert', toTotalSub: 'Tages-Challenge, Bosse und jedes Pokémon', toLeague: 'Pokémon-Liga', toLeagueSub: 'Besiege alle Arenaleiter und Champs',
     back: 'Zurück zu allen Trainern', team: n => (/[sxzß]$/.test(n) ? `${n}’` : `${n}s`) + ' Team', tries: n => `Versuch ${n}`, bossRules: 'Schlage seinen Gesamtwert mit je einem Wert pro Pokémon.', you: 'Du',
     spinning: 'Dreht sich', kept: 'behalten', keepThis: 'dieses behalten', result: 'Ergebnis', pick: n => `Wahl ${n} von 6`,
     overGoal: d => `Geschafft, ${d} über dem Ziel!`, overBoss: d => `Geschafft, ${d} über dem Boss!`, exact: 'Geschafft, genau das Ziel getroffen!', close: 'Ganz knapp! ', short: d => `Dir fehlen ${d}.`, tie: 'Gleichstand. Dir fehlt ein einziger Punkt!',
-    next: n => `Weiter: ${n}`, again: 'Nochmal', all: 'Alle Trainer', victory: 'Sieg!', reached: 'Ziel erreicht! Mach dein Team noch voll.', keep1: 'Behalte eins. Die anderen drehen sich neu.', keepStat: 'Behalte eins für seinen Wert. Die anderen drehen sich neu.', need: (n, a) => `Noch ${n}, etwa ${a} pro Wahl.`, lost: 'Nicht genug',
+    next: n => `Weiter: ${n}`, again: 'Nochmal', all: 'Alle Trainer', allBoss: 'Alle Bosse', backBoss: 'Zurück zu allen Bossen', victory: 'Sieg!', reached: 'Ziel erreicht! Mach dein Team noch voll.', keep1: 'Behalte eins. Die anderen drehen sich neu.', keepStat: 'Behalte eins für seinen Wert. Die anderen drehen sich neu.', need: (n, a) => `Noch ${n}, etwa ${a} pro Wahl.`, lost: 'Nicht genug',
     share: 'Teilen', shareTitle: 'Teile dein Ergebnis', save: 'Bild speichern', copy: 'Text und Link kopieren', copied: 'Kopiert!', copyFail: 'Kopieren klappt hier nicht.', close2: 'Schließen', hold: 'Oder halte das Bild gedrückt, um es zu speichern.', making: 'Dein Bild wird erstellt…', failed: 'Das Bild konnte nicht erstellt werden. Versuch es bitte nochmal.',
     can: n => `Schaffst du ${n}?`, iBeat: n => `${n} besiegt!`, almost: n => `${n} war stärker`,
     stat: ['KP', 'Angriff', 'Verteid.', 'Sp.-Ang.', 'Sp.-Vert.', 'Initiative'], mega: 'Mega-',
@@ -115,8 +134,8 @@ const $ = (s, el = app) => el.querySelector(s);
 const cell = (i, cols, rows) => `${i % cols * 100 / (cols - 1)}% ${Math.floor(i / cols) * 100 / (rows - 1)}%`;
 const monStyle = (n, want) => { const r = region(n); return `${styleFor(n, want) === '3d' ? '' : 'image-rendering:pixelated;'}background-image:url(${sheet(n, want)});background-size:1200% 1300%;background-position:${cell(n - REGIONS[r].from, 12, 13)}`; };
 const trainer = (r, i) => `<span class="px" style="background-position:${cell(REGIONS[r].row * 13 + i, 13, 4)}"></span>`;
-const prize = (r, i) => i < 8 ? `<span class="badge" style="background-image:url(badges.webp);background-size:800% 400%;background-position:${cell(REGIONS[r].row * 8 + i, 8, 4)}"></span>` : '<span class="medal"></span>';
-const bossArt = ([n, , i, mega]) => i < 0 || (!mega && styleFor(n) !== '3d') ? `<span class="boss" style="${monStyle(n)}"></span>` : `<span class="boss" style="background-image:url(bosses.webp);background-size:400% 300%;background-position:${cell(i, 4, 3)}"></span>`;
+const prize = (r, i) => i < 8 ? `<span class="badge" style="background-image:url(${AT}badges.webp);background-size:800% 400%;background-position:${cell(REGIONS[r].row * 8 + i, 8, 4)}"></span>` : '<span class="medal"></span>';
+const bossArt = ([n, , i, mega]) => i < 0 || (!mega && styleFor(n) !== '3d') ? `<span class="boss" style="${monStyle(n)}"></span>` : `<span class="boss" style="background-image:url(${AT}bosses.webp);background-size:400% 300%;background-position:${cell(i, 4, 3)}"></span>`;
 const ICON = {
   close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   heart: '<svg viewBox="0 0 24 24"><path d="M12 21C5 15.5 2 12 2 8a5.3 5.3 0 0 1 10-2.4A5.3 5.3 0 0 1 22 8c0 4-3 7.5-10 13z"/></svg>',
@@ -133,7 +152,7 @@ const sheets = new Map(), loaded = new Set();
 const need = url => { if (!sheets.has(url)) sheets.set(url, new Promise(ok => { const im = new Image(); im.onload = im.onerror = () => { loaded.add(url); ok(); }; im.src = url; })); return sheets.get(url); };
 // Pictures that are still loading stay invisible and then fade in, instead of popping up.
 const fadeIn = root => root.querySelectorAll('.mon,.boss,.px,.badge').forEach(el => {
-  const url = el.classList.contains('px') ? 'trainers.png' : (el.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/) || [])[1];
+  const url = el.classList.contains('px') ? AT + 'trainers.png' : (el.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/) || [])[1];
   if (!url || loaded.has(url)) return;
   el.classList.add('wait'); need(url).then(() => el.classList.remove('wait'));
 });
@@ -175,24 +194,10 @@ function dailyCard() {
     : mine.p.length && !mine.retry ? L.dailyOn(mine.p.length + 1) : mine.lost.length ? L.sameCards : L.dailySub;
   return `<button class="daily${mine.done ? ' over' : ''}" id="daily" style="--t:${REGIONS[d.r].color}">${bossArt(bossRow(d.r, d.i))}<span><b>${L.daily}</b><i>${foeName(d.r, 'boss', d.i)}, ${REGIONS[d.r].name}</i>${heartRow(left)}<small>${sub}</small></span><em>${mine.done ? L.see : mine.p.length || mine.lost.length ? L.goOn : L.play}</em></button>`;
 }
-let homeDay = '', homeY = 0; // where the player was in the list
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !game && homeDay !== today() && !document.querySelector('dialog')) home(); }); // a new day has started
-
-function home() {
-  homeDay = today(); const back = !!game; ghost();
-  if (game && !game.daily) paused = !game.done && game.total ? game : null;
-  clearTimers(); game = null;
-  const r = save.region, R = REGIONS[r], T = TEAMS[r];
-  document.documentElement.style.setProperty('--c', R.color);
-  const won = T.map((_, i) => rec(r, 'league', i).wins > 0), n = won.filter(Boolean).length;
-  const next = won.indexOf(false), h = next < 0 ? 12 : next, type = T[h][1];
-  const L = t(), name = foeName(r, 'league', h), role = i => i < 8 ? L.gym(i + 1) : i < 12 ? L.elite : L.champ;
-  document.documentElement.lang = lang;
-  app.innerHTML = `<div class="home">
-  <header class="rb-bar">${RBX.bar('league')}</header>
-  ${paused ? `<button class="btn resume" id="resume">${L.resume(foeName(paused.r, paused.kind, paused.i), paused.cards.filter(c => c.kept).length + 1)}</button>` : ''}
-  ${dailyCard()}
-  <nav class="tabs" aria-label="${L.region}">${Object.keys(REGIONS).map(k => `<button id="tab-${k}" data-region="${k}" aria-pressed="${k === r}">${REGIONS[k].name}</button>`).join('')}</nav>
+function leagueHome(r, tabs, other) {
+  const L = t(), R = REGIONS[r], T = TEAMS[r], won = T.map((_, i) => rec(r, 'league', i).wins > 0), n = won.filter(Boolean).length;
+  const next = won.indexOf(false), h = next < 0 ? 12 : next, type = T[h][1], name = foeName(r, 'league', h), role = i => i < 8 ? L.gym(i + 1) : i < 12 ? L.elite : L.champ;
+  return `${tabs}
   <div class="cols"><div>
     <section class="hero">${trainer(r, h)}<div>
       <p>${next < 0 ? L.complete(R.name) : role(h) + (type === 'Champion' ? '' : ', ' + typeName(type))}</p>
@@ -203,14 +208,42 @@ function home() {
     <div class="sec"><h2>${L.league(R.name)}</h2><p>${L.beaten(n)}</p></div>
     <div class="grid">${T.map(([, ty], i) => { const nm = foeName(r, 'league', i), g = goalOf(r, 'league', i); return `<button class="tr${won[i] ? ' won' : ''}" id="t${i}" data-kind="league" data-i="${i}" style="--t:${TYPE[ty]}" aria-label="${nm}, ${L.goal} ${g}${won[i] ? ', ' + L.isBeaten : ''}"><span class="top">${trainer(r, i)}${prize(r, i)}</span><span class="nm">${nm}<b>${g}</b>${bestOf(r, 'league', i)}</span></button>`; }).join('')}</div>
   </div><div>
-    <div class="sec"><h2>${L.total}</h2></div>
-    <div class="bosses">${BOSSES[r].map((b, i) => `<button class="bs${rec(r, 'boss', i).wins ? ' won' : ''}" id="b${i}" data-kind="boss" data-i="${i}"><span class="top">${bossArt(b)}</span><span class="nm">${foeName(r, 'boss', i)}<b>${b[1]}</b>${bestOf(r, 'boss', i)}</span></button>`).join('')}</div>
-    <button class="btn any" id="any">${L.any}<small>${L.anySub(R.name, R.to - R.from + 1)}</small></button>
-    <p class="note">${L.totalRules(R.name)}</p>
-  </div></div>
+    ${other('total', L.toTotal, L.toTotalSub)}
+  </div></div>`;
+}
+function totalHome(r, tabs, other) {
+  const L = t(), R = REGIONS[r];
+  return `${dailyCard()}
+  <p class="note rule">${L.totalRules(R.name)}</p>
+  ${tabs}
+  <div class="sec"><h2>${L.bosses(R.name)}</h2></div>
+  <div class="bosses">${BOSSES[r].map((b, i) => `<button class="bs${rec(r, 'boss', i).wins ? ' won' : ''}" id="b${i}" data-kind="boss" data-i="${i}"><span class="top">${bossArt(b)}</span><span class="nm">${foeName(r, 'boss', i)}<b>${b[1]}</b>${bestOf(r, 'boss', i)}</span></button>`).join('')}</div>
+  <button class="btn any" id="any">${L.any}<small>${L.anySub(R.name, R.to - R.from + 1)}</small></button>
+  ${other('league', L.toLeague, L.toLeagueSub)}`;
+}
+let homeDay = '', homeY = 0; // where the player was in the list
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !game && homeDay !== today() && !document.querySelector('dialog')) home(); }); // a new day has started
+// Another page may have saved something since: read it again before this page writes its own copy back.
+addEventListener('storage', e => { if (e.key === KEY) { load(); if (!game && !document.querySelector('dialog')) home(); } });
+addEventListener('pageshow', e => { if (e.persisted) { load(); if (!game) home(); } });
+
+function home() {
+  homeDay = today(); const back = !!game; ghost();
+  if (game && !game.daily) paused = !game.done && game.total ? game : null;
+  clearTimers(); game = null;
+  const r = save.region, R = REGIONS[r];
+  document.documentElement.style.setProperty('--c', R.color);
+  const L = t(), rq = document.documentElement.classList.contains('rec') ? '?rec' : '';
+  const resumeBtn = paused ? `<button class="btn resume" id="resume">${L.resume(foeName(paused.r, paused.kind, paused.i), paused.cards.filter(c => c.kept).length + 1)}</button>` : '';
+  const tabs = `<nav class="tabs" aria-label="${L.region}">${Object.keys(REGIONS).map(k => `<button id="tab-${k}" data-region="${k}" aria-pressed="${k === r}">${REGIONS[k].name}</button>`).join('')}</nav>`;
+  const other = (to, h, sub) => `<a class="btn any" id="other-game" href="../${to}/${rq}">${h}<small>${sub}</small></a>`;
+  document.documentElement.lang = lang;
+  app.innerHTML = `<div class="home${TOTAL ? ' tot' : ''}">
+  <header class="rb-bar">${RBX.bar(TOTAL ? 'total' : 'league')}</header>
+  ${resumeBtn}${TOTAL ? totalHome(r, tabs, other) : leagueHome(r, tabs, other)}
   <footer><p>${L.saved} <a href="../quiz/#legal">${L.legal}</a> · <a href="../quiz/#privacy">${L.privacy}</a></p><button id="reset">${L.reset}</button></footer></div>`;
   if (back) { enter(); window.scrollTo(0, homeY); } else fadeIn(app);
-  need(sheet(R.to)); setTimeout(() => need(sheet(REGIONS[daily().r].to)), 1500); // so battles start at once
+  need(sheet(R.to)); if (TOTAL) setTimeout(() => need(sheet(REGIONS[daily().r].to)), 1500); // so battles start at once
 }
 
 // ---------- battle ----------
@@ -302,7 +335,7 @@ function fight() {
   const g = game, league = g.kind === 'league', foe = league ? TEAMS[g.r][g.i] : bossRow(g.r, g.i);
   document.documentElement.style.setProperty('--c', league ? TYPE[foe[1]] : REGIONS[g.r].color);
   app.innerHTML = `<div class="fight">
-  <header class="bar"><button class="icon" id="back" aria-label="${t().back}">${ICON.back}</button><p id="round"></p>${soundBtn()}</header>
+  <header class="bar"><button class="icon" id="back" aria-label="${league ? t().back : t().backBoss}">${ICON.back}</button><p id="round"></p>${soundBtn()}</header>
   <section class="foe">${league ? trainer(g.r, g.i) : bossArt(foe)}<section><h2>${league ? t().team(foeName(g.r, g.kind, g.i)) : foeName(g.r, g.kind, g.i)}<small>${g.daily ? dayName(g.daily.day) : t().tries(g.tries)}</small></h2>
   ${league ? `<div class="minis">${foe[2].map(n => `<span class="mon" role="img" aria-label="${monName(n)}" style="${monStyle(n)}"></span>`).join('')}</div>` : `<p>${t().bossRules}</p>`}</section></section>
   <div class="arena"><div class="cards">${g.cards.map((c, k) => `<button class="card" id="c${k}" data-card="${k}">${league ? '' : `<span class="slot">${t().stat[k]}</span>`}<span class="art"><span class="mon"></span><span class="tag">${ICON.star}${t().shiny}</span><span class="dexball"></span></span><span class="nm"></span></button>`).join('')}</div></div>
@@ -338,11 +371,11 @@ function paint() {
     say.textContent = g.done === 'win' ? (d ? (league ? L.overGoal(d) : L.overBoss(d)) : L.exact) : d ? (d <= (league ? 60 : 25) ? L.close : '') + L.short(d) : L.tie;
     if (g.fresh) say.innerHTML += `<br><span class="dexnew">${L.newDex(g.fresh)}</span>`;
     if (g.record) say.innerHTML += ` <b class="rec">${L.newBest}</b>`;
-    const acts = $('.acts'), next = g.done === 'win' && league && g.i < 12 ? g.i + 1 : null;
+    const acts = $('.acts'), all = league ? L.all : L.allBoss, next = g.done === 'win' && league && g.i < 12 ? g.i + 1 : null;
     acts.hidden = false;
-    if (g.daily && !g.mine.done) { say.textContent += ` ${L.hearts(HEARTS - g.mine.lost.length)}.`; acts.innerHTML = `<button class="btn" id="daily">${L.again}</button><button class="btn alt" id="back2">${L.all}</button>`; }
-    else if (g.daily) acts.innerHTML = `<button class="btn" id="share">${L.share}</button><button class="btn alt" id="back2">${L.all}</button>`;
-    else acts.innerHTML = (next !== null ? `<button class="btn" id="next" data-kind="league" data-i="${next}">${L.next(foeName(g.r, 'league', next))}</button>` : `<button class="btn" id="again" data-kind="${g.kind}" data-i="${g.i}">${L.again}</button>`) + `<button class="btn alt" id="share">${L.share}</button>${g.i >= 1000 ? `<button class="btn alt" id="other">${L.other}</button>` : `<button class="btn alt" id="back2">${L.all}</button>`}`;
+    if (g.daily && !g.mine.done) { say.textContent += ` ${L.hearts(HEARTS - g.mine.lost.length)}.`; acts.innerHTML = `<button class="btn" id="daily">${L.again}</button><button class="btn alt" id="back2">${all}</button>`; }
+    else if (g.daily) acts.innerHTML = `<button class="btn" id="share">${L.share}</button><button class="btn alt" id="back2">${all}</button>`;
+    else acts.innerHTML = (next !== null ? `<button class="btn" id="next" data-kind="league" data-i="${next}">${L.next(foeName(g.r, 'league', next))}</button>` : `<button class="btn" id="again" data-kind="${g.kind}" data-i="${g.i}">${L.again}</button>`) + `<button class="btn alt" id="share">${L.share}</button>${g.i >= 1000 ? `<button class="btn alt" id="other">${L.other}</button>` : `<button class="btn alt" id="back2">${all}</button>`}`;
     if (g.done === 'win' && !g.seen && !$('.prize')) { $('.arena').insertAdjacentHTML('beforeend', `<div class="prize">${league ? prize(g.r, g.i) : '<span class="medal"></span>'}<h2>${L.victory}</h2></div>`); later(() => $('.prize')?.remove(), 2600); } // then show the winning team again
   } else if (need <= 0) say.textContent = L.reached;
   else if (left === 6) say.textContent = league ? L.keep1 : L.keepStat;
@@ -406,11 +439,11 @@ const sparkle = () => [0, .42, .7].forEach((at, e) => [1760, 2217, 2637, 3520, 2
 function openGuide() {
   if (document.getElementById('guide')) return;
   const L = t(), r = save.region, R = REGIONS[r], n = {kanto: 130, johto: 249, hoenn: 376, sinnoh: 445}[r];
-  const pics = [trainer(r, 0), `<span class="mon" style="${monStyle(n)}"></span>`, '<span class="dexball"></span>', '<b>+</b>', bossArt(BOSSES[r][1]), `<span class="mon" style="${shinyStyle(n)}"></span>`];
+  const one = `<span class="mon" style="${monStyle(n)}"></span>`, pics = TOTAL ? [bossArt(BOSSES[r][1]), one, '<b>1</b>', '<b>+</b>', '<span class="dexball"></span>'] : [trainer(r, 0), one, '<span class="dexball"></span>', '<b>+</b>', `<span class="mon" style="${shinyStyle(n)}"></span>`];
   const d = document.createElement('dialog'); d.id = 'guide'; d.setAttribute('aria-labelledby', 'guideT');
-  d.innerHTML = `<h2 id="guideT">${L.how}</h2><ol>${L.guide(R.name, R.legends).map(([h, p], i) => `<li><span class="gp" aria-hidden="true">${pics[i]}</span><div><h3>${h}</h3><p>${p}</p></div></li>`).join('')}</ol><button class="btn" id="shutGuide" autofocus>${L.gotIt}</button>`;
+  d.innerHTML = `<h2 id="guideT">${L.how}</h2><ol>${(TOTAL ? L.guideTotal(R.name) : L.guide(R.name, R.legends)).map(([h, p], i) => `<li><span class="gp" aria-hidden="true">${pics[i]}</span><div><h3>${h}</h3><p>${p}</p></div></li>`).join('')}</ol><button class="btn" id="shutGuide" autofocus>${L.gotIt}</button>`;
   d.addEventListener('click', e => { if (e.target === d || e.target.id === 'shutGuide') shut(d); });
-  d.addEventListener('close', () => { d.remove(); save.guide = true; store(); $('#how')?.focus({preventScroll: true}); });
+  d.addEventListener('close', () => { d.remove(); save[TOTAL ? 'guideTotal' : 'guide'] = true; store(); $('#how')?.focus({preventScroll: true}); });
   document.body.append(d); fadeIn(d); d.showModal(); $('ol', d).scrollTop = 0;
 }
 
@@ -447,7 +480,7 @@ function openPicker() {
 }
 
 // ---------- share picture ----------
-const LINK = 'https://rambodex.com/league/';
+const LINK = `https://rambodex.com/${TOTAL ? 'total' : 'league'}/`;
 const loadImg = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
 const css = v => { const p = document.createElement('i'); p.style.color = v; app.append(p); const c = getComputedStyle(p).color; p.remove(); return c; };
 
@@ -455,7 +488,7 @@ async function picture(g) {
   const league = g.kind === 'league', foe = foeName(g.r, g.kind, g.i), b = league ? null : bossRow(g.r, g.i), L = t();
   const color = league ? TYPE[TEAMS[g.r][g.i][1]] : REGIONS[g.r].color, deep = css(`color-mix(in srgb, ${color}, #0d0b1c 72%)`);
   const flat = b && (b[2] < 0 || (!b[3] && styleFor(b[0]) !== '3d')), sheets = {};
-  const need = [...new Set([...(g.daily ? [] : g.cards.map(c => c.shiny ? shinySheet(c.n) : sheet(c.n))), league ? 'trainers.png' : flat ? sheet(b[0]) : 'bosses.webp', ...(league && g.i < 8 ? ['badges.webp'] : [])])];
+  const need = [...new Set([...(g.daily ? [] : g.cards.map(c => c.shiny ? shinySheet(c.n) : sheet(c.n))), league ? AT + 'trainers.png' : flat ? sheet(b[0]) : AT + 'bosses.webp', ...(league && g.i < 8 ? [AT + 'badges.webp'] : [])])];
   await Promise.all([...need.map(async u => { sheets[u] = await loadImg(u); }), document.fonts.load('40px "Titan One"'), document.fonts.load('700 30px Rubik')]);
   const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const x = cv.getContext('2d'), box = (X, Y, w, h, rad, fill) => { x.fillStyle = fill; x.beginPath(); x.roundRect(X, Y, w, h, rad); x.fill(); };
@@ -472,12 +505,12 @@ async function picture(g) {
   x.fillStyle = 'rgba(255,255,255,.07)'; for (let y = 0; y < H; y += 48) x.fillRect(0, y, W, 24);
   // opponent
   box(40, 40, 1000, 330, 36, deep);
-  if (league) part('trainers.png', 13, 4, REGIONS[g.r].row * 13 + g.i, 62, 62, 300, false);
-  else if (flat) monAt(b[0], 72, 65, 280); else part('bosses.webp', 4, 3, b[2], 72, 65, 280, true);
-  text(g.daily ? `${L.daily}, ${dayName(g.daily.day)}` : L.title, 390, 118, 34, 'rgba(255,255,255,.85)', 'left', g.daily ? 430 : 600, 'Rubik');
+  if (league) part(AT + 'trainers.png', 13, 4, REGIONS[g.r].row * 13 + g.i, 62, 62, 300, false);
+  else if (flat) monAt(b[0], 72, 65, 280); else part(AT + 'bosses.webp', 4, 3, b[2], 72, 65, 280, true);
+  text(g.daily ? `${L.daily}, ${dayName(g.daily.day)}` : league ? L.title : L.total, 390, 118, 34, 'rgba(255,255,255,.85)', 'left', g.daily ? 430 : 600, 'Rubik');
   if (g.daily) for (let i = 0; i < HEARTS; i++) { x.save(); x.translate(846 + i * 56, 82); x.scale(2.1, 2.1); x.fillStyle = i < HEARTS - g.mine.lost.length ? '#ff5470' : 'rgba(255,255,255,.22)'; x.fill(new Path2D(ICON.heart.match(/ d="([^"]+)/)[1])); x.restore(); }
   text(g.done === 'win' ? L.iBeat(foe) : L.almost(foe), 390, 196, 66, '#fff', 'left', g.done === 'win' && league && g.i < 8 ? 500 : 620);
-  if (g.done === 'win' && league && g.i < 8) part('badges.webp', 8, 4, REGIONS[g.r].row * 8 + g.i, 905, 66, 112, true);
+  if (g.done === 'win' && league && g.i < 8) part(AT + 'badges.webp', 8, 4, REGIONS[g.r].row * 8 + g.i, 905, 66, 112, true);
   text(String(g.total), 390, 330, 104, g.done === 'win' ? '#5ee787' : '#fff', 'left', 330);
   text(`${league ? L.goal : L.beat} ${g.goal}`, 1008, 328, 50, '#ffd23e', 'right', 300);
   // the six picks
@@ -498,7 +531,7 @@ async function picture(g) {
   // question and address
   box(40, 1070, 1000, 240, 36, deep);
   text(L.can(foe), 540, 1178, 78, '#fff', 'center', 930);
-  text('rambodex.com/league', 540, 1262, 46, '#ffd23e', 'center', 900);
+  text(LINK.slice(8, -1), 540, 1262, 46, '#ffd23e', 'center', 900);
   return new Promise((ok, no) => cv.toBlob(f => f ? ok(f) : no(new Error('no picture')), 'image/png'));
 }
 
@@ -514,7 +547,7 @@ async function openShare() {
   const button = (label, cls, fn) => { const b = document.createElement('button'); b.className = 'btn ' + cls; b.textContent = label; b.onclick = fn; acts.append(b); };
   const copy = () => navigator.clipboard.writeText(`${msg} ${LINK}`).then(() => { note.textContent = L.copied; }, () => { note.textContent = L.copyFail; });
   try {
-    const file = new File([await picture(g)], 'pokemon-league.png', {type: 'image/png'});
+    const file = new File([await picture(g)], TOTAL ? 'beat-the-total.png' : 'pokemon-league.png', {type: 'image/png'});
     if (!d.isConnected) return;
     url = URL.createObjectURL(file);
     const im = new Image(); im.src = url; im.alt = `${msg} ${g.total} / ${g.goal}`; $('.shot', d).replaceChildren(im);
@@ -528,7 +561,6 @@ async function openShare() {
 }
 
 // ---------- input ----------
-let resetArmed = 0;
 app.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.card) return keep(+b.dataset.card);
@@ -542,10 +574,7 @@ app.addEventListener('click', e => {
   if (b.id === 'resume') return resume();
   if (b.id === 'back' || b.id === 'back2') return leave();
   if (b.id === 'sound') { save.sound = !save.sound; RBX.setSound(save.sound); store(); b.outerHTML = soundBtn(); $('#sound').focus({preventScroll: true}); beep(660); return; }
-  if (b.id === 'reset') {
-    if (Date.now() - resetArmed < 5000) { save.rec = {}; save.shiny = {}; save.days = 0; paused = null; delete save.daily; store(); resetArmed = 0; home(); window.scrollTo(0, 0); }
-    else { resetArmed = Date.now(); b.textContent = t().resetSure; }
-  }
+  if (b.id === 'reset') return RBX.show('data');
 });
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || !game || document.getElementById('sheet')) return;
@@ -556,7 +585,7 @@ addEventListener('keydown', e => {
 // The shared bar, settings and trainer card (shell.js) call these.
 Object.assign(RBX.on, {
   how: openGuide,
-  region: r => { save.region = r; store(); home(); window.scrollTo(0, 0); },
+  ...(TOTAL ? {} : {region: r => { save.region = r; store(); home(); window.scrollTo(0, 0); }}),
   change: (k, v) => {
     if (k === 'lang') lang = v;
     if (k === 'style') { save.style = v; store(); }
@@ -570,9 +599,9 @@ countDaily(); store();
 if (location.hash.slice(1) in REGIONS) { save.region = location.hash.slice(1); store(); }
 if (location.hash || history.state) history.replaceState(null, '', location.pathname + location.search);
 // Wait a moment for the lettering and the trainers, so the first screen appears in one piece.
-Promise.race([Promise.all([need('trainers.png'), document.fonts?.load('20px "Titan One"'), document.fonts?.load('700 16px Rubik')]), new Promise(ok => setTimeout(ok, 1500))]).catch(() => {}).then(() => {
+Promise.race([Promise.all([need(AT + (TOTAL ? 'bosses.webp' : 'trainers.png')), document.fonts?.load('20px "Titan One"'), document.fonts?.load('700 16px Rubik')]), new Promise(ok => setTimeout(ok, 1500))]).catch(() => {}).then(() => {
 home();
 if (!calmly()) app.firstElementChild.classList.add('first');
-if (!save.guide && !Object.keys(save.rec).length) openGuide(); // first visit
+if (!save[TOTAL ? 'guideTotal' : 'guide'] && !(TOTAL && save.daily) && !Object.keys(save.rec).some(k => k.includes(TOTAL ? '.boss.' : '.league.'))) openGuide(); // first visit
 });
 }

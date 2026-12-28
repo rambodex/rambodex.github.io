@@ -158,6 +158,7 @@ a.icon,footer a{color:#fff}
 @media(max-width:380px){.card .nm{font-size:14px;gap:5px;padding-inline:3px}.card.kept .nm b{font-size:17px}}
 .any{width:100%;margin-top:10px;background:var(--gold);color:var(--ink);box-shadow:0 4px 0 #b98500}
 .any small{display:block;font:700 14px Rubik,sans-serif}
+.any+.any,.two+.any{margin-top:12px}a.any{display:block;text-align:center;text-decoration:none;background:var(--deep);color:#fff;box-shadow:0 4px 0 #0005}.tot{max-width:640px}.tot a.any{margin-top:26px}.rule{margin:0 0 16px}.tot .sec{margin-top:16px}
 dialog.box{border:0;border-radius:20px;padding:14px;width:min(720px,calc(100vw - 16px));height:min(860px,calc(100dvh - 16px));max-height:none;background:var(--dark);color:#fff;overflow:hidden}
 dialog.box[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:8px}
 dialog.box::backdrop{background:#000b}

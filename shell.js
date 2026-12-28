@@ -3,13 +3,13 @@
 // RBX.on.change(name, value) tells the page about a new setting; RBX.on.how and RBX.on.region answer in place.
 const RBX = (() => {
   const root = new URL('.', document.currentScript.src).pathname, here = location.pathname.slice(root.length);
-  const up = /^(league|quiz)\//.test(here) ? '../' : '';
+  const up = /^(league|total|quiz)\//.test(here) ? '../' : '';
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
   const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
   const on = {};
   const TXT = {
-    en: {home: 'Rambodex start page', card: 'Trainer card', how: 'How to play', settings: 'Settings', close: 'Close', league: 'Pokémon League', quiz: 'Daily quizzes',
+    en: {home: 'Rambodex start page', card: 'Trainer card', how: 'How to play', settings: 'Settings', close: 'Close', league: 'Pokémon League', total: 'Beat the total', quiz: 'Daily quizzes',
       lang: 'Language', look: 'Look', light: 'Light', dark: 'Dark', sound: 'Sound', on: 'On', off: 'Off', sprites: 'Pokémon sprites in the League', spritesTxt: 'Pokémon that are too new for a style use the next one that has them.', samsung: '<b>Do the colors look too dark?</b> That is the dark mode of Samsung’s browser. Open the browser’s menu (three dots or lines) and tap “Light sites”, the entry with the sun.', samsungHere: 'Then pick Light or Dark here.', samsungHome: 'Then pick Light or Dark in the Rambodex settings.', gotIt: 'Got it',
       install: 'Install the app', installSub: 'Free, opens in full screen', installed: 'Installed! Open Rambodex from your home screen.', steps: {
         ios: ['Tap Share, the square with the arrow. If you don’t see it, tap the three dots first.', 'Scroll down and tap “Add to Home Screen”.', 'Tap “Add”.'],
@@ -21,13 +21,14 @@ const RBX = (() => {
       tier: 'Difficulty', tiers: {poke: ['Poké Ball', 'Beginner. Hints after 3 wrong guesses, 15 tries in Dex Number.'], great: ['Great Ball', 'Standard. Optional hints after 5 wrong guesses, 10 tries in Dex Number.'], ultra: ['Ultra Ball', 'Expert. No hints and no name list, so type the full name. 8 guesses, stat numbers hidden.']}, own: 'Each ball keeps its own streaks and stats.',
       hints: 'Hint button', noHints: 'Hint button (not in Ultra Ball)', timer: 'Timer', vib: 'Vibration', cb: 'Colour-blind friendly colours', stream: 'Stream mode: bigger, answers hidden, chat timer',
       move: 'Move to another phone', move1: 'On this phone: copy your save code and send it to yourself.', copy: 'Copy save code', copied: 'Copied. Now send it to yourself.', manual: 'Copy the code above.', move2: 'On the new phone: paste the code here. It replaces the progress there.', paste: 'Paste your save code', load: 'Load save code', sure: 'Tap again to replace the progress on this phone', bad: 'That code doesn’t look right. Copy the whole code and try again.', loaded: 'Progress loaded!',
-      del: 'Delete', delQuiz: 'Delete quiz progress', delLeague: 'Delete League progress', delAll: 'Delete everything', delSure: 'Tap again to delete', deleted: 'Deleted.',
+      del: 'Delete', delQuiz: 'Delete quiz progress', delLeague: 'Delete League and Beat the total progress', delAll: 'Delete everything', delSure: 'Tap again to delete', deleted: 'Deleted.',
       colors: 'Card color', colorsTxt: 'Reach milestones in the League and the quizzes to unlock colors. Keep going, and a card gets a silver and then a gold picture. Tap a card to use it.', unlocked: (a, b) => `${a} of ${b} unlocked`, newOne: 'New', newColor: n => `New card color: ${n}`, newLevel: (n, l) => `${n} is now ${l}`, levels: ['Bronze', 'Silver', 'Gold'], forLevel: 'For', special: 'Special',
       all: 'All', won: 'Earned', open: 'Missing', earned: d => `Earned ${d}`, noBadge: 'No badges yet. Solve a quiz to earn your first one.', allBadges: 'You have every badge!',
       caught: (a, b) => `${a} of ${b} caught`, dexTxt: 'Pokémon you guess in the quizzes or win a League battle with land here.', gen: 'Gen', found: (a, b) => `${a} of ${b} found`, noShiny: 'No shiny yet. Any Pokémon that spins in the League can be one, with a chance of 1 in 4096.', unknown: 'not found yet',
-      streak: 'Streak', today: 'Today', badges: 'Badges', dex: 'Pokédex', trainers: 'Trainers', bosses: 'Bosses', wins: 'Daily wins', shinies: 'Shinies', gym: (r, n) => `${r}: ${n} of 8 gym badges`, toLeague: 'Play the League', toQuiz: 'Play the quizzes',
+      streak: 'Streak', today: 'Today', badges: 'Badges', dex: 'Pokédex', trainers: 'Trainers', bosses: 'Bosses', wins: 'Daily wins', shinies: 'Shinies', gym: (r, n) => `${r}: ${n} of 8 gym badges`, toLeague: 'Play the League', toTotal: 'Play Beat the total', toQuiz: 'Play the quizzes',
+      howTotal: 'Each card counts for one stat. Build one Pokémon from six and beat the boss’s total. There is a daily challenge with 3 hearts, and you can take on any Pokémon you like.',
       howLeague: 'Pick a gym leader. Six Pokémon spin, you keep one, and the rest spin again until you have a team of six. Reach the goal to win the badge.', howQuiz: 'Guess the Pokémon of the day in 7 modes. Every guess gives you new clues. New puzzles come at midnight.'},
-    de: {home: 'Rambodex-Startseite', card: 'Trainerpass', how: 'So geht’s', settings: 'Einstellungen', close: 'Schließen', league: 'Pokémon-Liga', quiz: 'Tägliche Rätsel',
+    de: {home: 'Rambodex-Startseite', card: 'Trainerpass', how: 'So geht’s', settings: 'Einstellungen', close: 'Schließen', league: 'Pokémon-Liga', total: 'Schlage den Gesamtwert', quiz: 'Tägliche Rätsel',
       lang: 'Sprache', look: 'Aussehen', light: 'Hell', dark: 'Dunkel', sound: 'Ton', on: 'An', off: 'Aus', sprites: 'Pokémon-Sprites in der Liga', spritesTxt: 'Pokémon, die für einen Stil zu neu sind, nehmen den nächsten passenden.', samsung: '<b>Sind die Farben zu dunkel?</b> Das macht der Dunkelmodus vom Samsung-Browser. Öffne das Menü vom Browser (drei Punkte oder Striche) und tippe auf „Helle Seiten“, den Eintrag mit der Sonne.', samsungHere: 'Danach kannst du hier Hell oder Dunkel wählen.', samsungHome: 'Danach kannst du in den Rambodex-Einstellungen Hell oder Dunkel wählen.', gotIt: 'Alles klar',
       install: 'App installieren', installSub: 'Kostenlos, öffnet im Vollbild', installed: 'Installiert! Öffne Rambodex über deinen Startbildschirm.', steps: {
         ios: ['Tippe auf Teilen, das Quadrat mit dem Pfeil. Wenn du es nicht siehst, tippe zuerst auf die drei Punkte.', 'Scrolle nach unten und tippe auf „Zum Home-Bildschirm“.', 'Tippe auf „Hinzufügen“.'],
@@ -39,11 +40,12 @@ const RBX = (() => {
       tier: 'Schwierigkeit', tiers: {poke: ['Pokéball', 'Einsteiger. Hinweise ab 3 falschen Tipps, 15 Versuche bei Pokédex-Nummer.'], great: ['Superball', 'Standard. Hinweise optional ab 5 falschen Tipps, 10 Versuche bei Pokédex-Nummer.'], ultra: ['Hyperball', 'Profi. Keine Hinweise und keine Namensliste, gib also den vollen Namen ein. 8 Tipps, Statuswerte ohne Zahlen.']}, own: 'Jeder Ball hat eigene Serien und Statistiken.',
       hints: 'Hinweis-Knopf', noHints: 'Hinweis-Knopf (nicht im Hyperball)', timer: 'Timer', vib: 'Vibration', cb: 'Farbenblind-freundliche Farben', stream: 'Streamer-Modus: größer, Lösung verdeckt, Chat-Timer',
       move: 'Auf ein anderes Handy übertragen', move1: 'Auf diesem Handy: Kopiere deinen Speichercode und schick ihn dir selbst.', copy: 'Speichercode kopieren', copied: 'Kopiert. Schick ihn dir jetzt selbst.', manual: 'Kopiere den Code oben.', move2: 'Auf dem neuen Handy: Füge den Code hier ein. Er ersetzt den Fortschritt dort.', paste: 'Speichercode einfügen', load: 'Speichercode laden', sure: 'Nochmal tippen, um den Fortschritt hier zu ersetzen', bad: 'Der Code scheint nicht zu stimmen. Kopiere den ganzen Code und versuch es nochmal.', loaded: 'Fortschritt geladen!',
-      del: 'Löschen', delQuiz: 'Rätsel-Fortschritt löschen', delLeague: 'Liga-Fortschritt löschen', delAll: 'Alles löschen', delSure: 'Nochmal tippen zum Löschen', deleted: 'Gelöscht.',
+      del: 'Löschen', delQuiz: 'Rätsel-Fortschritt löschen', delLeague: 'Fortschritt aus Liga und „Schlage den Gesamtwert“ löschen', delAll: 'Alles löschen', delSure: 'Nochmal tippen zum Löschen', deleted: 'Gelöscht.',
       colors: 'Kartenfarbe', colorsTxt: 'Erreiche Meilensteine in der Liga und den Rätseln, um Farben freizuschalten. Mach weiter, und eine Karte bekommt erst ein silbernes und dann ein goldenes Bild. Tippe auf eine Karte, um sie zu nehmen.', unlocked: (a, b) => `${a} von ${b} freigeschaltet`, newOne: 'Neu', newColor: n => `Neue Kartenfarbe: ${n}`, newLevel: (n, l) => `${n} ist jetzt ${l}`, levels: ['Bronze', 'Silber', 'Gold'], forLevel: 'Für', special: 'Besondere',
       all: 'Alle', won: 'Verdient', open: 'Fehlen', earned: d => `Verdient am ${d}`, noBadge: 'Noch keine Abzeichen. Löse ein Rätsel für dein erstes.', allBadges: 'Du hast alle Abzeichen!',
       caught: (a, b) => `${a} von ${b} gefangen`, dexTxt: 'Pokémon, die du in den Rätseln errätst oder mit denen du einen Liga-Kampf gewinnst, landen hier.', gen: 'Gen', found: (a, b) => `${a} von ${b} gefunden`, noShiny: 'Noch kein Shiny. Jedes Pokémon, das in der Liga gedreht wird, kann eins sein, mit einer Chance von 1 zu 4096.', unknown: 'noch nicht gefunden',
-      streak: 'Serie', today: 'Heute', badges: 'Abzeichen', dex: 'Pokédex', trainers: 'Trainer', bosses: 'Bosse', wins: 'Tagessiege', shinies: 'Shinys', gym: (r, n) => `${r}: ${n} von 8 Orden`, toLeague: 'Zur Liga', toQuiz: 'Zu den Rätseln',
+      streak: 'Serie', today: 'Heute', badges: 'Abzeichen', dex: 'Pokédex', trainers: 'Trainer', bosses: 'Bosse', wins: 'Tagessiege', shinies: 'Shinys', gym: (r, n) => `${r}: ${n} von 8 Orden`, toLeague: 'Zur Liga', toTotal: 'Zu „Schlage den Gesamtwert“', toQuiz: 'Zu den Rätseln',
+      howTotal: 'Jede Karte zählt für einen Wert. Baue aus sechs Pokémon eins zusammen und schlage den Gesamtwert vom Boss. Jeden Tag gibt es eine Challenge mit 3 Herzen, und du kannst jedes Pokémon herausfordern.',
       howLeague: 'Such dir einen Arenaleiter aus. Sechs Pokémon drehen sich, du behältst eins, und der Rest dreht sich neu, bis dein Team aus sechs steht. Erreiche das Ziel und hol dir den Orden.', howQuiz: 'Errate das Pokémon des Tages in 7 Modi. Jeder Tipp gibt dir neue Hinweise. Neue Rätsel gibt es um Mitternacht.'},
   };
   let lang = get('pkdl-lang') || ((navigator.language || '').toLowerCase().startsWith('de') ? 'de' : 'en');
@@ -74,7 +76,7 @@ const RBX = (() => {
   const stripes = (a, b) => `repeating-linear-gradient(115deg,${a} 0 16px,${b} 16px 32px)`;
   const trainers = (r, R) => [
     [p => [[p[r], 13]], `Beat all 13 ${R} trainers.`, `Besiege alle 13 Trainer in ${R}.`],
-    [p => [[p.boss[r], 2]], `Beat 2 of the 3 ${R} bosses.`, `Besiege 2 der 3 Bosse in ${R}.`],
+    [p => [[p.boss[r], 2]], `Beat 2 of the 3 ${R} bosses in “Beat the total”.`, `Besiege 2 der 3 Bosse aus ${R} in „Schlage den Gesamtwert“.`],
     [p => [[p.champ[r], 3]], `Beat the ${R} champion 3 times.`, `Besiege den Champ von ${R} 3-mal.`]];
   const catching = (r, R, steps) => steps.map((n, i) => [p => [[p.dex[r], n]], `Catch ${i === 2 ? 'all ' : ''}${n} ${R} Pokémon.`, `Fang ${i === 2 ? 'alle ' : ''}${n} Pokémon aus ${R}.`]);
   const CARDS = [
@@ -326,7 +328,7 @@ const RBX = (() => {
     box.onclick = e => {
       const b = e.target.closest('[data-del]'); if (!b || !twice(b, L.delSure, L[b.dataset.del])) return;
       const what = b.dataset.del;
-      if (what === 'delLeague') { const {region, style, guide} = read(LEAGUE, {}); set(LEAGUE, JSON.stringify({region, style, guide})); }
+      if (what === 'delLeague') { const {region, style, guide, guideTotal} = read(LEAGUE, {}); set(LEAGUE, JSON.stringify({region, style, guide, guideTotal})); }
       else keys().filter(k => what === 'delAll' || (k !== LEAGUE && !OPTIONS.test(k))).forEach(k => localStorage.removeItem(k));
       try { sessionStorage.removeItem('rdx-arch'); } catch {}
       b.textContent = L.deleted; restart();
@@ -356,6 +358,7 @@ const RBX = (() => {
     }).join('')}
       <div class="rb-tiles">${tile(s.trainers + '/52', L.trainers)}${tile(s.bosses, L.bosses)}${tile(s.wins, L.wins)}${open('shinies', s.shinies)}</div>
       ${inLeague ? '' : `<a class="rb-go" href="${up}league/">${L.toLeague}</a>`}
+      ${here.startsWith('total/') ? '' : `<a class="rb-go" href="${up}total/">${L.toTotal}</a>`}
       <h3>${L.quiz}</h3><div class="rb-tiles">${tile(q.streak, L.streak)}${tile(q.today + '/7', L.today)}${open('badges', q.badges)}${open('dex', q.dex)}</div>
       ${here.startsWith('quiz/') ? '' : `<a class="rb-go" href="${up}quiz/">${L.toQuiz}</a>`}`;
     box.onclick = e => { const b = e.target.closest('[data-reg]'); if (b) { shut(); on.region(b.dataset.reg); } };
@@ -423,7 +426,7 @@ const RBX = (() => {
   });
 
   // ---------- help on the start page ----------
-  VIEWS.how = box => { const L = t(); box.innerHTML = `<h3>${L.league}</h3><p>${L.howLeague}</p><a class="rb-go" href="${up}league/">${L.toLeague}</a><h3>${L.quiz}</h3><p>${L.howQuiz}</p><a class="rb-go" href="${up}quiz/">${L.toQuiz}</a>`; };
+  VIEWS.how = box => { const L = t(); box.innerHTML = `<h3>${L.league}</h3><p>${L.howLeague}</p><a class="rb-go" href="${up}league/">${L.toLeague}</a><h3>${L.total}</h3><p>${L.howTotal}</p><a class="rb-go" href="${up}total/">${L.toTotal}</a><h3>${L.quiz}</h3><p>${L.howQuiz}</p><a class="rb-go" href="${up}quiz/">${L.toQuiz}</a>`; };
 
   // The team of a won League battle also counts as caught. Says if it is a new one.
   const add = (name, n) => {

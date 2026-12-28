@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" data-page="total">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<title>Beat the Total – Rambodex</title>
+<meta name="description" content="Every card counts for one stat. Build one Pokémon from six and beat the boss’s total. A new daily challenge with 3 hearts, 12 bosses, or any Pokémon you like. Free fan game.">
+<link rel="canonical" href="https://rambodex.com/total/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Rambodex"><meta property="og:title" content="Beat the Total – Rambodex"><meta property="og:description" content="Every card counts for one stat. Build one Pokémon from six and beat the boss’s total. A new daily challenge every day."><meta property="og:url" content="https://rambodex.com/total/"><meta property="og:image" content="https://rambodex.com/og-home.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Rambodex: Pokémon League and daily quizzes"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="../manifest.webmanifest">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preload" href="../league/titan-one.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../league/rubik.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../league/bosses.webp" as="image">
+<link rel="stylesheet" href="../shell.css"><link rel="stylesheet" href="../league/style.css">
+<script src="../shell.js"></script>
+<script>if (/[?&]rec\b/.test(location.search)) document.documentElement.classList.add('rec'); // the recording view, see ../rec/</script>
+<script>try { document.documentElement.style.setProperty('--c', {kanto: '#c62828', johto: '#9a6200', hoenn: '#08714a', sinnoh: '#3d5c9f'}[JSON.parse(localStorage.getItem('rdx-league')).region]); } catch {}</script>
+</head>
+<body>
+<main id="app"><div class="load" role="status" aria-label="Loading"><i></i></div></main>
+<div id="live" aria-live="polite"></div>
+<script src="../league/data.js"></script>
+<script src="../league/game.js"></script>
+<script src="../count.js" data-page="/total"></script>
+</body>
+</html>
