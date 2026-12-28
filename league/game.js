@@ -77,7 +77,7 @@ const TXT = {
     sprites: 'Sprites', league: r => `${r} League`, beaten: n => `${n} of 13 beaten`, isBeaten: 'beaten', total: 'Beat the total',
     totalRules: r => `Every card is one stat: HP, Attack, Defense and so on. Build one Pokémon from six and beat the boss’s total. Any ${r} Pokémon can appear here.`,
     any: 'Choose any Pokémon', anySub: (r, n) => `All ${n} from ${r}`, other: 'Choose another', pickTitle: 'Who do you want to beat?', find: 'Search by name or number', strong: 'Strongest first', order: 'Pokédex order', none: 'No Pokémon found.', nBeaten: (n, all) => `${n} of ${all} beaten`,
-    saved: 'Progress is saved on this device. Fan-made game, not affiliated with Nintendo, Creatures, GAME FREAK or The Pokémon Company.', legal: 'Legal notice', privacy: 'Privacy', reset: 'Reset my progress', bosses: r => `${r} bosses`, toTotal: 'Beat the total', toTotalSub: 'Daily challenge, bosses and any Pokémon', toLeague: 'Pokémon League', toLeagueSub: 'Beat every gym leader and champion',
+    saved: 'Progress is saved on this device. Fan-made game, not affiliated with Nintendo, Creatures, GAME FREAK or The Pokémon Company.', legal: 'Legal notice', privacy: 'Privacy', reset: 'Reset my progress', bosses: r => `${r} bosses`,
     back: 'Back to all trainers', team: n => `${n}’s team`, tries: n => `Try ${n}`, bossRules: 'Beat its total with one stat from each Pokémon.', you: 'You',
     spinning: 'Spinning', kept: 'kept', keepThis: 'keep this one', result: 'Result', pick: n => `Pick ${n} of 6`,
     overGoal: d => `You did it, ${d} over the goal.`, overBoss: d => `You did it, ${d} over the boss.`, exact: 'You did it, exactly on the goal!', close: 'So close! ', short: d => `${d} short.`, tie: 'A tie. You needed one more point!',
@@ -111,7 +111,7 @@ const TXT = {
     sprites: 'Sprites', league: r => `${r}-Liga`, beaten: n => `${n} von 13 besiegt`, isBeaten: 'besiegt', total: 'Schlage den Gesamtwert',
     totalRules: r => `Jede Karte steht für einen Wert: KP, Angriff, Verteidigung und so weiter. Baue aus sechs Pokémon eins zusammen und schlage den Gesamtwert des Bosses. Hier kann jedes Pokémon aus ${r} vorkommen.`,
     any: 'Beliebiges Pokémon wählen', anySub: (r, n) => `Alle ${n} aus ${r}`, other: 'Anderes wählen', pickTitle: 'Wen willst du schlagen?', find: 'Name oder Nummer suchen', strong: 'Stärkste zuerst', order: 'Pokédex-Folge', none: 'Kein Pokémon gefunden.', nBeaten: (n, all) => `${n} von ${all} besiegt`,
-    saved: 'Dein Fortschritt wird auf diesem Gerät gespeichert. Fanprojekt, nicht verbunden mit Nintendo, Creatures, GAME FREAK oder The Pokémon Company.', legal: 'Impressum', privacy: 'Datenschutz', reset: 'Fortschritt zurücksetzen', bosses: r => `Bosse aus ${r}`, toTotal: 'Schlage den Gesamtwert', toTotalSub: 'Tages-Challenge, Bosse und jedes Pokémon', toLeague: 'Pokémon-Liga', toLeagueSub: 'Besiege alle Arenaleiter und Champs',
+    saved: 'Dein Fortschritt wird auf diesem Gerät gespeichert. Fanprojekt, nicht verbunden mit Nintendo, Creatures, GAME FREAK oder The Pokémon Company.', legal: 'Impressum', privacy: 'Datenschutz', reset: 'Fortschritt zurücksetzen', bosses: r => `Bosse aus ${r}`,
     back: 'Zurück zu allen Trainern', team: n => (/[sxzß]$/.test(n) ? `${n}’` : `${n}s`) + ' Team', tries: n => `Versuch ${n}`, bossRules: 'Schlage seinen Gesamtwert mit je einem Wert pro Pokémon.', you: 'Du',
     spinning: 'Dreht sich', kept: 'behalten', keepThis: 'dieses behalten', result: 'Ergebnis', pick: n => `Wahl ${n} von 6`,
     overGoal: d => `Geschafft, ${d} über dem Ziel!`, overBoss: d => `Geschafft, ${d} über dem Boss!`, exact: 'Geschafft, genau das Ziel getroffen!', close: 'Ganz knapp! ', short: d => `Dir fehlen ${d}.`, tie: 'Gleichstand. Dir fehlt ein einziger Punkt!',
@@ -194,7 +194,7 @@ function dailyCard() {
     : mine.p.length && !mine.retry ? L.dailyOn(mine.p.length + 1) : mine.lost.length ? L.sameCards : L.dailySub;
   return `<button class="daily${mine.done ? ' over' : ''}" id="daily" style="--t:${REGIONS[d.r].color}">${bossArt(bossRow(d.r, d.i))}<span><b>${L.daily}</b><i>${foeName(d.r, 'boss', d.i)}, ${REGIONS[d.r].name}</i>${heartRow(left)}<small>${sub}</small></span><em>${mine.done ? L.see : mine.p.length || mine.lost.length ? L.goOn : L.play}</em></button>`;
 }
-function leagueHome(r, tabs, other) {
+function leagueHome(r, tabs) {
   const L = t(), R = REGIONS[r], T = TEAMS[r], won = T.map((_, i) => rec(r, 'league', i).wins > 0), n = won.filter(Boolean).length;
   const next = won.indexOf(false), h = next < 0 ? 12 : next, type = T[h][1], name = foeName(r, 'league', h), role = i => i < 8 ? L.gym(i + 1) : i < 12 ? L.elite : L.champ;
   return `${tabs}
@@ -207,19 +207,16 @@ function leagueHome(r, tabs, other) {
   </div><div>
     <div class="sec"><h2>${L.league(R.name)}</h2><p>${L.beaten(n)}</p></div>
     <div class="grid">${T.map(([, ty], i) => { const nm = foeName(r, 'league', i), g = goalOf(r, 'league', i); return `<button class="tr${won[i] ? ' won' : ''}" id="t${i}" data-kind="league" data-i="${i}" style="--t:${TYPE[ty]}" aria-label="${nm}, ${L.goal} ${g}${won[i] ? ', ' + L.isBeaten : ''}"><span class="top">${trainer(r, i)}${prize(r, i)}</span><span class="nm">${nm}<b>${g}</b>${bestOf(r, 'league', i)}</span></button>`; }).join('')}</div>
-  </div><div>
-    ${other('total', L.toTotal, L.toTotalSub)}
   </div></div>`;
 }
-function totalHome(r, tabs, other) {
+function totalHome(r, tabs) {
   const L = t(), R = REGIONS[r];
   return `${dailyCard()}
   <p class="note rule">${L.totalRules(R.name)}</p>
   ${tabs}
   <div class="sec"><h2>${L.bosses(R.name)}</h2></div>
   <div class="bosses">${BOSSES[r].map((b, i) => `<button class="bs${rec(r, 'boss', i).wins ? ' won' : ''}" id="b${i}" data-kind="boss" data-i="${i}"><span class="top">${bossArt(b)}</span><span class="nm">${foeName(r, 'boss', i)}<b>${b[1]}</b>${bestOf(r, 'boss', i)}</span></button>`).join('')}</div>
-  <button class="btn any" id="any">${L.any}<small>${L.anySub(R.name, R.to - R.from + 1)}</small></button>
-  ${other('league', L.toLeague, L.toLeagueSub)}`;
+  <button class="btn any" id="any">${L.any}<small>${L.anySub(R.name, R.to - R.from + 1)}</small></button>`;
 }
 let homeDay = '', homeY = 0; // where the player was in the list
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !game && homeDay !== today() && !document.querySelector('dialog')) home(); }); // a new day has started
@@ -233,14 +230,13 @@ function home() {
   clearTimers(); game = null;
   const r = save.region, R = REGIONS[r];
   document.documentElement.style.setProperty('--c', R.color);
-  const L = t(), rq = document.documentElement.classList.contains('rec') ? '?rec' : '';
+  const L = t();
   const resumeBtn = paused ? `<button class="btn resume" id="resume">${L.resume(foeName(paused.r, paused.kind, paused.i), paused.cards.filter(c => c.kept).length + 1)}</button>` : '';
   const tabs = `<nav class="tabs" aria-label="${L.region}">${Object.keys(REGIONS).map(k => `<button id="tab-${k}" data-region="${k}" aria-pressed="${k === r}">${REGIONS[k].name}</button>`).join('')}</nav>`;
-  const other = (to, h, sub) => `<a class="btn any" id="other-game" href="../${to}/${rq}">${h}<small>${sub}</small></a>`;
   document.documentElement.lang = lang;
   app.innerHTML = `<div class="home${TOTAL ? ' tot' : ''}">
   <header class="rb-bar">${RBX.bar(TOTAL ? 'total' : 'league')}</header>
-  ${resumeBtn}${TOTAL ? totalHome(r, tabs, other) : leagueHome(r, tabs, other)}
+  ${resumeBtn}${TOTAL ? totalHome(r, tabs) : leagueHome(r, tabs)}
   <footer><p>${L.saved} <a href="../quiz/#legal">${L.legal}</a> · <a href="../quiz/#privacy">${L.privacy}</a></p><button id="reset">${L.reset}</button></footer></div>`;
   if (back) { enter(); window.scrollTo(0, homeY); } else fadeIn(app);
   need(sheet(R.to)); if (TOTAL) setTimeout(() => need(sheet(REGIONS[daily().r].to)), 1500); // so battles start at once
