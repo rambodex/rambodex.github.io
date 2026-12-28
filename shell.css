@@ -118,3 +118,7 @@ div.rb-tile{border-color:transparent}button.rb-tile{cursor:pointer}button.rb-til
 div.rb-tip{color-scheme:light dark;--t:light-dark(#dfe8d3,#1c2f26);display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0;padding:12px 14px;color:light-dark(#1d1c1a,#f1f0ec);line-height:1.4}
 :root[data-theme=light] div.rb-tip{color-scheme:light}:root[data-theme=dark] div.rb-tip{color-scheme:dark}
 div.rb-tip p{flex:1 1 230px;margin:0}div.rb-tip button{min-height:44px;padding:8px 18px;border:0;border-radius:12px;background:#c42a34;color:#fff;font:700 16px Inter,system-ui,sans-serif;cursor:pointer}
+.rb-app{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:58px;padding:8px 16px;border:0;border-radius:16px;background:#c42a34;color:#fff;font:700 17px/1.25 Inter,system-ui,sans-serif;text-align:left;cursor:pointer;touch-action:manipulation}
+.rb-app:active{transform:scale(.98)}.rb-app small{display:block;font-weight:500;font-size:14px}.rb-app svg{flex:none;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.300;stroke-linecap:round;stroke-linejoin:round}
+.rb-steps{margin:14px 0 6px;padding:0;list-style:none;counter-reset:s}.rb-steps li{counter-increment:s;display:flex;gap:12px;align-items:center;min-height:48px;padding:8px 0;font-weight:700}
+.rb-steps li::before{content:counter(s);flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#c42a34;color:#fff}

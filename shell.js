@@ -10,7 +10,14 @@ const RBX = (() => {
   const on = {};
   const TXT = {
     en: {home: 'Rambodex start page', card: 'Trainer card', how: 'How to play', settings: 'Settings', close: 'Close', league: 'Pokémon League', quiz: 'Daily quizzes',
-      lang: 'Language', look: 'Look', light: 'Light', dark: 'Dark', sound: 'Sound', on: 'On', off: 'Off', sprites: 'Pokémon sprites in the League', spritesTxt: 'Pokémon that are too new for a style use the next one that has them.', samsung: '<b>Do the colors look too dark?</b> That is the dark mode of Samsung’s browser. Open the browser’s menu (three dots or lines) and tap “Light sites”, the entry with the sun.', samsungHere: 'Then pick Light or Dark here.', samsungHome: 'Then pick Light or Dark in the Rambodex settings.', gotIt: 'Got it', back: 'Back', quizset: 'Quiz settings', quizsetSub: 'Difficulty, hints, timer and more', data: 'Your data', dataSub: 'Move to another phone, or delete', loading: 'Loading…', failed: 'That did not load. Check your connection and try again.',
+      lang: 'Language', look: 'Look', light: 'Light', dark: 'Dark', sound: 'Sound', on: 'On', off: 'Off', sprites: 'Pokémon sprites in the League', spritesTxt: 'Pokémon that are too new for a style use the next one that has them.', samsung: '<b>Do the colors look too dark?</b> That is the dark mode of Samsung’s browser. Open the browser’s menu (three dots or lines) and tap “Light sites”, the entry with the sun.', samsungHere: 'Then pick Light or Dark here.', samsungHome: 'Then pick Light or Dark in the Rambodex settings.', gotIt: 'Got it',
+      install: 'Install the app', installSub: 'Free, opens in full screen', installed: 'Installed! Open Rambodex from your home screen.', steps: {
+        ios: ['Tap Share, the square with the arrow. If you don’t see it, tap the three dots first.', 'Scroll down and tap “Add to Home Screen”.', 'Tap “Add”.'],
+        samsung: ['Open the browser’s menu (three dots or lines).', 'Tap “Add page to”.', 'Tap “Home screen” and confirm.'],
+        other: ['Open the browser’s menu (three dots).', 'Tap “Install app” or “Add to Home screen”.', 'Confirm with “Install” or “Add”.'],
+        inapp: ['Tap the three dots at the top of the screen.', 'Tap “Open in browser” or “Open in external browser”.', 'Tap “Install the app” there again.']},
+      inappTxt: 'You are in the built-in browser of another app, like TikTok or Instagram. It can’t install apps, so open Rambodex in your normal browser first.', copyLink: 'Copy the link instead', linkCopied: 'Copied. Now paste it into your browser.', linkManual: 'Type rambodex.com into your browser.',
+      bring: 'Bring your progress', bringIos: 'On the iPhone the app starts with empty progress. Copy your save code here, then load it in the app: Settings, Your data.', bringInapp: 'Your progress stays in this browser. Copy your save code here, then load it in your normal browser: Settings, Your data.', back: 'Back', quizset: 'Quiz settings', quizsetSub: 'Difficulty, hints, timer and more', data: 'Your data', dataSub: 'Move to another phone, or delete', loading: 'Loading…', failed: 'That did not load. Check your connection and try again.',
       tier: 'Difficulty', tiers: {poke: ['Poké Ball', 'Beginner. Hints after 3 wrong guesses, 15 tries in Dex Number.'], great: ['Great Ball', 'Standard. Optional hints after 5 wrong guesses, 10 tries in Dex Number.'], ultra: ['Ultra Ball', 'Expert. No hints and no name list, so type the full name. 8 guesses, stat numbers hidden.']}, own: 'Each ball keeps its own streaks and stats.',
       hints: 'Hint button', noHints: 'Hint button (not in Ultra Ball)', timer: 'Timer', vib: 'Vibration', cb: 'Colour-blind friendly colours', stream: 'Stream mode: bigger, answers hidden, chat timer',
       move: 'Move to another phone', move1: 'On this phone: copy your save code and send it to yourself.', copy: 'Copy save code', copied: 'Copied. Now send it to yourself.', manual: 'Copy the code above.', move2: 'On the new phone: paste the code here. It replaces the progress there.', paste: 'Paste your save code', load: 'Load save code', sure: 'Tap again to replace the progress on this phone', bad: 'That code doesn’t look right. Copy the whole code and try again.', loaded: 'Progress loaded!',
@@ -21,7 +28,14 @@ const RBX = (() => {
       streak: 'Streak', today: 'Today', badges: 'Badges', dex: 'Pokédex', trainers: 'Trainers', bosses: 'Bosses', wins: 'Daily wins', shinies: 'Shinies', gym: (r, n) => `${r}: ${n} of 8 gym badges`, toLeague: 'Play the League', toQuiz: 'Play the quizzes',
       howLeague: 'Pick a gym leader. Six Pokémon spin, you keep one, and the rest spin again until you have a team of six. Reach the goal to win the badge.', howQuiz: 'Guess the Pokémon of the day in 7 modes. Every guess gives you new clues. New puzzles come at midnight.'},
     de: {home: 'Rambodex-Startseite', card: 'Trainerpass', how: 'So geht’s', settings: 'Einstellungen', close: 'Schließen', league: 'Pokémon-Liga', quiz: 'Tägliche Rätsel',
-      lang: 'Sprache', look: 'Aussehen', light: 'Hell', dark: 'Dunkel', sound: 'Ton', on: 'An', off: 'Aus', sprites: 'Pokémon-Sprites in der Liga', spritesTxt: 'Pokémon, die für einen Stil zu neu sind, nehmen den nächsten passenden.', samsung: '<b>Sind die Farben zu dunkel?</b> Das macht der Dunkelmodus vom Samsung-Browser. Öffne das Menü vom Browser (drei Punkte oder Striche) und tippe auf „Helle Seiten“, den Eintrag mit der Sonne.', samsungHere: 'Danach kannst du hier Hell oder Dunkel wählen.', samsungHome: 'Danach kannst du in den Rambodex-Einstellungen Hell oder Dunkel wählen.', gotIt: 'Alles klar', back: 'Zurück', quizset: 'Rätsel-Einstellungen', quizsetSub: 'Schwierigkeit, Hinweise, Timer und mehr', data: 'Deine Daten', dataSub: 'Auf ein anderes Handy übertragen oder löschen', loading: 'Lädt…', failed: 'Das konnte nicht geladen werden. Prüf deine Verbindung und versuch es nochmal.',
+      lang: 'Sprache', look: 'Aussehen', light: 'Hell', dark: 'Dunkel', sound: 'Ton', on: 'An', off: 'Aus', sprites: 'Pokémon-Sprites in der Liga', spritesTxt: 'Pokémon, die für einen Stil zu neu sind, nehmen den nächsten passenden.', samsung: '<b>Sind die Farben zu dunkel?</b> Das macht der Dunkelmodus vom Samsung-Browser. Öffne das Menü vom Browser (drei Punkte oder Striche) und tippe auf „Helle Seiten“, den Eintrag mit der Sonne.', samsungHere: 'Danach kannst du hier Hell oder Dunkel wählen.', samsungHome: 'Danach kannst du in den Rambodex-Einstellungen Hell oder Dunkel wählen.', gotIt: 'Alles klar',
+      install: 'App installieren', installSub: 'Kostenlos, öffnet im Vollbild', installed: 'Installiert! Öffne Rambodex über deinen Startbildschirm.', steps: {
+        ios: ['Tippe auf Teilen, das Quadrat mit dem Pfeil. Wenn du es nicht siehst, tippe zuerst auf die drei Punkte.', 'Scrolle nach unten und tippe auf „Zum Home-Bildschirm“.', 'Tippe auf „Hinzufügen“.'],
+        samsung: ['Öffne das Menü vom Browser (drei Punkte oder Striche).', 'Tippe auf „Seite hinzufügen zu“.', 'Tippe auf „Startbildschirm“ und bestätige.'],
+        other: ['Öffne das Menü vom Browser (drei Punkte).', 'Tippe auf „App installieren“ oder „Zum Startbildschirm hinzufügen“.', 'Bestätige mit „Installieren“ oder „Hinzufügen“.'],
+        inapp: ['Tippe oben auf die drei Punkte.', 'Tippe auf „Im Browser öffnen“ oder „Im externen Browser öffnen“.', 'Tippe dort nochmal auf „App installieren“.']},
+      inappTxt: 'Du bist im eingebauten Browser einer anderen App, zum Beispiel TikTok oder Instagram. Er kann keine Apps installieren. Öffne Rambodex deshalb zuerst in deinem normalen Browser.', copyLink: 'Stattdessen Link kopieren', linkCopied: 'Kopiert. Füge ihn jetzt in deinen Browser ein.', linkManual: 'Gib rambodex.com in deinen Browser ein.',
+      bring: 'Fortschritt mitnehmen', bringIos: 'Auf dem iPhone startet die App ohne deinen Fortschritt. Kopiere hier deinen Speichercode und lade ihn dann in der App: Einstellungen, Deine Daten.', bringInapp: 'Dein Fortschritt bleibt in diesem Browser. Kopiere hier deinen Speichercode und lade ihn dann in deinem normalen Browser: Einstellungen, Deine Daten.', back: 'Zurück', quizset: 'Rätsel-Einstellungen', quizsetSub: 'Schwierigkeit, Hinweise, Timer und mehr', data: 'Deine Daten', dataSub: 'Auf ein anderes Handy übertragen oder löschen', loading: 'Lädt…', failed: 'Das konnte nicht geladen werden. Prüf deine Verbindung und versuch es nochmal.',
       tier: 'Schwierigkeit', tiers: {poke: ['Pokéball', 'Einsteiger. Hinweise ab 3 falschen Tipps, 15 Versuche bei Pokédex-Nummer.'], great: ['Superball', 'Standard. Hinweise optional ab 5 falschen Tipps, 10 Versuche bei Pokédex-Nummer.'], ultra: ['Hyperball', 'Profi. Keine Hinweise und keine Namensliste, gib also den vollen Namen ein. 8 Tipps, Statuswerte ohne Zahlen.']}, own: 'Jeder Ball hat eigene Serien und Statistiken.',
       hints: 'Hinweis-Knopf', noHints: 'Hinweis-Knopf (nicht im Hyperball)', timer: 'Timer', vib: 'Vibration', cb: 'Farbenblind-freundliche Farben', stream: 'Streamer-Modus: größer, Lösung verdeckt, Chat-Timer',
       move: 'Auf ein anderes Handy übertragen', move1: 'Auf diesem Handy: Kopiere deinen Speichercode und schick ihn dir selbst.', copy: 'Speichercode kopieren', copied: 'Kopiert. Schick ihn dir jetzt selbst.', manual: 'Kopiere den Code oben.', move2: 'Auf dem neuen Handy: Füge den Code hier ein. Er ersetzt den Fortschritt dort.', paste: 'Speichercode einfügen', load: 'Speichercode laden', sure: 'Nochmal tippen, um den Fortschritt hier zu ersetzen', bad: 'Der Code scheint nicht zu stimmen. Kopiere den ganzen Code und versuch es nochmal.', loaded: 'Fortschritt geladen!',
@@ -49,6 +63,7 @@ const RBX = (() => {
     how: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8.500a4 4 0 1 1 5.800 3.600c-1.300.7-1.800 1.300-1.800 2.900M12 19.500v.1" stroke-width="2.800"/></svg>',
     back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     go: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+    app: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 10.500L12 15l4.500-4.500M4.500 19.500h15"/></svg>',
     close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   };
 
@@ -186,9 +201,50 @@ const RBX = (() => {
   const SAMSUNG = /SamsungBrowser/.test(navigator.userAgent);
   // The same tip on the start page, until it is closed. Deleting everything brings it back.
   const tip = box => {
-    if (!SAMSUNG || get('rdx-tip')) return box.replaceChildren();
+    if (!SAMSUNG || get('rdx-tip') || APP()) return box.replaceChildren();
     box.innerHTML = `<div class="rb-tip"><p>${t().samsung} ${t().samsungHome}</p><button type="button">${t().gotIt}</button></div>`;
     box.querySelector('button').onclick = () => { set('rdx-tip', '1'); box.replaceChildren(); };
+  };
+
+  // ---------- install ----------
+  const APP = () => matchMedia('(display-mode:standalone)').matches || navigator.standalone === true;
+  const phone = () => {
+    const ua = navigator.userAgent;
+    if (/Instagram|FBAN|FBAV|FB_IAB|musical_ly|Bytedance|TikTok|Snapchat|Twitter|Line\//i.test(ua)) return 'inapp';
+    if (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+    return SAMSUNG ? 'samsung' : /Android/.test(ua) ? 'other' : '';
+  };
+  let ask = null; // ask: the browser's own install window, if it offers one
+  // The button on the start page. A computer only gets it if its browser can install. "rdx-inst" is the last time we know
+  // the app was there. It runs out after 30 days, because a page is not told when the app is removed.
+  const install = box => {
+    const first = !box.dataset.on; if (first) box.dataset.on = '1';
+    const paintInstall = () => {
+      if (box.dataset.on === 'done') { box.innerHTML = `<p class="rb-tip" role="status">${t().installed}</p>`; return; }
+      if (APP() || Date.now() - (+get('rdx-inst') || 0) < 2592e6 || !(ask || phone())) return box.replaceChildren();
+      box.innerHTML = `<button type="button" class="rb-app">${ICON.app}<span>${t().install}<small>${t().installSub}</small></span></button>`;
+      box.firstChild.onclick = async () => {
+        if (!ask) return show('install');
+        const a = ask; ask = null; a.prompt();
+        const res = await a.userChoice.catch(() => null);
+        if (res?.outcome === 'accepted') yes(); else paintInstall();
+      };
+    };
+    const yes = () => { set('rdx-inst', Date.now()); box.dataset.on = 'done'; paintInstall(); };
+    if (first) {
+      if (APP()) set('rdx-inst', Date.now());
+      addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; try { localStorage.removeItem('rdx-inst'); } catch {} box.dataset.on = '1'; paintInstall(); });
+      addEventListener('appinstalled', yes);
+    }
+    paintInstall();
+  };
+  VIEWS.install = box => {
+    const L = t(), kind = phone() || 'other', played = leagueStats().trainers || leagueStats().bosses || Object.keys(read('rdx-caught', {})).length;
+    box.innerHTML = `${kind === 'inapp' ? `<p style="margin-top:14px">${L.inappTxt}</p>` : ''}<ol class="rb-steps">${L.steps[kind].map(x => `<li>${x}</li>`).join('')}</ol>`
+      + (kind === 'inapp' ? `<button type="button" class="rb-go alt" id="rbLink">${L.copyLink}</button><p class="rb-say" role="status"></p>` : '')
+      + (played && (kind === 'ios' || kind === 'inapp') ? `<h3>${L.bring}</h3><p>${kind === 'ios' ? L.bringIos : L.bringInapp}</p>${nav('data', L.dataSub)}` : '');
+    const b = box.querySelector('#rbLink');
+    if (b) b.onclick = async () => { let say = L.linkCopied; try { await navigator.clipboard.writeText('https://rambodex.com/'); } catch { say = L.linkManual; } box.querySelector('.rb-say').textContent = say; };
   };
   VIEWS.settings = box => {
     const L = t(), style = read(LEAGUE, {}).style || '3d';
@@ -219,12 +275,12 @@ const RBX = (() => {
   };
 
   // ---------- your data ----------
-  const OPTIONS = /^(pkdl-(lang|theme|cb|help)|rdx-(sound|timer|vib|tier|stream|tut|gens|inst-off|tip|card|days|seed|dseed|hints-\w+))$/;
+  const OPTIONS = /^(pkdl-(lang|theme|cb|help)|rdx-(sound|timer|vib|tier|stream|tut|gens|inst-off|inst|tip|card|days|seed|dseed|hints-\w+))$/;
   const keys = () => Object.keys(localStorage).filter(k => /^(pkdl|rdx)/.test(k));
   const b64 = u => { let s = ''; u.forEach(c => { s += String.fromCharCode(c); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
   const unb64 = x => Uint8Array.from(atob(x.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - x.length % 4) % 4)), c => c.charCodeAt(0));
   const pipe = async (bytes, S) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new S('deflate-raw'))).arrayBuffer());
-  const moves = k => /^(pkdl|rdx)/.test(k) && !['pkdl-help', 'rdx-tut', 'rdx-tip'].includes(k);
+  const moves = k => /^(pkdl|rdx)/.test(k) && !['pkdl-help', 'rdx-tut', 'rdx-tip', 'rdx-inst'].includes(k);
   async function makeCode() {
     const raw = new TextEncoder().encode(JSON.stringify(Object.fromEntries(keys().filter(moves).map(k => [k, get(k)]))));
     try { return 'RDX1-' + b64(await pipe(raw, CompressionStream)); } catch { return 'RDX0-' + b64(raw); }
@@ -361,5 +417,5 @@ const RBX = (() => {
     const got = raw('rdx-caught', {}), nums = caughtNums(); if (got[name] || nums?.has(n)) return false;
     got[name] = {d: day(0), l: 1}; set('rdx-caught', JSON.stringify(got)); return true;
   };
-  return {on, bar, tip, show, add, nums: caughtNums, refresh: () => refresh(true), close: shut, get open() { return win && !win.classList.contains('bye') ? stack.at(-1).id : ''; }, get lang() { return lang; }, get sound() { return get('rdx-sound') !== '0'; }, setSound: v => set('rdx-sound', v ? '1' : '0')};
+  return {on, bar, tip, install, show, add, nums: caughtNums, refresh: () => refresh(true), close: shut, get open() { return win && !win.classList.contains('bye') ? stack.at(-1).id : ''; }, get lang() { return lang; }, get sound() { return get('rdx-sound') !== '0'; }, setSound: v => set('rdx-sound', v ? '1' : '0')};
 })();
