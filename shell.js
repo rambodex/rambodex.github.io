@@ -115,6 +115,8 @@ const RBX = (() => {
     const list = CARDS.map(c => { const need = c.need(p), open = need.every(([a, b]) => a >= b); return {...c, open, left: open ? [] : need, isNew: open && !seen.includes(c.id)}; });
     return {list, now: list.find(c => c.id === want && c.open) || list[0], fresh: list.some(c => c.isNew), got: list.filter(c => c.open).map(c => c.id)};
   };
+  // The picture of a color shows how it was earned (cards/, 960 x 360).
+  const art = c => `background-image:url(${root}cards/${c.id}.webp)`;
   const paintColor = (el, c) => { el.style.setProperty('--cb', c.bg); el.style.setProperty('--ci', c.ink || '#fff'); };
   let known = null;
   // Colors the button in the bar and marks news. With "live", a color that was reached just now is announced.
@@ -128,7 +130,7 @@ const RBX = (() => {
   }
   function toast(c) {
     document.querySelector('.rb-toast')?.remove();
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'rb-toast'; b.setAttribute('role', 'status'); b.innerHTML = `<i></i><span>${t().newColor(c[lang][0])}</span>`;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'rb-toast'; b.setAttribute('role', 'status'); b.innerHTML = `<i style="${art(c)}"></i><span>${t().newColor(c[lang][0])}</span>`;
     paintColor(b, c); b.onclick = () => { b.remove(); show('card'); show('colors'); };
     document.body.append(b); setTimeout(() => b.remove(), 6000);
   }
@@ -333,7 +335,7 @@ const RBX = (() => {
   VIEWS.card = box => {
     const L = t(), q = quizStats(), s = leagueStats(), tile = (n, x) => `<div class="rb-tile"><b>${n}</b>${x}</div>`, open = (view, n) => `<button type="button" class="rb-tile" data-view="${view}"><b>${n}</b><span>${L[view]}${ICON.go}</span></button>`;
     const inLeague = here.startsWith('league/'), c = colorState();
-    box.innerHTML = `<button type="button" class="rb-nav rb-color" data-view="colors"><i></i><span>${L.colors}: ${c.now[lang][0]}<small>${L.unlocked(c.list.filter(x => x.group && x.open).length, c.list.length - 1)}</small></span>${c.fresh ? `<em>${L.newOne}</em>` : ''}${ICON.go}</button><h3>${L.league}</h3>${s.regions.map((x, row) => {
+    box.innerHTML = `<button type="button" class="rb-color" data-view="colors"><i style="${art(c.now)}"></i><span>${c.now[lang][0]}<small>${L.colors}: ${L.unlocked(c.list.filter(x => x.group && x.open).length, c.list.length - 1)}</small></span>${c.fresh ? `<em>${L.newOne}</em>` : ''}${ICON.go}</button><h3>${L.league}</h3>${s.regions.map((x, row) => {
       const n = [...x.won].filter(i => i < 8).length, inner = `${x.name}<span role="img" aria-label="${L.gym(x.name, n)}">${Array.from({length: 8}, (_, i) => `<i${x.won.has(i) ? '' : ' class="no"'} style="background-position:${i * 100 / 7}% ${row * 100 / 3}%"></i>`).join('')}</span><em>${x.won.size}/13</em>${ICON.go}`;
       return on.region ? `<button type="button" class="rb-reg" data-reg="${x.r}">${inner}</button>` : `<a class="rb-reg" href="${up}league/#${x.r}">${inner}</a>`;
     }).join('')}
@@ -346,7 +348,7 @@ const RBX = (() => {
 
   VIEWS.colors = box => load('RBX_DEX', box, () => {
     const L = t(), {list, now, got} = colorState();
-    const tile = c => `<button type="button"${['red', 'collector', 'master'].includes(c.id) ? ' class="wide"' : ''} data-color="${c.id}" aria-pressed="${c === now}"${c.open ? '' : ' aria-disabled="true"'} style="--cb:${c.bg};--ci:${c.ink || '#fff'}"><i>${c.open ? ICON.card : ICON.lock}${c.isNew ? `<em>${L.newOne}</em>` : ''}</i><b>${c[lang][0]}</b><small>${c[lang][1]}</small>${c.left.length ? `<span class="rb-part"><span>${c.left.map(([a, b]) => `<u><s style="width:${Math.min(100, a / b * 100)}%"></s></u>`).join('')}</span>${c.left.map(([a, b]) => `${Math.min(a, b)}/${b}`).join(' + ')}</span>` : ''}</button>`;
+    const tile = c => `<button type="button"${['red', 'collector', 'master'].includes(c.id) ? ' class="wide"' : ''} data-color="${c.id}" aria-pressed="${c === now}"${c.open ? '' : ' aria-disabled="true"'} style="--cb:${c.bg};--ci:${c.ink || '#fff'}"><i style="${art(c)}">${c.open ? '' : ICON.lock}${c.isNew ? `<em>${L.newOne}</em>` : ''}</i><b>${c[lang][0]}</b><small>${c[lang][1]}</small>${c.left.length ? `<span class="rb-part"><span>${c.left.map(([a, b]) => `<u><s style="width:${Math.min(100, a / b * 100)}%"></s></u>`).join('')}</span>${c.left.map(([a, b]) => `${Math.min(a, b)}/${b}`).join(' + ')}</span>` : ''}</button>`;
     const group = g => `<div class="rb-colors">${list.filter(c => c.group === g).map(tile).join('')}</div>`;
     box.innerHTML = `<p style="margin-top:14px">${L.colorsTxt}</p>${group()}<h3>${L.trainers}</h3>${group('trainers')}<h3>${L.dex}</h3>${group('dex')}<h3>${L.special}</h3>${group('special')}`;
     const keep = id => { set('rdx-card', JSON.stringify({on: id, seen: got})); refresh(); };
