@@ -164,3 +164,19 @@ a.icon,footer a{color:#fff}
 .pk.won{border-color:var(--gold)}
 @media(hover:hover){.pk:hover{border-color:#fff}}
 @media(max-height:500px){.phead{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.phead h2{font-size:18px}#find{grid-column:auto;grid-row:1;grid-column:2;min-height:44px}.phead .icon{grid-column:3;grid-row:1}}
+.how{width:100%;margin-top:10px}
+#guide{border:0;border-radius:20px;padding:16px;width:min(560px,calc(100vw - 16px));max-height:calc(100dvh - 16px);background:var(--dark);color:#fff;overflow:hidden}
+#guide[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px}
+#guide::backdrop{background:#000b}
+#guide h2{font-size:24px}#guide h3{font-size:17px;margin-bottom:3px;color:var(--gold)}
+#guide ol{list-style:none;margin:0;padding:0;overflow-y:auto;overscroll-behavior:contain;display:grid;gap:8px;align-content:start}
+#guide li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:11px;align-items:center;background:var(--deep);border-radius:14px;padding:9px 11px 10px}
+#guide li p{font-size:14.5px;line-height:1.35}
+.gp{display:block}.gp>span{display:block;width:64px;aspect-ratio:1}.gp>b{display:grid;place-items:center;width:52px;height:52px;margin:auto;border-radius:50%;background:var(--gold);color:var(--ink);font:400 38px/1 "Titan One",sans-serif}
+.card .art{position:relative}
+.tag{display:none;position:absolute;left:5px;bottom:5px;align-items:center;gap:3px;padding:2px 8px 2px 5px;border-radius:9px;background:var(--ink);color:var(--gold);font-weight:800;font-size:13px;line-height:1.35}
+.tag svg{width:14px;height:14px;fill:var(--gold)}
+.card.shiny .tag{display:flex}
+.card.shiny .art{background:radial-gradient(circle,#fff 20%,#ffe28a)}
+.card.shiny{border-color:var(--gold);animation:shine 1s ease-out 2}
+@keyframes shine{50%{box-shadow:0 0 0 5px #fff,0 0 26px 8px var(--gold)}}
