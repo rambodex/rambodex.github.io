@@ -90,7 +90,7 @@ const RBX = (() => {
     {id: 'dex4', group: 'dex', bg: stripes('#b4ecc0', '#96dba8'), ink: '#10391f', en: 'Shaymin mint', de: 'Shaymin-Minze', lv: catching('sinnoh', 'Sinnoh', [35, 70, 107])},
     {id: 'collector', group: 'dex', bg: 'linear-gradient(100deg,#4a3fb5 0 25%,#8c5a00 25% 50%,#08714a 50% 75%,#23679b 75%)', en: 'Collector', de: 'Sammler', lv: [100, 250, 493].map((n, i) => [p => [[p.dex.all, n]], `Catch ${i === 2 ? 'all ' : ''}${n} Pokémon from Kanto to Sinnoh.`, `Fang ${i === 2 ? 'alle ' : ''}${n} Pokémon von Kanto bis Sinnoh.`])},
     {id: 'flame', group: 'special', bg: 'linear-gradient(100deg,#a3240f,#c04a00)', en: 'Quiz flame', de: 'Rätsel-Flamme', lv: [7, 30, 100].map(n => [p => [[p.streak, n]], `Reach a ${n}-day streak in a quiz.`, `Schaff eine ${n}-Tage-Serie in einem Rätsel.`])},
-    {id: 'shiny', group: 'special', bg: 'linear-gradient(100deg,#0c6b73,#6a45b8 50%,#b02f74)', en: 'Shiny', de: 'Shiny', lv: [1, 2, 3].map(n => [p => [[p.shiny, n]], n === 1 ? 'Find a shiny Pokémon in the League.' : `Find ${n} different shinies in the League.`, n === 1 ? 'Finde ein Shiny in der Liga.' : `Finde ${n} verschiedene Shinys in der Liga.`])},
+    {id: 'shiny', group: 'special', bg: 'linear-gradient(100deg,#0c6b73,#6a45b8 50%,#b02f74)', en: 'Shiny', de: 'Shiny', lv: [1, 3, 5].map(n => [p => [[p.shiny, n]], n === 1 ? 'Find a shiny Pokémon in the League.' : `Find ${n} shiny Pokémon in the League.`, n === 1 ? 'Finde ein Shiny in der Liga.' : `Finde ${n} Shinys in der Liga.`])},
     {id: 'master', group: 'special', bg: 'linear-gradient(100deg,#17132b,#3b2a63 55%,#17132b)', ink: '#ffd23e', en: 'Master', de: 'Meister', lv: [[p => [[p.trainers, 52], [p.badges, 25]], 'Beat all 52 trainers and earn 25 quiz badges.', 'Besiege alle 52 Trainer und verdiene 25 Rätsel-Abzeichen.']]},
   ];
   // Read past the quiz archive, which keeps its own scores: localStorage[key] is always the real progress.
@@ -113,7 +113,7 @@ const RBX = (() => {
   const progress = () => {
     const l = leagueStats(), ends = ['', '-poke', '-ultra'];
     const quiz = ['pkdl-stats', 'rdx-sil', 'rdx-entry', 'rdx-stats', 'rdx-ability', 'rdx-dex'].flatMap(k => ends.map(e => raw(k + e, {}))), hilo = ends.map(e => raw('rdx-hilo' + e, {}));
-    return {dex: dexCount(), ...Object.fromEntries(l.regions.map(x => [x.r, x.won.size])), boss: l.boss, champ: l.champ, trainers: l.trainers, shiny: l.shinies, badges: Object.keys(raw('rdx-badges', {})).length,
+    return {dex: dexCount(), ...Object.fromEntries(l.regions.map(x => [x.r, x.won.size])), boss: l.boss, champ: l.champ, trainers: l.trainers, shiny: Object.values(raw(LEAGUE, {}).shiny || {}).reduce((a, n) => a + n, 0), badges: Object.keys(raw('rdx-badges', {})).length,
       streak: Math.max(0, ...quiz.map(s => Math.max(s.best || 0, s.streak || 0)), ...hilo.map(s => s.streak || 0))}; // "best" of Higher or Lower is a score, not a streak
   };
   // level: 0 is locked. next: the goal that comes next, if there is one. got: what the player has reached, "kanto-2" is Kanto silver.
