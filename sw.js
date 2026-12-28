@@ -1,6 +1,6 @@
 // Rambodex offline support. Bump VERSION when files change.
-const VERSION = "rambodex-v53";
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./favicon-32.png","./chakra-petch-500.woff2","./chakra-petch-700.woff2","./inter-400.woff2","./inter-500.woff2","./inter-600.woff2","./inter-700.woff2","./pixelify-sans-500.woff2","./pixelify-sans-700.woff2","./spr/s0.webp","./spr/s1.webp","./spr/s2.webp","./spr/s3.webp","./spr/s4.webp","./spr/s5.webp","./spr/s6.webp"];
+const VERSION = "rambodex-v54";
+const CORE = ["./", "./quiz/", "./league/", "./count.js", "./league/style.css", "./league/data.js", "./league/game.js", "./league/titan-one.woff2", "./league/rubik.woff2", "./league/trainers.png", "./league/kanto.webp", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./favicon-32.png","./chakra-petch-500.woff2","./chakra-petch-700.woff2","./inter-400.woff2","./inter-500.woff2","./inter-600.woff2","./inter-700.woff2","./pixelify-sans-500.woff2","./pixelify-sans-700.woff2","./spr/s0.webp","./spr/s1.webp","./spr/s2.webp","./spr/s3.webp","./spr/s4.webp","./spr/s5.webp","./spr/s6.webp"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -17,8 +17,8 @@ self.addEventListener("fetch", e => {
   // Pages: try the network first so updates show up, fall back to the saved copy offline.
   if (req.mode === "navigate") {
     e.respondWith(fetch(req).then(res => {
-      const copy = res.clone(); caches.open(VERSION).then(c => c.put("./index.html", copy)); return res;
-    }).catch(() => caches.match("./index.html")));
+      if (!res.ok) return res; const copy = res.clone(); caches.open(VERSION).then(c => c.put(url.origin + url.pathname, copy)); return res;
+    }).catch(() => caches.match(url.origin + url.pathname).then(hit => hit || caches.match("./"))));
     return;
   }
   // Icons, manifest and Google Fonts: use the saved copy, refresh it in the background.

@@ -1,7 +1,7 @@
 {
   "name": "Rambodex",
   "short_name": "Rambodex",
-  "description": "Free daily Pokémon quiz in 7 modes and 3 difficulties. Unofficial fan project.",
+  "description": "Free daily Pokémon quizzes and a gym leader challenge. Unofficial fan project.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
