@@ -14,7 +14,7 @@ if (/^#(classic|sil|entry|stats|ability|dex|hilo|legal|privacy|toggle-goatcounte
 <link rel="canonical" href="https://rambodex.com/">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c9303a">
 <link rel="icon" href="favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Rambodex"><meta property="og:title" content="Rambodex – Pokémon quizzes and gym leader challenge"><meta property="og:description" content="Daily quizzes in 7 modes, and a challenge against every gym leader from Kanto to Sinnoh. Free, no login, no ads."><meta property="og:url" content="https://rambodex.com/"><meta property="og:image" content="https://rambodex.com/og-home.png?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Rambodex: Pokémon League, Beat the total and daily quizzes"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Rambodex"><meta property="og:title" content="Rambodex – Pokémon quizzes and gym leader challenge"><meta property="og:description" content="Daily quizzes in 7 modes, and a challenge against every gym leader from Kanto to Sinnoh. Free, no login, no ads."><meta property="og:url" content="https://rambodex.com/"><meta property="og:image" content="https://rambodex.com/og-home.png?v=3"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Rambodex: Road to Glory, From Hero, To Zero and daily quizzes"><meta name="twitter:card" content="summary_large_image">
 <style>
 @font-face{font-family:"Pixelify Sans";font-weight:700;font-display:swap;src:url(pixelify-sans-700.woff2) format("woff2")}
 @font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(inter-500.woff2) format("woff2")}
@@ -42,6 +42,7 @@ main{flex:1;display:grid;gap:12px;grid-auto-rows:minmax(178px,1fr)}
 .total .art{gap:clamp(8px,5vw,34px);align-items:center;padding:6px 12px 4px}
 .total .art i{height:min(100%,190px);aspect-ratio:1;background:url(league/kanto.webp) 45.455% 100%/1200% 1300%}
 .total .art em{font:700 clamp(52px,16vw,92px)/1 "Pixelify Sans",sans-serif;color:#ffd23e;text-shadow:0 4px 0 #0005}
+.zero{background:repeating-linear-gradient(65deg,#fff0 0 16px,#ffffff12 16px 32px),light-dark(#a8481c,#55280f)}.zero .art{gap:clamp(8px,5vw,34px);align-items:center;padding:6px 12px 4px}.zero .art i{height:min(100%,170px);aspect-ratio:1;background:url(league/kanto.webp) 81.818% 0/1200% 1300%}.zero .art em{font:700 clamp(52px,16vw,92px)/1 "Pixelify Sans",sans-serif;color:#ffd23e;text-shadow:0 4px 0 #0005}
 .quiz{background:var(--lcd)}
 .quiz .art{gap:clamp(4px,3vw,26px);align-items:center;padding:12px}
 .quiz .art i{height:min(100%,170px);aspect-ratio:1;background:url(league/kanto.webp) 0 0/1200% 1300%;filter:brightness(0) opacity(.86)}
@@ -53,7 +54,7 @@ main{flex:1;display:grid;gap:12px;grid-auto-rows:minmax(178px,1fr)}
 footer{color:var(--muted);font-size:13px;text-align:center}
 footer p{margin:0 0 4px}footer a{color:inherit;display:inline-block;padding:8px 6px}
 :focus-visible{outline:3px solid #1f7fc9;outline-offset:2px}
-@media(min-width:760px){.quiz .art{gap:2px}.quiz .art i{height:auto;width:38%;flex:none}.quiz .art em{font-size:56px}.total .art{flex-direction:column;justify-content:center;gap:6px}.total .art i{height:auto;width:min(70%,190px);flex:none}.total .art em{font-size:72px}main{grid-template-columns:1fr 1fr 1fr;grid-auto-rows:minmax(400px,1fr);max-height:620px}}
+@media(min-width:760px){main{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(250px,1fr);max-height:640px}.quiz{grid-area:2/1}}
 #tip:empty,#inst:empty{display:none}
 .tasks{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 14px;border:2px solid light-dark(#cfc8bc,#3a3d44);border-radius:14px;background:light-dark(#fff,#1d1f23);color:var(--fg);font:700 17px/1.25 Inter,system-ui,sans-serif;text-align:left;cursor:pointer;touch-action:manipulation}.tasks:active{transform:scale(.98)}.tasks span{flex:1}.tasks svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .low{display:flex;gap:10px;align-items:stretch;justify-content:center}#inst{flex:1 1 0}#inst .rb-app{height:100%}.low #share{flex:0 0 92px;flex-direction:column;gap:2px;margin:0;padding:6px 4px;font-size:14px;line-height:1.15;text-align:center;background:light-dark(#fff,#1d1f23);color:var(--fg);border:2px solid light-dark(#cfc8bc,#3a3d44)}.low #share svg{width:22px;height:22px}#inst .rb-app{padding-inline:12px}#share svg{fill:currentColor;stroke:currentColor;stroke-width:2}#share circle{stroke:none}#inst .rb-tip{margin:0;--t:var(--lcd);text-align:center}
@@ -66,34 +67,39 @@ footer p{margin:0 0 4px}footer a{color:inherit;display:inline-block;padding:8px 
 <button type="button" class="tasks" id="tasks"></button>
 <main>
 <a class="pick league" id="goLeague" href="league/"><span class="art" aria-hidden="true"><span class="s" style="--x:-70%;background-position:91.667% 0"></span><span class="s" style="--x:70%;background-position:100% 66.667%"></span><span style="--x:0%;background-position:100% 100%"></span></span>
-<span class="txt"><h2><span id="lT">Pokémon League</span><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg></h2><p id="lP"></p></span></a>
+<span class="txt"><h2><span id="lT">Road to Glory</span><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg></h2><p id="lP"></p></span></a>
 <a class="pick total" id="goTotal" href="total/"><span class="art" aria-hidden="true"><i></i><em>680</em></span>
-<span class="txt"><h2><span id="tT">Beat the total</span><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg></h2><p id="tP"></p></span></a>
+<span class="txt"><h2><span id="tT">From Hero</span><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg></h2><p id="tP"></p></span></a>
+<a class="pick zero" id="goZero" href="zero/"><span class="art" aria-hidden="true"><i></i><em>&lt;195</em></span>
+<span class="txt"><h2><span id="wT">To Zero</span><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg></h2><p id="wP"></p></span></a>
 <a class="pick quiz" id="goQuiz" href="quiz/"><span class="art" aria-hidden="true"><i style="background-position:0 16.667%" class="c"></i><em>?</em><i style="background-position:27.273% 58.333%"></i></span>
 <span class="txt"><h2><span id="qT">Daily quizzes</span><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg></h2><p id="qP"></p></span></a>
 </main>
 <div class="low"><div id="inst"></div><button type="button" class="rb-app" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4"/><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="5.2" r="2.8"/><circle cx="18" cy="18.8" r="2.8"/></svg><span id="shT" aria-live="polite"></span></button></div>
-<script type="speculationrules">{"prefetch":[{"urls":["league/","total/","quiz/"],"eagerness":"moderate"}]}</script>
+<script type="speculationrules">{"prefetch":[{"urls":["league/","total/","zero/","quiz/"],"eagerness":"moderate"}]}</script>
 <footer><p id="fan"></p><a href="quiz/#legal" id="lg"></a><a href="quiz/#privacy" id="pr"></a></footer>
 <script>
 {
   const $ = id => document.getElementById(id);
   const TXT = {
-    en: {lT: 'Pokémon League', lP: 'Beat every gym leader and champion with a random team.', done: n => `${n} of 52 trainers beaten`, tT: 'Beat the total', tP: 'Build one Pokémon from six and beat the boss. New challenge every day.', hearts: n => `Today’s challenge: ${n === 1 ? '1 heart' : n + ' hearts'} left`, over: w => w ? 'Today’s challenge beaten!' : 'Today’s challenge is over. New one at midnight.', qT: 'Daily quizzes', qP: 'Guess the Pokémon in 7 modes. New every day at midnight.', fan: 'Unofficial fan project. Not affiliated with Nintendo, Game Freak or The Pokémon Company.', lg: 'Legal notice', pr: 'Privacy', shT: 'Share', copied: 'Link copied', manual: 'rambodex\u200b.com'},
-    de: {lT: 'Pokémon-Liga', lP: 'Besiege alle Arenaleiter und Champs mit einem Zufallsteam.', done: n => `${n} von 52 Trainern besiegt`, tT: 'Schlage den Gesamtwert', tP: 'Baue eins aus sechs Pokémon und schlage den Boss. Jeden Tag eine neue Challenge.', hearts: n => `Challenge heute: noch ${n === 1 ? '1 Herz' : n + ' Herzen'}`, over: w => w ? 'Challenge heute besiegt!' : 'Challenge heute vorbei. Um Mitternacht kommt eine neue.', qT: 'Tägliche Rätsel', qP: 'Errate das Pokémon in 7 Modi. Jeden Tag um Mitternacht neu.', fan: 'Inoffizielles Fanprojekt. Nicht verbunden mit Nintendo, Game Freak oder The Pokémon Company.', lg: 'Impressum', pr: 'Datenschutz', shT: 'Teilen', copied: 'Link kopiert', manual: 'rambodex\u200b.com'},
+    en: {lT: 'Road to Glory', lP: 'Beat every gym leader and champion with a random team.', done: n => `${n} of 52 trainers beaten`, tT: 'From Hero', tP: 'Build one Pokémon from six and beat the boss. New challenge every day.', hearts: n => `Today’s challenge: ${n === 1 ? '1 heart' : n + ' hearts'} left`, over: w => w ? 'Today’s challenge beaten!' : 'Today’s challenge is over. New one at midnight.', wT: 'To Zero', wP: 'Build the weakest Pokémon. Can you get below Caterpie?', low: n => `${n} of 4 regions beaten`, lowBest: n => `Your lowest total: ${n}`, qT: 'Daily quizzes', qP: 'Guess the Pokémon in 7 modes. New every day at midnight.', fan: 'Unofficial fan project. Not affiliated with Nintendo, Game Freak or The Pokémon Company.', lg: 'Legal notice', pr: 'Privacy', shT: 'Share', copied: 'Link copied', manual: 'rambodex\u200b.com'},
+    de: {lT: 'Road to Glory', lP: 'Besiege alle Arenaleiter und Champs mit einem Zufallsteam.', done: n => `${n} von 52 Trainern besiegt`, tT: 'From Hero', tP: 'Baue eins aus sechs Pokémon und schlage den Boss. Jeden Tag eine neue Challenge.', hearts: n => `Challenge heute: noch ${n === 1 ? '1 Herz' : n + ' Herzen'}`, over: w => w ? 'Challenge heute besiegt!' : 'Challenge heute vorbei. Um Mitternacht kommt eine neue.', wT: 'To Zero', wP: 'Baue das schwächste Pokémon. Kommst du unter Raupy?', low: n => `${n} von 4 Regionen geschafft`, lowBest: n => `Dein tiefster Gesamtwert: ${n}`, qT: 'Tägliche Rätsel', qP: 'Errate das Pokémon in 7 Modi. Jeden Tag um Mitternacht neu.', fan: 'Inoffizielles Fanprojekt. Nicht verbunden mit Nintendo, Game Freak oder The Pokémon Company.', lg: 'Impressum', pr: 'Datenschutz', shT: 'Teilen', copied: 'Link kopiert', manual: 'rambodex\u200b.com'},
   };
-  let lang = RBX.lang, won = 0, day = null;
+  let lang = RBX.lang, won = 0, day = null, lows = [];
   try {
     const save = JSON.parse(localStorage.getItem('rdx-league') || '{}'), rec = save.rec || {}, d = new Date();
     if (save.daily?.key.startsWith(`rambodex-total-${[d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-')}-`)) day = save.daily;
+    lows = Object.keys(rec).filter(k => k.endsWith('.low.0')).map(k => rec[k]);
     won = Object.keys(rec).filter(k => k.includes('.league.') && rec[k].wins > 0).length;
   } catch {}
   const show = () => {
     const t = TXT[lang] || TXT.en;
     document.documentElement.lang = lang;
-    for (const k of ['lT', 'lP', 'tT', 'tP', 'qT', 'qP', 'fan', 'lg', 'pr', 'shT']) $(k).textContent = t[k];
+    for (const k of ['lT', 'lP', 'tT', 'tP', 'wT', 'wP', 'qT', 'qP', 'fan', 'lg', 'pr', 'shT']) $(k).textContent = t[k];
     RBX.tasks($('tasks')); RBX.tip($('tip')); RBX.install($('inst'));
     const gold = (id, text) => { const b = document.createElement('b'); b.textContent = text; $(id).replaceChildren(b); };
+    const down = lows.filter(x => x.wins).length, best = Math.min(...lows.map(x => x.best || Infinity));
+    if (down) gold('wP', t.low(down)); else if (best < Infinity) gold('wP', t.lowBest(best));
     if (won) gold('lP', t.done(won));
     if (day?.done) gold('tP', t.over(day.done === 'win')); else if (day?.lost?.length) gold('tP', t.hearts(3 - day.lost.length));
   };

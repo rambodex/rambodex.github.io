@@ -3,16 +3,16 @@
 // RBX.on.change(name, value) tells the page about a new setting; RBX.on.how and RBX.on.region answer in place.
 const RBX = (() => {
   const root = new URL('.', document.currentScript.src).pathname, here = location.pathname.slice(root.length);
-  const up = /^(league|total|quiz)\//.test(here) ? '../' : '';
+  const up = /^(league|total|zero|quiz)\//.test(here) ? '../' : '';
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
   const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
   const on = {};
   const TXT = {
-    en: {home: 'Rambodex start page', card: 'Trainer card', how: 'How to play', settings: 'Settings', close: 'Close', league: 'Pokémon League', total: 'Beat the total', quiz: 'Daily quizzes',
-      tasks: 'Today’s tasks', tasksTxt: 'Three small tasks a day, one for each game. New ones come at midnight.', taskDone: 'Task done!', taskOpen: n => `${n} of 3 done`, tasksDone: 'All 3 tasks done!', taskRow: n => `All tasks done ${n} days in a row`, taskBest: n => n === 1 ? 'All tasks done on 1 day so far' : `All tasks done on ${n} days so far`,
+    en: {home: 'Rambodex start page', card: 'Trainer card', how: 'How to play', settings: 'Settings', close: 'Close', league: 'Road to Glory', total: 'From Hero', zero: 'To Zero', quiz: 'Daily quizzes',
+      tasks: 'Today’s tasks', tasksTxt: 'Three small tasks a day. New ones come at midnight.', taskDone: 'Task done!', taskOpen: n => `${n} of 3 done`, tasksDone: 'All 3 tasks done!', taskRow: n => `All tasks done ${n} days in a row`, taskBest: n => n === 1 ? 'All tasks done on 1 day so far' : `All tasks done on ${n} days so far`,
       task: {type: x => `Win a battle with a ${x} Pokémon on your team.`, two: 'Beat 2 trainers.', region: x => `Beat a trainer in ${x}.`, daily: 'Play today’s daily challenge.', foe: x => `Beat ${x}.`, stat: x => `Finish a battle with 100 or more on your ${x} card.`, mode: x => `Solve “${x}”.`, any: 'Solve any 2 quizzes.', run: 'Get 5 in a row in “Higher or Lower”.'},
-      lang: 'Language', look: 'Look', light: 'Light', dark: 'Dark', sound: 'Sound', on: 'On', off: 'Off', sprites: 'Pokémon sprites in the League', spritesTxt: 'Pokémon that are too new for a style use the next one that has them.', samsung: '<b>Do the colors look too dark?</b> That is the dark mode of Samsung’s browser. Open the browser’s menu (three dots or lines) and tap “Light sites”, the entry with the sun.', samsungHere: 'Then pick Light or Dark here.', samsungHome: 'Then pick Light or Dark in the Rambodex settings.', gotIt: 'Got it',
+      lang: 'Language', look: 'Look', light: 'Light', dark: 'Dark', sound: 'Sound', on: 'On', off: 'Off', sprites: 'Pokémon sprites in the battles', spritesTxt: 'Pokémon that are too new for a style use the next one that has them.', samsung: '<b>Do the colors look too dark?</b> That is the dark mode of Samsung’s browser. Open the browser’s menu (three dots or lines) and tap “Light sites”, the entry with the sun.', samsungHere: 'Then pick Light or Dark here.', samsungHome: 'Then pick Light or Dark in the Rambodex settings.', gotIt: 'Got it',
       install: 'Install the app', installSub: 'Free, opens in full screen', installed: 'Installed! Open Rambodex from your home screen.', steps: {
         ios: ['Tap Share, the square with the arrow. If you don’t see it, tap the three dots first.', 'Scroll down and tap “Add to Home Screen”.', 'Tap “Add”.'],
         samsung: ['Open the browser’s menu (three dots or lines).', 'Tap “Add page to”.', 'Tap “Home screen” and confirm.'],
@@ -23,17 +23,18 @@ const RBX = (() => {
       tier: 'Difficulty', tiers: {poke: ['Poké Ball', 'Beginner. Hints after 3 wrong guesses, 15 tries in Dex Number.'], great: ['Great Ball', 'Standard. Optional hints after 5 wrong guesses, 10 tries in Dex Number.'], ultra: ['Ultra Ball', 'Expert. No hints and no name list, so type the full name. 8 guesses, stat numbers hidden.']}, own: 'Each ball keeps its own streaks and stats.',
       hints: 'Hint button', noHints: 'Hint button (not in Ultra Ball)', timer: 'Timer', vib: 'Vibration', cb: 'Colour-blind friendly colours', stream: 'Stream mode: bigger, answers hidden, chat timer',
       move: 'Move to another phone', move1: 'On this phone: copy your save code and send it to yourself.', copy: 'Copy save code', copied: 'Copied. Now send it to yourself.', manual: 'Copy the code above.', move2: 'On the new phone: paste the code here. It replaces the progress there.', paste: 'Paste your save code', load: 'Load save code', sure: 'Tap again to replace the progress on this phone', bad: 'That code doesn’t look right. Copy the whole code and try again.', loaded: 'Progress loaded!',
-      del: 'Delete', delQuiz: 'Delete quiz progress', delLeague: 'Delete League and Beat the total progress', delAll: 'Delete everything', delSure: 'Tap again to delete', deleted: 'Deleted.',
-      colors: 'Card color', colorsTxt: 'Reach milestones in the League and the quizzes to unlock colors. Keep going, and a card gets a silver and then a gold picture. Tap a card to use it.', unlocked: (a, b) => `${a} of ${b} unlocked`, newOne: 'New', newColor: n => `New card color: ${n}`, newLevel: (n, l) => `${n} is now ${l}`, levels: ['Bronze', 'Silver', 'Gold'], forLevel: 'For', special: 'Special',
+      del: 'Delete', delQuiz: 'Delete quiz progress', delLeague: 'Delete progress in the battles', delAll: 'Delete everything', delSure: 'Tap again to delete', deleted: 'Deleted.',
+      colors: 'Card color', colorsTxt: 'Reach milestones in the battles and the quizzes to unlock colors. Keep going, and a card gets a silver and then a gold picture. Tap a card to use it.', unlocked: (a, b) => `${a} of ${b} unlocked`, newOne: 'New', newColor: n => `New card color: ${n}`, newLevel: (n, l) => `${n} is now ${l}`, levels: ['Bronze', 'Silver', 'Gold'], forLevel: 'For', special: 'Special',
       all: 'All', won: 'Earned', open: 'Missing', earned: d => `Earned ${d}`, noBadge: 'No badges yet. Solve a quiz to earn your first one.', allBadges: 'You have every badge!',
-      caught: (a, b) => `${a} of ${b} caught`, dexTxt: 'Pokémon you guess in the quizzes or win a League battle with land here.', gen: 'Gen', found: (a, b) => `${a} of ${b} found`, noShiny: 'No shiny yet. Any Pokémon that spins in the League can be one, with a chance of 1 in 4096.', unknown: 'not found yet',
-      streak: 'Streak', today: 'Today', badges: 'Badges', dex: 'Pokédex', trainers: 'Trainers', bosses: 'Bosses', wins: 'Daily wins', shinies: 'Shinies', gym: (r, n) => `${r}: ${n} of 8 gym badges`, toLeague: 'Play the League', toTotal: 'Play Beat the total', toQuiz: 'Play the quizzes',
+      caught: (a, b) => `${a} of ${b} caught`, dexTxt: 'Pokémon you guess in the quizzes or win a battle with land here.', gen: 'Gen', found: (a, b) => `${a} of ${b} found`, noShiny: 'No shiny yet. Any Pokémon that spins in a battle can be one, with a chance of 1 in 4096.', unknown: 'not found yet',
+      streak: 'Streak', today: 'Today', badges: 'Badges', dex: 'Pokédex', trainers: 'Trainers', bosses: 'Bosses', wins: 'Daily wins', shinies: 'Shinies', gym: (r, n) => `${r}: ${n} of 8 gym badges`, toLeague: 'Play Road to Glory', toTotal: 'Play From Hero', toZero: 'Play To Zero', toQuiz: 'Play the quizzes',
       howTotal: 'Each card counts for one stat. Build one Pokémon from six and beat the boss’s total. There is a daily challenge with 3 hearts, and you can take on any Pokémon you like.',
+      howZero: 'From Hero upside down: build the weakest Pokémon you can. Stay below Caterpie and the weakest Pokémon of the other regions. This is the hardest one.',
       howLeague: 'Pick a gym leader. Six Pokémon spin, you keep one, and the rest spin again until you have a team of six. Reach the goal to win the badge.', howQuiz: 'Guess the Pokémon of the day in 7 modes. Every guess gives you new clues. New puzzles come at midnight.'},
-    de: {home: 'Rambodex-Startseite', card: 'Trainerpass', how: 'So geht’s', settings: 'Einstellungen', close: 'Schließen', league: 'Pokémon-Liga', total: 'Schlage den Gesamtwert', quiz: 'Tägliche Rätsel',
-      tasks: 'Aufgaben heute', tasksTxt: 'Drei kleine Aufgaben am Tag, eine für jedes Spiel. Um Mitternacht kommen neue.', taskDone: 'Aufgabe geschafft!', taskOpen: n => `${n} von 3 geschafft`, tasksDone: 'Alle 3 Aufgaben geschafft!', taskRow: n => `Alle Aufgaben geschafft: ${n} Tage in Folge`, taskBest: n => n === 1 ? 'Bisher an 1 Tag alle Aufgaben geschafft' : `Bisher an ${n} Tagen alle Aufgaben geschafft`,
+    de: {home: 'Rambodex-Startseite', card: 'Trainerpass', how: 'So geht’s', settings: 'Einstellungen', close: 'Schließen', league: 'Road to Glory', total: 'From Hero', zero: 'To Zero', quiz: 'Tägliche Rätsel',
+      tasks: 'Aufgaben heute', tasksTxt: 'Drei kleine Aufgaben am Tag. Um Mitternacht kommen neue.', taskDone: 'Aufgabe geschafft!', taskOpen: n => `${n} von 3 geschafft`, tasksDone: 'Alle 3 Aufgaben geschafft!', taskRow: n => `Alle Aufgaben geschafft: ${n} Tage in Folge`, taskBest: n => n === 1 ? 'Bisher an 1 Tag alle Aufgaben geschafft' : `Bisher an ${n} Tagen alle Aufgaben geschafft`,
       task: {type: x => `Gewinne einen Kampf mit einem ${x}-Pokémon im Team.`, two: 'Besiege 2 Trainer.', region: x => `Besiege einen Trainer in ${x}.`, daily: 'Spiel die Challenge des Tages.', foe: x => `Besiege ${x}.`, stat: x => `Beende einen Kampf mit 100 oder mehr auf der Karte „${x}“.`, mode: x => `Löse „${x}“.`, any: 'Löse 2 beliebige Rätsel.', run: 'Schaff 5 in Folge bei „Höher oder Tiefer“.'},
-      lang: 'Sprache', look: 'Aussehen', light: 'Hell', dark: 'Dunkel', sound: 'Ton', on: 'An', off: 'Aus', sprites: 'Pokémon-Sprites in der Liga', spritesTxt: 'Pokémon, die für einen Stil zu neu sind, nehmen den nächsten passenden.', samsung: '<b>Sind die Farben zu dunkel?</b> Das macht der Dunkelmodus vom Samsung-Browser. Öffne das Menü vom Browser (drei Punkte oder Striche) und tippe auf „Helle Seiten“, den Eintrag mit der Sonne.', samsungHere: 'Danach kannst du hier Hell oder Dunkel wählen.', samsungHome: 'Danach kannst du in den Rambodex-Einstellungen Hell oder Dunkel wählen.', gotIt: 'Alles klar',
+      lang: 'Sprache', look: 'Aussehen', light: 'Hell', dark: 'Dunkel', sound: 'Ton', on: 'An', off: 'Aus', sprites: 'Pokémon-Sprites in den Kämpfen', spritesTxt: 'Pokémon, die für einen Stil zu neu sind, nehmen den nächsten passenden.', samsung: '<b>Sind die Farben zu dunkel?</b> Das macht der Dunkelmodus vom Samsung-Browser. Öffne das Menü vom Browser (drei Punkte oder Striche) und tippe auf „Helle Seiten“, den Eintrag mit der Sonne.', samsungHere: 'Danach kannst du hier Hell oder Dunkel wählen.', samsungHome: 'Danach kannst du in den Rambodex-Einstellungen Hell oder Dunkel wählen.', gotIt: 'Alles klar',
       install: 'App installieren', installSub: 'Gratis, mit Vollbild', installed: 'Installiert! Öffne Rambodex über deinen Startbildschirm.', steps: {
         ios: ['Tippe auf Teilen, das Quadrat mit dem Pfeil. Wenn du es nicht siehst, tippe zuerst auf die drei Punkte.', 'Scrolle nach unten und tippe auf „Zum Home-Bildschirm“.', 'Tippe auf „Hinzufügen“.'],
         samsung: ['Öffne das Menü vom Browser (drei Punkte oder Striche).', 'Tippe auf „Seite hinzufügen zu“.', 'Tippe auf „Startbildschirm“ und bestätige.'],
@@ -44,12 +45,13 @@ const RBX = (() => {
       tier: 'Schwierigkeit', tiers: {poke: ['Pokéball', 'Einsteiger. Hinweise ab 3 falschen Tipps, 15 Versuche bei Pokédex-Nummer.'], great: ['Superball', 'Standard. Hinweise optional ab 5 falschen Tipps, 10 Versuche bei Pokédex-Nummer.'], ultra: ['Hyperball', 'Profi. Keine Hinweise und keine Namensliste, gib also den vollen Namen ein. 8 Tipps, Statuswerte ohne Zahlen.']}, own: 'Jeder Ball hat eigene Serien und Statistiken.',
       hints: 'Hinweis-Knopf', noHints: 'Hinweis-Knopf (nicht im Hyperball)', timer: 'Timer', vib: 'Vibration', cb: 'Farbenblind-freundliche Farben', stream: 'Streamer-Modus: größer, Lösung verdeckt, Chat-Timer',
       move: 'Auf ein anderes Handy übertragen', move1: 'Auf diesem Handy: Kopiere deinen Speichercode und schick ihn dir selbst.', copy: 'Speichercode kopieren', copied: 'Kopiert. Schick ihn dir jetzt selbst.', manual: 'Kopiere den Code oben.', move2: 'Auf dem neuen Handy: Füge den Code hier ein. Er ersetzt den Fortschritt dort.', paste: 'Speichercode einfügen', load: 'Speichercode laden', sure: 'Nochmal tippen, um den Fortschritt hier zu ersetzen', bad: 'Der Code scheint nicht zu stimmen. Kopiere den ganzen Code und versuch es nochmal.', loaded: 'Fortschritt geladen!',
-      del: 'Löschen', delQuiz: 'Rätsel-Fortschritt löschen', delLeague: 'Fortschritt aus Liga und „Schlage den Gesamtwert“ löschen', delAll: 'Alles löschen', delSure: 'Nochmal tippen zum Löschen', deleted: 'Gelöscht.',
-      colors: 'Kartenfarbe', colorsTxt: 'Erreiche Meilensteine in der Liga und den Rätseln, um Farben freizuschalten. Mach weiter, und eine Karte bekommt erst ein silbernes und dann ein goldenes Bild. Tippe auf eine Karte, um sie zu nehmen.', unlocked: (a, b) => `${a} von ${b} freigeschaltet`, newOne: 'Neu', newColor: n => `Neue Kartenfarbe: ${n}`, newLevel: (n, l) => `${n} ist jetzt ${l}`, levels: ['Bronze', 'Silber', 'Gold'], forLevel: 'Für', special: 'Besondere',
+      del: 'Löschen', delQuiz: 'Rätsel-Fortschritt löschen', delLeague: 'Fortschritt aus den Kämpfen löschen', delAll: 'Alles löschen', delSure: 'Nochmal tippen zum Löschen', deleted: 'Gelöscht.',
+      colors: 'Kartenfarbe', colorsTxt: 'Erreiche Meilensteine in den Kämpfen und den Rätseln, um Farben freizuschalten. Mach weiter, und eine Karte bekommt erst ein silbernes und dann ein goldenes Bild. Tippe auf eine Karte, um sie zu nehmen.', unlocked: (a, b) => `${a} von ${b} freigeschaltet`, newOne: 'Neu', newColor: n => `Neue Kartenfarbe: ${n}`, newLevel: (n, l) => `${n} ist jetzt ${l}`, levels: ['Bronze', 'Silber', 'Gold'], forLevel: 'Für', special: 'Besondere',
       all: 'Alle', won: 'Verdient', open: 'Fehlen', earned: d => `Verdient am ${d}`, noBadge: 'Noch keine Abzeichen. Löse ein Rätsel für dein erstes.', allBadges: 'Du hast alle Abzeichen!',
-      caught: (a, b) => `${a} von ${b} gefangen`, dexTxt: 'Pokémon, die du in den Rätseln errätst oder mit denen du einen Liga-Kampf gewinnst, landen hier.', gen: 'Gen', found: (a, b) => `${a} von ${b} gefunden`, noShiny: 'Noch kein Shiny. Jedes Pokémon, das in der Liga gedreht wird, kann eins sein, mit einer Chance von 1 zu 4096.', unknown: 'noch nicht gefunden',
-      streak: 'Serie', today: 'Heute', badges: 'Abzeichen', dex: 'Pokédex', trainers: 'Trainer', bosses: 'Bosse', wins: 'Tagessiege', shinies: 'Shinys', gym: (r, n) => `${r}: ${n} von 8 Orden`, toLeague: 'Zur Liga', toTotal: 'Zu „Schlage den Gesamtwert“', toQuiz: 'Zu den Rätseln',
+      caught: (a, b) => `${a} von ${b} gefangen`, dexTxt: 'Pokémon, die du in den Rätseln errätst oder mit denen du einen Kampf gewinnst, landen hier.', gen: 'Gen', found: (a, b) => `${a} von ${b} gefunden`, noShiny: 'Noch kein Shiny. Jedes Pokémon, das sich in einem Kampf dreht, kann eins sein, mit einer Chance von 1 zu 4096.', unknown: 'noch nicht gefunden',
+      streak: 'Serie', today: 'Heute', badges: 'Abzeichen', dex: 'Pokédex', trainers: 'Trainer', bosses: 'Bosse', wins: 'Tagessiege', shinies: 'Shinys', gym: (r, n) => `${r}: ${n} von 8 Orden`, toLeague: 'Zu „Road to Glory“', toTotal: 'Zu „From Hero“', toZero: 'Zu „To Zero“', toQuiz: 'Zu den Rätseln',
       howTotal: 'Jede Karte zählt für einen Wert. Baue aus sechs Pokémon eins zusammen und schlage den Gesamtwert vom Boss. Jeden Tag gibt es eine Challenge mit 3 Herzen, und du kannst jedes Pokémon herausfordern.',
+      howZero: '„From Hero“ andersrum: Baue das schwächste Pokémon, das du schaffst. Bleib unter Raupy und den schwächsten Pokémon der anderen Regionen. Das ist der schwerste Modus.',
       howLeague: 'Such dir einen Arenaleiter aus. Sechs Pokémon drehen sich, du behältst eins, und der Rest dreht sich neu, bis dein Team aus sechs steht. Erreiche das Ziel und hol dir den Orden.', howQuiz: 'Errate das Pokémon des Tages in 7 Modi. Jeder Tipp gibt dir neue Hinweise. Neue Rätsel gibt es um Mitternacht.'},
   };
   let lang = get('pkdl-lang') || ((navigator.language || '').toLowerCase().startsWith('de') ? 'de' : 'en');
@@ -81,7 +83,7 @@ const RBX = (() => {
   const stripes = (a, b) => `repeating-linear-gradient(115deg,${a} 0 16px,${b} 16px 32px)`;
   const trainers = (r, R) => [
     [p => [[p[r], 13]], `Beat all 13 ${R} trainers.`, `Besiege alle 13 Trainer in ${R}.`],
-    [p => [[p.boss[r], 2]], `Beat 2 of the 3 ${R} bosses in “Beat the total”.`, `Besiege 2 der 3 Bosse aus ${R} in „Schlage den Gesamtwert“.`],
+    [p => [[p.boss[r], 2]], `Beat 2 of the 3 ${R} bosses in “From Hero”.`, `Besiege 2 der 3 Bosse aus ${R} in „From Hero“.`],
     [p => [[p.champ[r], 3]], `Beat the ${R} champion 3 times.`, `Besiege den Champ von ${R} 3-mal.`]];
   const catching = (r, R, steps) => steps.map((n, i) => [p => [[p.dex[r], n]], `Catch ${i === 2 ? 'all ' : ''}${n} ${R} Pokémon.`, `Fang ${i === 2 ? 'alle ' : ''}${n} Pokémon aus ${R}.`]);
   const CARDS = [
@@ -97,7 +99,7 @@ const RBX = (() => {
     {id: 'dex4', group: 'dex', bg: stripes('#b4ecc0', '#96dba8'), ink: '#10391f', en: 'Shaymin mint', de: 'Shaymin-Minze', lv: catching('sinnoh', 'Sinnoh', [35, 70, 107])},
     {id: 'collector', group: 'dex', bg: 'linear-gradient(100deg,#4a3fb5 0 25%,#8c5a00 25% 50%,#08714a 50% 75%,#23679b 75%)', en: 'Collector', de: 'Sammler', lv: [100, 250, 493].map((n, i) => [p => [[p.dex.all, n]], `Catch ${i === 2 ? 'all ' : ''}${n} Pokémon from Kanto to Sinnoh.`, `Fang ${i === 2 ? 'alle ' : ''}${n} Pokémon von Kanto bis Sinnoh.`])},
     {id: 'flame', group: 'special', bg: 'linear-gradient(100deg,#a3240f,#c04a00)', en: 'Quiz flame', de: 'Rätsel-Flamme', lv: [7, 30, 100].map(n => [p => [[p.streak, n]], `Reach a ${n}-day streak in a quiz.`, `Schaff eine ${n}-Tage-Serie in einem Rätsel.`])},
-    {id: 'shiny', group: 'special', bg: 'linear-gradient(100deg,#0c6b73,#6a45b8 50%,#b02f74)', en: 'Shiny', de: 'Shiny', lv: [1, 3, 5].map(n => [p => [[p.shiny, n]], n === 1 ? 'Find a shiny Pokémon in the League.' : `Find ${n} shiny Pokémon in the League.`, n === 1 ? 'Finde ein Shiny in der Liga.' : `Finde ${n} Shinys in der Liga.`])},
+    {id: 'shiny', group: 'special', bg: 'linear-gradient(100deg,#0c6b73,#6a45b8 50%,#b02f74)', en: 'Shiny', de: 'Shiny', lv: [1, 3, 5].map(n => [p => [[p.shiny, n]], n === 1 ? 'Find a shiny Pokémon in a battle.' : `Find ${n} shiny Pokémon in battles.`, n === 1 ? 'Finde ein Shiny in einem Kampf.' : `Finde ${n} Shinys in Kämpfen.`])},
     {id: 'master', group: 'special', bg: 'linear-gradient(100deg,#17132b,#3b2a63 55%,#17132b)', ink: '#ffd23e', en: 'Master', de: 'Meister', lv: [[p => [[p.trainers, 52], [p.badges, 25]], 'Beat all 52 trainers and earn 25 quiz badges.', 'Besiege alle 52 Trainer und verdiene 25 Rätsel-Abzeichen.']]},
   ];
   // Read past the quiz archive, which keeps its own scores: localStorage[key] is always the real progress.
@@ -333,7 +335,7 @@ const RBX = (() => {
     box.onclick = e => {
       const b = e.target.closest('[data-del]'); if (!b || !twice(b, L.delSure, L[b.dataset.del])) return;
       const what = b.dataset.del;
-      if (what === 'delLeague') { const {region, style, guide, guideTotal} = read(LEAGUE, {}); set(LEAGUE, JSON.stringify({region, style, guide, guideTotal})); }
+      if (what === 'delLeague') { const {region, style, guide, guideTotal, guideLow} = read(LEAGUE, {}); set(LEAGUE, JSON.stringify({region, style, guide, guideTotal, guideLow})); }
       else keys().filter(k => what === 'delAll' || (k !== LEAGUE && !OPTIONS.test(k))).forEach(k => localStorage.removeItem(k));
       try { sessionStorage.removeItem('rdx-arch'); } catch {}
       b.textContent = L.deleted; restart();
@@ -364,6 +366,7 @@ const RBX = (() => {
       <div class="rb-tiles">${tile(s.trainers + '/52', L.trainers)}${tile(s.bosses, L.bosses)}${tile(s.wins, L.wins)}${open('shinies', s.shinies)}</div>
       ${inLeague ? '' : `<a class="rb-go" href="${up}league/">${L.toLeague}</a>`}
       ${here.startsWith('total/') ? '' : `<a class="rb-go" href="${up}total/">${L.toTotal}</a>`}
+      ${here.startsWith('zero/') ? '' : `<a class="rb-go" href="${up}zero/">${L.toZero}</a>`}
       <h3>${L.quiz}</h3><div class="rb-tiles">${tile(q.streak, L.streak)}${tile(q.today + '/7', L.today)}${open('badges', q.badges)}${open('dex', q.dex)}</div>
       ${here.startsWith('quiz/') ? '' : `<a class="rb-go" href="${up}quiz/">${L.toQuiz}</a>`}`;
     box.onclick = e => { const b = e.target.closest('[data-reg]'); if (b) { shut(); on.region(b.dataset.reg); } };
@@ -432,7 +435,7 @@ const RBX = (() => {
 
   // ---------- three tasks a day ----------
   // One task for each game, the same for everyone, chosen by the date. The games report what happened with RBX.did():
-  // {g: 'l', win, r, ty} for the League, {g: 't', win, foe, v, day} for Beat the total, {g: 'q', m, s} for the quizzes.
+  // {g: 'l', win, r, ty} for the League, {g: 't', win, foe, v, day} for From Hero, {g: 'q', m, s} for the quizzes.
   // Progress is counted from today's reports, so nothing has to be stored for each task.
   const TYPES = [['W', 'Water', 'Wasser'], ['N', 'Normal', 'Normal'], ['G', 'Grass', 'Pflanzen'], ['Y', 'Flying', 'Flug'], ['B', 'Bug', 'Käfer'], ['D', 'Ground', 'Boden'], ['S', 'Psychic', 'Psycho'], ['F', 'Fire', 'Feuer'], ['P', 'Poison', 'Gift']];
   const FOES = [[26, 'Raichu'], [93, 'Haunter', 'Alpollo'], [94, 'Gengar'], [105, 'Marowak', 'Knogga'], [123, 'Scyther', 'Sichlor'], [184, 'Azumarill'], [214, 'Heracross', 'Skaraborn'], [215, 'Sneasel', 'Sniebel'], [217, 'Ursaring'], [229, 'Houndoom', 'Hundemon'], [286, 'Breloom', 'Kapilz'], [319, 'Sharpedo', 'Tohaido'], [335, 'Zangoose', 'Sengo'], [359, 'Absol'], [417, 'Pachirisu'], [419, 'Floatzel', 'Bojelin'], [452, 'Drapion', 'Piondragi']];
@@ -481,7 +484,7 @@ const RBX = (() => {
   };
 
   // ---------- help on the start page ----------
-  VIEWS.how = box => { const L = t(); box.innerHTML = `<h3>${L.league}</h3><p>${L.howLeague}</p><a class="rb-go" href="${up}league/">${L.toLeague}</a><h3>${L.total}</h3><p>${L.howTotal}</p><a class="rb-go" href="${up}total/">${L.toTotal}</a><h3>${L.quiz}</h3><p>${L.howQuiz}</p><a class="rb-go" href="${up}quiz/">${L.toQuiz}</a>`; };
+  VIEWS.how = box => { const L = t(); box.innerHTML = `<h3>${L.league}</h3><p>${L.howLeague}</p><a class="rb-go" href="${up}league/">${L.toLeague}</a><h3>${L.total}</h3><p>${L.howTotal}</p><a class="rb-go" href="${up}total/">${L.toTotal}</a><h3>${L.zero}</h3><p>${L.howZero}</p><a class="rb-go" href="${up}zero/">${L.toZero}</a><h3>${L.quiz}</h3><p>${L.howQuiz}</p><a class="rb-go" href="${up}quiz/">${L.toQuiz}</a>`; };
 
   // The team of a won League battle also counts as caught. Says if it is a new one.
   const add = (name, n) => {
