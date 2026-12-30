@@ -350,11 +350,12 @@ const RBX = (() => {
     return {today: all.filter(s => s.last === day(0)).length, streak: Math.max(0, ...all.filter(s => s.last === day(0) || s.last === day(1)).map(s => s.streak || 0)), badges: Object.keys(read('rdx-badges', {})).length, dex: caught ? +get('rdx-caught-n') || caught : 0};
   };
   const NAMES = {kanto: 'Kanto', johto: 'Johto', hoenn: 'Hoenn', sinnoh: 'Sinnoh'};
+  // From 1000 on: Typhlosion, Suicune, Sceptile and Infernape. Before them there were others, such as Lugia; those wins still count.
   const leagueStats = () => {
     const s = read(LEAGUE, {}), won = Object.keys(s.rec || {}).filter(k => s.rec[k].wins > 0), d = s.daily;
     const regions = Object.keys(NAMES).map(r => ({r, name: NAMES[r], won: new Set(won.filter(k => k.startsWith(r + '.league.')).map(k => +k.split('.')[2]))}));
     const wins = (r, k) => s.rec?.[`${r}.${k}`]?.wins || 0, per = f => Object.fromEntries(Object.keys(NAMES).map(r => [r, f(r)]));
-    return {regions, boss: per(r => [0, 1, 2].filter(i => wins(r, 'boss.' + i)).length), champ: per(r => wins(r, 'league.12')), trainers: regions.reduce((a, x) => a + x.won.size, 0), bosses: won.filter(k => k.includes('.boss.')).length, wins: (s.days || 0) + (d?.done === 'win' && !d.counted ? 1 : 0), shinies: Object.keys(s.shiny || {}).length};
+    return {regions, boss: per(r => [0, 1, 2, ...{kanto: [], johto: [1157, 1245], hoenn: [1254], sinnoh: [1392]}[r]].filter(i => wins(r, 'boss.' + i)).length), champ: per(r => wins(r, 'league.12')), trainers: regions.reduce((a, x) => a + x.won.size, 0), bosses: won.filter(k => k.includes('.boss.')).length, wins: (s.days || 0) + (d?.done === 'win' && !d.counted ? 1 : 0), shinies: Object.keys(s.shiny || {}).length};
   };
   VIEWS.card = box => {
     const L = t(), q = quizStats(), s = leagueStats(), tile = (n, x) => `<div class="rb-tile"><b>${n}</b>${x}</div>`, open = (view, n) => `<button type="button" class="rb-tile" data-view="${view}"><b>${n}</b><span>${L[view]}${ICON.go}</span></button>`;

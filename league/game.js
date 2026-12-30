@@ -12,12 +12,17 @@ const REGIONS = {
 };
 // To win, the six stats together must be higher than the boss's total.
 // Each row: Pokédex number, total, picture, Mega form or not.
+// Bosses with their own index: Pokédex number, total, picture, Mega. The index is part of saved progress, friend links and the
+// daily challenge, so never change the order here. SHOWN picks the three on the page
+// (Rambo's list): a starter, a strong one and the hardest one.
 const BOSSES = {
   kanto:  [[6, 534, 0], [149, 600, 1], [150, 680, 2]],
   johto:  [[248, 600, 3], [249, 680, 4], [248, 700, 5, true]],
   hoenn:  [[376, 600, 6], [384, 680, 7], [384, 780, 8, true]],
   sinnoh: [[445, 600, 9], [487, 680, 10], [493, 720, 11]],
 };
+const SHOWN = {kanto: [0, 1, 2], johto: [1157, 1245, 2], hoenn: [1254, 0, 2], sinnoh: [1392, 0, 2]};
+const BIG = {157: 12, 254: 13, 392: 14, 245: 15}; // the big pictures of those without an own index
 const TYPE = {Rock: '#94602c', Water: '#1c6fc4', Electric: '#a17800', Grass: '#3a7d2c', Poison: '#8d3bb0', Psychic: '#c0397c', Fire: '#c9401c', Ground: '#8a6531', Ice: '#2a83a0', Fighting: '#a5382c', Ghost: '#65479c', Dragon: '#4a4cc9', Champion: '#3950b8', Flying: '#4d74b8', Bug: '#66801a', Normal: '#7a6b5e', Steel: '#557086', Dark: '#4f4257'};
 const mon = n => DEX[n - 1];
 const bst = n => mon(n).slice(2).reduce((a, b) => a + b, 0);
@@ -26,8 +31,8 @@ const region = n => Object.keys(REGIONS).find(r => n >= REGIONS[r].from && n <= 
 const STYLES = [['g1', 'Gen 1', 151], ['g2', 'Gen 2', 251], ['g3', 'Gen 3', 386], ['g4', 'Gen 4', 493], ['g5', 'Gen 5', 493], ['3d', '3D', 493]];
 const styleFor = (n, want = save.style) => STYLES.slice(Math.max(0, STYLES.findIndex(x => x[0] === want))).find(x => x[2] >= n)[0];
 const sheet = (n, want) => { const st = styleFor(n, want); return AT + (st === '3d' ? '' : st + '/') + region(n) + '.webp'; };
-// A boss is one of the three above, or any Pokémon of the region: then the index is 1000 + its Pokédex number.
-const bossRow = (r, i) => BOSSES[r][i] || [i - 1000, bst(i - 1000), -1];
+// A boss is one of BOSSES, or any Pokémon of the region: then the index is 1000 + its Pokédex number.
+const bossRow = (r, i) => BOSSES[r][i] || [i - 1000, bst(i - 1000), BIG[i - 1000] ?? -1];
 // The weakest Pokémon of each region is the opponent of the kind "low", with the index 0. "odds": 1 in ... tries works with the best picks.
 const LOWEST = {kanto: {n: 10, odds: 90}, johto: {n: 191, odds: 135}, hoenn: {n: 298, odds: 90}, sinnoh: {n: 401, odds: 325}};
 const foeRow = (r, kind, i) => kind === 'low' ? [LOWEST[r].n, bst(LOWEST[r].n), -1] : bossRow(r, i);
@@ -178,7 +183,7 @@ const cell = (i, cols, rows) => `${i % cols * 100 / (cols - 1)}% ${Math.floor(i 
 const monStyle = (n, want) => { const r = region(n); return `${styleFor(n, want) === '3d' ? '' : 'image-rendering:pixelated;'}background-image:url(${sheet(n, want)});background-size:1200% 1300%;background-position:${cell(n - REGIONS[r].from, 12, 13)}`; };
 const trainer = (r, i) => `<span class="px" style="background-position:${cell(REGIONS[r].row * 13 + i, 13, 4)}"></span>`;
 const prize = (r, i) => i < 8 ? `<span class="badge" style="background-image:url(${AT}badges.webp);background-size:800% 400%;background-position:${cell(REGIONS[r].row * 8 + i, 8, 4)}"></span>` : '<span class="medal"></span>';
-const bossArt = ([n, , i, mega]) => i < 0 || (!mega && styleFor(n) !== '3d') ? `<span class="boss" style="${monStyle(n)}"></span>` : `<span class="boss" style="background-image:url(${AT}bosses.webp);background-size:400% 300%;background-position:${cell(i, 4, 3)}"></span>`;
+const bossArt = ([n, , i, mega]) => i < 0 || (!mega && styleFor(n) !== '3d') ? `<span class="boss" style="${monStyle(n)}"></span>` : `<span class="boss" style="background-image:url(${AT}bosses-2.webp);background-size:400% 400%;background-position:${cell(i, 4, 4)}"></span>`;
 const ICON = {
   close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   heart: '<svg viewBox="0 0 24 24"><path d="M12 21C5 15.5 2 12 2 8a5.3 5.3 0 0 1 10-2.4A5.3 5.3 0 0 1 22 8c0 4-3 7.5-10 13z"/></svg>',
@@ -275,7 +280,7 @@ function totalHome(r, tabs) {
   <p class="note rule">${L.totalRules(R.name)}</p>
   ${tabs}
   <div class="sec"><h2>${L.bosses(R.name)}</h2></div>
-  <div class="bosses">${BOSSES[r].map((b, i) => `<button class="bs${rec(r, 'boss', i).wins ? ' won' : ''}" id="b${i}" data-kind="boss" data-i="${i}"><span class="top">${bossArt(b)}</span><span class="nm">${foeName(r, 'boss', i)}<b>${b[1]}</b>${bestOf(r, 'boss', i)}</span></button>`).join('')}</div>
+  <div class="bosses">${SHOWN[r].map(i => [bossRow(r, i), i]).map(([b, i], k) => `<button class="bs${rec(r, 'boss', i).wins ? ' won' : ''}" id="b${k}" data-kind="boss" data-i="${i}"><span class="top">${bossArt(b)}</span><span class="nm">${foeName(r, 'boss', i)}<b>${b[1]}</b>${bestOf(r, 'boss', i)}</span></button>`).join('')}</div>
   <button class="btn any" id="any">${L.any}<small>${L.anySub(R.name, R.to - R.from + 1)}</small></button>`;
 }
 function lowHome() {
@@ -443,7 +448,7 @@ function paint() {
     if (g.daily && !g.mine.done) { say.textContent += ` ${L.hearts(HEARTS - g.mine.lost.length)}.`; acts.innerHTML = `<button class="btn" id="daily">${L.again}</button><button class="btn alt" id="back2">${all}</button>`; }
     else if (g.daily) acts.innerHTML = `<button class="btn" id="share">${L.share}</button><button class="btn alt" id="back2">${all}</button>`;
     else if (g.vs) acts.innerHTML = `<button class="btn" id="dare">${L.dareBack}</button><button class="btn alt" id="vsAgain">${L.again}</button><button class="btn alt" id="share">${L.share}</button><button class="btn alt" id="back2">${all}</button>`;
-    else acts.innerHTML = (next !== null ? `<button class="btn" id="next" data-kind="league" data-i="${next}">${L.next(foeName(g.r, 'league', next))}</button>` : `<button class="btn" id="again" data-kind="${g.kind}" data-i="${g.i}">${L.again}</button>`) + `<button class="btn dare" id="dare">${L.dare}</button><button class="btn alt" id="share">${L.share}</button>${g.i >= 1000 ? `<button class="btn alt" id="other">${L.other}</button>` : `<button class="btn alt" id="back2">${all}</button>`}`;
+    else acts.innerHTML = (next !== null ? `<button class="btn" id="next" data-kind="league" data-i="${next}">${L.next(foeName(g.r, 'league', next))}</button>` : `<button class="btn" id="again" data-kind="${g.kind}" data-i="${g.i}">${L.again}</button>`) + `<button class="btn dare" id="dare">${L.dare}</button><button class="btn alt" id="share">${L.share}</button>${g.i >= 1000 && !SHOWN[g.r].includes(g.i) ? `<button class="btn alt" id="other">${L.other}</button>` : `<button class="btn alt" id="back2">${all}</button>`}`;
     acts.classList.toggle('four', acts.children.length === 4);
     if (g.done === 'win' && !g.seen && !g.cheered) { g.cheered = true; cheer(g); }
   } else if (LOW ? need < 0 : need <= 0) say.textContent = L.reached;
@@ -523,7 +528,7 @@ const GUIDE = {league: 'guide', total: 'guideTotal', zero: 'guideLow'}[PAGE];
 function openGuide() {
   if (document.getElementById('guide')) return;
   const L = t(), r = save.region, R = REGIONS[r], n = {kanto: 130, johto: 249, hoenn: 376, sinnoh: 445}[r];
-  const one = `<span class="mon" style="${monStyle(n)}"></span>`, pics = PAGE !== 'league' ? [bossArt(LOW ? foeRow(r, 'low', 0) : BOSSES[r][1]), one, '<b>1</b>', LOW ? '<b>−</b>' : '<b>+</b>', '<span class="dexball"></span>'] : [trainer(r, 0), one, '<span class="dexball"></span>', '<b>+</b>', `<span class="mon" style="${shinyStyle(n)}"></span>`];
+  const one = `<span class="mon" style="${monStyle(n)}"></span>`, pics = PAGE !== 'league' ? [bossArt(LOW ? foeRow(r, 'low', 0) : bossRow(r, SHOWN[r][1])), one, '<b>1</b>', LOW ? '<b>−</b>' : '<b>+</b>', '<span class="dexball"></span>'] : [trainer(r, 0), one, '<span class="dexball"></span>', '<b>+</b>', `<span class="mon" style="${shinyStyle(n)}"></span>`];
   const d = document.createElement('dialog'); d.id = 'guide'; d.setAttribute('aria-labelledby', 'guideT');
   d.innerHTML = `<h2 id="guideT">${L.how}</h2><ol>${(PAGE !== 'league' ? L.guideTotal(R.name) : L.guide(R.name, R.legends)).map(([h, p], i) => `<li><span class="gp" aria-hidden="true">${pics[i]}</span><div><h3>${h}</h3><p>${p}</p></div></li>`).join('')}</ol><button class="btn" id="shutGuide" autofocus>${L.gotIt}</button>`;
   d.addEventListener('click', e => { if (e.target === d || e.target.id === 'shutGuide') shut(d); });
@@ -572,7 +577,7 @@ async function picture(g) {
   const league = g.kind === 'league', foe = foeName(g.r, g.kind, g.i), b = league ? null : foeRow(g.r, g.kind, g.i), L = t();
   const color = league ? TYPE[TEAMS[g.r][g.i][1]] : REGIONS[g.r].color, deep = css(`color-mix(in srgb, ${color}, #0d0b1c 72%)`);
   const flat = b && (b[2] < 0 || (!b[3] && styleFor(b[0]) !== '3d')), sheets = {};
-  const need = [...new Set([...(g.daily ? [] : g.cards.map(c => c.shiny ? shinySheet(c.n) : sheet(c.n))), league ? AT + 'trainers.png' : flat ? sheet(b[0]) : AT + 'bosses.webp', ...(league && g.i < 8 ? [AT + 'badges.webp'] : [])])];
+  const need = [...new Set([...(g.daily ? [] : g.cards.map(c => c.shiny ? shinySheet(c.n) : sheet(c.n))), league ? AT + 'trainers.png' : flat ? sheet(b[0]) : AT + 'bosses-2.webp', ...(league && g.i < 8 ? [AT + 'badges.webp'] : [])])];
   await Promise.all([...need.map(async u => { sheets[u] = await loadImg(u); }), document.fonts.load('40px "Titan One"'), document.fonts.load('700 30px Rubik')]);
   const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const x = cv.getContext('2d'), box = (X, Y, w, h, rad, fill) => { x.fillStyle = fill; x.beginPath(); x.roundRect(X, Y, w, h, rad); x.fill(); };
@@ -590,7 +595,7 @@ async function picture(g) {
   // opponent
   box(40, 40, 1000, 330, 36, deep);
   if (league) part(AT + 'trainers.png', 13, 4, REGIONS[g.r].row * 13 + g.i, 62, 62, 300, false);
-  else if (flat) monAt(b[0], 72, 65, 280); else part(AT + 'bosses.webp', 4, 3, b[2], 72, 65, 280, true);
+  else if (flat) monAt(b[0], 72, 65, 280); else part(AT + 'bosses-2.webp', 4, 4, b[2], 72, 65, 280, true);
   text(g.daily ? `${L.daily}, ${dayName(g.daily.day)}` : league ? L.title : L.total, 390, 118, 34, 'rgba(255,255,255,.85)', 'left', g.daily ? 430 : 600, 'Rubik');
   if (g.daily) for (let i = 0; i < HEARTS; i++) { x.save(); x.translate(846 + i * 56, 82); x.scale(2.1, 2.1); x.fillStyle = i < HEARTS - g.mine.lost.length ? '#ff5470' : 'rgba(255,255,255,.22)'; x.fill(new Path2D(ICON.heart.match(/ d="([^"]+)/)[1])); x.restore(); }
   text(g.done === 'win' ? L.iBeat(foe) : L.almost(foe), 390, 196, 66, '#fff', 'left', g.done === 'win' && league && g.i < 8 ? 500 : 620);
@@ -733,7 +738,7 @@ const link = location.hash;
 if (location.hash.slice(1) in REGIONS) { save.region = location.hash.slice(1); store(); }
 if (location.hash || history.state) history.replaceState(null, '', location.pathname + location.search);
 // Wait a moment for the lettering and the trainers, so the first screen appears in one piece.
-Promise.race([Promise.all([need(LOW ? sheet(1) : AT + (TOTAL ? 'bosses.webp' : 'trainers.png')), document.fonts?.load('20px "Titan One"'), document.fonts?.load('700 16px Rubik')]), new Promise(ok => setTimeout(ok, 1500))]).catch(() => {}).then(() => {
+Promise.race([Promise.all([need(LOW ? sheet(1) : AT + (TOTAL ? 'bosses-2.webp' : 'trainers.png')), document.fonts?.load('20px "Titan One"'), document.fonts?.load('700 16px Rubik')]), new Promise(ok => setTimeout(ok, 1500))]).catch(() => {}).then(() => {
 home();
 if (!calmly()) app.firstElementChild.classList.add('first');
 if (follow(link)) return;

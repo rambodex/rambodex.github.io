@@ -66,7 +66,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .grid .tr:nth-child(13) .px{width:46%}
 .medal{border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 12%,var(--gold) 14% 60%,#b98500 62%)}
 .bosses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.bs{background:var(--deep);border-radius:14px;overflow:hidden;text-align:left;border:2px solid transparent;display:block}
+.bs{background:var(--deep);border-radius:14px;overflow:hidden;text-align:left;border:2px solid transparent;display:flex;flex-direction:column}
 .bs.won{border-color:var(--gold)}
 .lows{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .lows .bs{display:flex;flex-direction:column}.lows .top{display:grid;place-items:center}.lows .boss{width:min(100%,150px)}
