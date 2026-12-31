@@ -1,5 +1,8 @@
 <!doctype html><html><head><meta charset=utf8><meta name="color-scheme" content="light dark"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:transparent}html{background:#f1eee8}@media (prefers-color-scheme:dark){html{background:#121315}}html[data-theme=dark]{background:#121315}html[data-theme=light]{background:#f1eee8}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>try{var t=localStorage.getItem("pkdl-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script><link rel="stylesheet" href="../shell.css"><script src="../shell.js"></script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c9303a"><link rel="icon" href="../favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Rambodex"><meta name="description" content="Free daily Pokémon quiz: guess the Pokémon of the day in 7 modes and 3 difficulties, in English and German. Auch auf Deutsch: das tägliche Pokémon-Rätsel. Unofficial fan project."><link rel="canonical" href="https://rambodex.com/quiz/"><meta name="robots" content="index,follow"><meta property="og:type" content="website"><meta property="og:site_name" content="Rambodex"><meta property="og:title" content="Rambodex – Daily Pokémon Quiz"><meta property="og:description" content="Guess the Pokémon of the day in 7 modes and 3 difficulties. Free, no login, no ads. English and German."><meta property="og:url" content="https://rambodex.com/quiz/"><meta property="og:image" content="https://rambodex.com/og-home.png?v=3"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Rambodex: Road to Glory, From Hero, To Zero and daily quizzes"><meta property="og:locale" content="en_GB"><meta property="og:locale:alternate" content="de_DE"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Rambodex – Daily Pokémon Quiz"><meta name="twitter:description" content="Guess the Pokémon of the day in 7 modes and 3 difficulties. Free, no login, no ads."><meta name="twitter:image" content="https://rambodex.com/og-home.png?v=3"></head><body>
 <title>Rambodex – Daily Pokémon Quiz | Pokémon-Rätsel</title>
+<script>{ // the recording view: every page inside ../rec/ uses it
+  let on = /[?&]rec\b/.test(location.search); try { for (let w = window; !on && w !== w.parent; w = w.parent) on = /\/rec\//.test(w.parent.location.pathname); } catch {}
+  if (on) document.documentElement.classList.add('rec'); }</script>
 
 <style>
 @font-face{font-family:"Chakra Petch";font-style:normal;font-weight:500;font-display:swap;src:url(../chakra-petch-500.woff2) format("woff2")}
@@ -606,6 +609,68 @@ th{font-size:10px;text-transform:none}
 .today .bars2 button{position:relative}.today .bars2 button::before{content:"";position:absolute;inset:-14px -3px}
 /* the explanation has done its job after the first guess */
 .play:has(.tbl:not([hidden]))>.intro,.play:has(.msg.win,.msg.lose)>.intro{display:none}
+
+/* ===== recording view (rec/): the quiz fits a frame of 540 x 656. TikTok covers the right 60 px and the bottom 170 px, so all parts stay in x 30-480, y 34-486. ===== */
+html.rec{scrollbar-width:none;background:var(--bg)}
+html.rec body{padding-top:34px}
+html.rec body::before{content:"rambodex.com";position:fixed;z-index:45;inset:0 0 auto;height:34px;display:grid;place-items:center;background:#17132b;color:#ffd23e;font:700 21px/1 var(--display);letter-spacing:.04em}
+html.rec .app{padding:8px 60px 170px 30px;max-width:none}
+html.rec .chatbar,html.rec .swm,html.rec footer,html.rec .about,html.rec .install{display:none!important}
+html.rec .tut{padding:44px 60px 170px 30px}
+html.rec dialog{margin:42px 60px auto 30px!important;width:450px!important;max-width:none!important;max-height:444px!important}
+html.rec .imgmodal{padding:44px 60px 170px 30px}html.rec .imgmodal img{max-height:300px}
+html.rec .toast{bottom:176px!important}
+html.rec:has(.play:not([hidden])){overflow:clip}
+html.rec:has(.play:not([hidden])) .app{height:622px;padding-block:6px 170px;gap:0}
+html.rec:has(.play:not([hidden])) .rb-bar,html.rec .play :is(.stats,.count,.countdown,.yest,.share-note,.share-text,.silsub,.genbtn,.empty){display:none!important}
+html.rec .play:not([hidden]){display:grid;box-sizing:border-box;height:446px;overflow:clip;align-items:stretch;justify-items:stretch;gap:0 8px;padding:5px 8px 8px;border-radius:14px;grid-template-columns:36px minmax(0,1fr) auto;grid-template-rows:repeat(7,auto) minmax(0,1fr) auto auto}
+html.rec .play>*{grid-column:1/-1;width:auto!important;margin:7px 0 0;min-width:0}
+html.rec .play>.back{grid-area:1/1/3/2;margin:0;padding:0;height:36px;font-size:0;display:grid;place-items:center;border-radius:9px;background:var(--panel2);align-self:center}
+html.rec .play>.back::before{content:"←";font-size:20px;line-height:1}
+html.rec .play>.mtitle{grid-area:1/2;margin:0;font-size:21px;line-height:1.2;justify-content:flex-start}
+html.rec .play>.themechip{grid-area:2/2;margin:0;padding:0;background:none;justify-self:start;font-size:13px;color:var(--muted)}
+html.rec .play>.themechip:empty{display:none}
+html.rec .play>.tierpill{position:static;grid-area:1/3/3/4;margin:0;align-self:center;min-height:36px}
+html.rec .play>.clue{grid-row:3;padding:8px 10px;gap:6px}
+html.rec .play>:is(.guess,.hl-btns){grid-row:4}
+html.rec .play>.msg{grid-row:5}
+html.rec .play>.resbox{grid-row:6}
+html.rec .play>.hints{grid-row:7;padding:5px 10px;flex-flow:row wrap;gap:0 14px;font-size:14px;line-height:1.35;list-style:none}
+html.rec .play>.hints[hidden]{display:none}html.rec .hints li{display:block}html.rec .hints li::before{content:"› ";color:var(--near-bg);font-weight:700}
+html.rec .play>.tbl{grid-row:8;overflow:auto;scrollbar-width:none}
+html.rec .play>.intro{grid-row:8;display:block!important;align-self:center;padding:0 24px;font-size:18px}
+html.rec .play:has(.tbl:not([hidden]),.msg.win,.msg.lose)>.intro,html.rec #v-hilo>.intro{display:none!important}
+html.rec .play>.timer{grid-row:10;justify-self:start;align-self:center;font-size:20px;line-height:1.2}html.rec[data-timer] .play>.acts{justify-content:flex-end}
+html.rec .play:has(.hints:not([hidden])) .silbox .spr{--s:104px}
+html.rec .play:has(.hints:not([hidden]))>:not(.back,.mtitle,.themechip,.tierpill){margin-top:5px}
+html.rec .play:has(.hints:not([hidden])) .clue{padding-block:5px}
+html.rec .mode:has(.hints:not([hidden])) .cl-h:first-child{display:none}html.rec .play:has(.hints:not([hidden])) .entq{font-size:15px;line-height:1.35}
+html.rec .play>.acts{grid-row:10;flex-wrap:nowrap}
+html.rec .play .acts .btn{height:38px;font-size:14px;padding:0 14px}
+html.rec .play .guess input{height:46px;font-size:19px}html.rec .play .guess .btn{height:46px}
+html.rec .play .guess .sugg{top:50px;max-height:min(280px,var(--sg,280px));scrollbar-width:none}
+html.rec .play .sugg li{padding-block:7px;font-size:17px}
+html.rec .msg:not(:empty){padding:4px 28px 4px 12px;font-size:16px;line-height:1.3}
+html.rec .msg:not(:empty)::after{bottom:4px}
+html.rec .play table{border-spacing:2px}
+html.rec .play :is(th,td){font-size:13px}
+html.rec .play th{font-size:12px;position:sticky;top:0;background:var(--panel);z-index:1}
+html.rec .play td{padding:4px 2px}
+html.rec .mode td.name:has(.spr){font-size:14px;line-height:1.1;height:38px;padding:0 4px 0 40px;text-align:left}
+html.rec .mode td.name>.spr{--s:38px;position:absolute;left:0;top:0;margin:0}
+html.rec #v-ability .clue{gap:4px}html.rec #v-ability .ab{padding:4px 12px}
+html.rec .silbox .spr{--s:128px}html.rec .silbox{padding:0}html.rec .silcap{display:none}html.rec #v-sil .clue{padding:4px}
+html.rec .bars{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(3,auto) auto;gap:4px 18px}
+html.rec .sbar{grid-template-columns:max-content 1fr 32px;gap:8px}html.rec .bars .bl{white-space:nowrap;min-width:52px}html.rec .sbar b{font-size:17px}
+html.rec .sbar.tot{grid-area:4/1/5/3;padding-top:4px}
+html.rec .entq{font-size:17px;line-height:1.4;padding:0}
+html.rec .hl-card{gap:4px}html.rec .hl-card .spr{--s:128px;margin:-14px 0 -16px}html.rec .hl-card .dexname{font-size:20px}html.rec .hl-bst{margin:4px 0 0;font-size:34px}html.rec .hl-cap{margin:0;font-size:11px}
+html.rec .play:has(.hl-clue)>.clue{padding-block:6px}
+/* the end of a round: the answer is what counts */
+html.rec .play:has(.msg.win,.msg.lose)>:is(.clue:not(.hl-clue),.guess,.hints,.timer){display:none}
+html.rec .msg :is(.rv,.rvwrap){margin-top:-10px;margin-bottom:-6px}html.rec #v-hilo .msg .rv,html.rec #v-hilo:has(.msg.win,.msg.lose)>.hl-btns{display:none}
+html.rec .play>.resbox .btn{display:none!important}
+html.rec .play .nextd{margin:0;min-height:40px;padding-block:6px!important}
 </style>
 
 <div class="app">
@@ -2019,6 +2084,8 @@ R.hooks.push(()=>labels.forEach(([e,k])=>{if(e)e.textContent=tx(k);else k();}));
   window.addEventListener("appinstalled",()=>{btn.hidden=true;showTip("done");});
   document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>setTimeout(label,0)));
 })();
+// Recording view: the list of names ends above TikTok's caption.
+if(document.documentElement.classList.contains("rec"))addEventListener("input",e=>{const f=e.target.closest?.(".guess");if(f)f.style.setProperty("--sg",478-f.getBoundingClientRect().bottom+"px");},true);
 // When a round ends, bring the result and its buttons into view (not when a finished round is only opened again).
 {let acted=0;addEventListener("submit",()=>{acted=Date.now();},true);addEventListener("click",e=>{if(e.target.closest("[id^=give],[id$=give],.sugg li"))acted=Date.now();},true);
 new MutationObserver(l=>{const m=l.map(x=>x.target).find(x=>x.matches(".msg.win,.msg.lose")&&!/\b(win|lose)\b/.test(l.find(y=>y.target===x).oldValue||""));if(!m||Date.now()-acted>4000)return;document.activeElement?.blur?.();

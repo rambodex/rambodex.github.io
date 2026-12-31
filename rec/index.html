@@ -8,7 +8,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <!-- For recording with OBS: the League in the shape of the game part of a 1080 x 1920 video (1080 x 1312, under a 1080 x 608 camera).
-     The game is laid out once at 540 x 656 and scaled to the window, so it looks the same on every monitor. Its styles are under html.rec in league/style.css. -->
+     The game is laid out once at 540 x 656 and scaled to the window, so it looks the same on every monitor. Its styles are under .rec in league/style.css, quiz/index.html and index.html.
+     A game opens directly with its name behind the address, such as rec/#zero or rec/#sil. -->
 <style>
 :root{color-scheme:only dark}
 html,body{margin:0;height:100%;background:#0d0b14;overflow:hidden}
@@ -17,19 +18,29 @@ aside{position:fixed;left:24px;bottom:24px;width:240px;color:#cfcbe0;font:16px/1
 button{min-height:48px;padding:8px 18px;border:0;border-radius:12px;background:#ffd23e;color:#17132b;font:700 17px system-ui,sans-serif;cursor:pointer}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 p{margin:0 0 12px}
+nav{display:grid;gap:6px;margin:0 0 20px}nav b{margin-top:8px;font-size:14px;color:#a9a4c4}
+nav button{min-height:38px;padding:4px 12px;border-radius:9px;background:#2a2540;color:#f4f2ff;font-size:15px;text-align:left}nav button[aria-pressed=true]{background:#d8323b}
 .tight aside,.full aside{display:none}
 @media(prefers-color-scheme:dark){:root{--own-dark:1}} /* see shell.css */
 </style>
 </head>
 <body>
 <iframe id="game" src="../league/?rec" title="Road to Glory" allow="autoplay; fullscreen"></iframe>
-<aside><p id="tip"></p><button id="full" type="button"></button></aside>
+<aside><nav id="nav"></nav><p id="tip"></p><button id="full" type="button"></button></aside>
 <script>
 {
   const root = document.documentElement, $ = id => document.getElementById(id);
   let de = (navigator.language || '').toLowerCase().startsWith('de'); try { de = (localStorage.getItem('pkdl-lang') || (de ? 'de' : 'en')) === 'de'; } catch {}
   $('tip').textContent = de ? 'Nimm im Vollbild auf, dann passt das Spiel genau ins Video.' : 'Record in full screen, then the game fits the video exactly.';
   $('full').textContent = de ? 'Vollbild' : 'Full screen';
+  const GAMES = [[de ? 'Kämpfe' : 'Battles', ['league', 'Road to Glory'], ['total', 'From Hero'], ['zero', 'To Zero']],
+    [de ? 'Tagesrätsel' : 'Daily quizzes', ['classic', de ? 'Klassisch' : 'Classic'], ['sil', de ? 'Wer ist das Pokémon?' : "Who's That Pokémon?"], ['hilo', de ? 'Höher oder Tiefer' : 'Higher or Lower'], ['entry', de ? 'Pokédex-Eintrag' : 'Pokédex Entry'], ['stats', de ? 'Statuswerte' : 'Stat Guess'], ['ability', de ? 'Fähigkeiten' : 'Ability Guess'], ['dex', de ? 'Pokédex-Nummer' : 'Dex Number']]];
+  $('nav').innerHTML = GAMES.map(([h, ...g]) => `<b>${h}</b>` + g.map(([id, n]) => `<button type="button" data-g="${id}">${n}</button>`).join('')).join('');
+  const open = id => { const b = document.querySelector(`[data-g="${id}"]`); if (!b) return; document.querySelectorAll('[data-g]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const q = !['league', 'total', 'zero'].includes(id); $('game').title = b.textContent; $('game').src = q ? '../quiz/?rec=' + id + '#' + id : `../${id}/?rec`; };
+  $('nav').onclick = e => { const id = e.target.dataset.g; if (id) { history.replaceState(null, '', '#' + id); open(id); } };
+  addEventListener('hashchange', () => open(location.hash.slice(1)));
+  if (location.hash.length > 1 && location.hash !== '#league') open(location.hash.slice(1)); else document.querySelector('[data-g=league]').setAttribute('aria-pressed', true);
   const fit = () => {
     const k = Math.min(innerWidth / 540, innerHeight / 656), full = !!document.fullscreenElement || innerHeight >= screen.height - 1;
     root.style.setProperty('--k', k);
